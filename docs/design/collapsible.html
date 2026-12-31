@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Collapsible design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style data-from="icon">
+      @layer oriole {
+        [data-scope="icon"][data-part="root"] {
+          flex: none;
+          display: block;
+          width: var(--ori-icon-size, var(--ptp-icon-size));
+          height: var(--ori-icon-size, var(--ptp-icon-size));
+        }
+
+        [data-scope="icon"][data-part="root"][data-size="lg"] {
+          width: var(--ori-icon-size, var(--ptp-icon-size-lg));
+          height: var(--ori-icon-size, var(--ptp-icon-size-lg));
+        }
+      }
+    </style>
+    <style>
+      @layer oriole {
+        [data-scope="collapsible"][data-part="trigger"] {
+          display: flex;
+          align-items: center;
+          gap: var(--ptp-space-2);
+          width: 100%;
+          min-height: var(--ori-collapsible-trigger-height, var(--ptp-control-height-md));
+          padding: 0 var(--ptp-space-2);
+          border: 0;
+          border-radius: var(--ptp-radius);
+          background: transparent;
+          color: var(--ptp-color-text);
+          font: 600 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          text-align: start;
+          cursor: pointer;
+        }
+
+        [data-scope="collapsible"][data-part="trigger"]:hover {
+          background: var(--ptp-color-surface-hover);
+        }
+
+        [data-scope="collapsible"][data-part="trigger"]:focus-visible {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: -2px;
+        }
+
+        [data-scope="collapsible"][data-part="indicator"] {
+          color: var(--ptp-color-text-muted);
+          transition: transform var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="collapsible"][data-part="indicator"][data-state="open"] {
+          transform: rotate(90deg);
+        }
+
+        [data-scope="collapsible"][data-part="content"] {
+          overflow: hidden;
+          padding-inline-start: var(--ori-collapsible-indent, var(--ptp-space-8));
+        }
+
+        [data-scope="collapsible"][data-part="content"][data-state="open"] {
+          animation: ori-collapsible-open var(--ptp-duration) var(--ptp-ease);
+        }
+
+        /* Ark sets --height on the content. */
+        @keyframes ori-collapsible-open {
+          from {
+            height: 0;
+          }
+          to {
+            height: var(--height);
+          }
+        }
+
+        [data-scope="collapsible"][data-part="trigger"][data-disabled] {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Collapsible</h1>
+      <p class="lede">A heading that shows or hides its content. Used for groups in the docs sidebar. Remember what people collapsed.</p>
+      <div class="panes">
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="compact">
+          <p class="name">Dark, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="comfortable">
+          <p class="name">Dark, comfortable</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="compact">
+          <p class="name">Light, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="comfortable">
+          <p class="name">Light, comfortable</p>
+        </section>
+      </div>
+    </main>
+    <template>
+      <div class="narrow">
+        <div data-scope="collapsible" data-part="root" data-state="open">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="open" aria-expanded="true">
+            <span data-scope="collapsible" data-part="indicator" data-state="open"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Actions
+          </button>
+          <div data-scope="collapsible" data-part="content" data-state="open">Button, Menu</div>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="closed">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="closed" aria-expanded="false">
+            <span data-scope="collapsible" data-part="indicator" data-state="closed"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Forms
+          </button>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="closed">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="closed" aria-expanded="false" data-demo="hover">
+            <span data-scope="collapsible" data-part="indicator" data-state="closed"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Hovered
+          </button>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="closed">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="closed" aria-expanded="false" data-demo="focus-visible">
+            <span data-scope="collapsible" data-part="indicator" data-state="closed"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Focused
+          </button>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="closed">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="closed" aria-expanded="false" data-disabled disabled>
+            <span data-scope="collapsible" data-part="indicator" data-state="closed"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Disabled
+          </button>
+        </div>
+      </div>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+---
+title: Menu
+labels: size:m,area:oriole,ready-for-agent
+blocked_by: 12 docs-site/03
+milestone: 4
+---
+
+## Parent
+
+Spec: Oriole (docs/specs/2026-12-11-oriole.md): {{spec:oriole}}
+
+## What to build
+
+Menus for layer actions and right-click menus.
+
+## Design
+
+Page: [`docs/design/menu.html`](../../design/menu.html) · Picture: [`menu.png`](../../design/img/menu.png) · How to use them: [`docs/design/README.md`](../../design/README.md)
+
+- **Container:** `surface-raised`, `border` edge, elevation 3, 4px padding, at least 220px wide.
+- **Item:** one control height tall, with a 16px muted icon, the label, then the shortcut in muted Plex Mono. Submenu items end in a chevron and stay highlighted while the submenu is open.
+- **States:** highlighted is `surface-hover`, checked is `surface-selected` with `primary-text`, disabled is 50% opacity.
+- **Destructive items** use `danger-text` and highlight with `danger-subtle`. Put them last, after a separator.
+
+Start from the page's Menu `<style>` block. It uses one part Ark doesn't have, `item-shortcut`: extend Ark's menu anatomy with it (`extendWith`) so the styling-contract check passes.
+
+## Acceptance criteria
+
+- [ ] Menu on Ark's Menu with item, separator, group label and submenu parts; prop layer for the common case
+- [ ] Right-click (context) trigger; keyboard shortcut labels; danger-intent items
+- [ ] Renders through the portal target; works inside a fullscreen container
+- [ ] Stories, interaction tests including keyboard navigation, axe clean
+- [ ] Checkable items, using Ark’s checkbox item
+- [ ] Looks like `docs/design/menu.html` in dark and light, compact and comfortable; any difference is explained in the PR
+- [ ] Menu has its docs page, and a test shows a menu opened in a docs example follows the chosen theme

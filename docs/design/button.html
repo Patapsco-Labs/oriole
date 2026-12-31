@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Button design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style data-from="icon">
+      @layer oriole {
+        [data-scope="icon"][data-part="root"] {
+          flex: none;
+          display: block;
+          width: var(--ori-icon-size, var(--ptp-icon-size));
+          height: var(--ori-icon-size, var(--ptp-icon-size));
+        }
+
+        [data-scope="icon"][data-part="root"][data-size="lg"] {
+          width: var(--ori-icon-size, var(--ptp-icon-size-lg));
+          height: var(--ori-icon-size, var(--ptp-icon-size-lg));
+        }
+      }
+    </style>
+    <style>
+      @layer oriole {
+        [data-scope="button"][data-part="root"] {
+          --_solid: var(--ptp-color-surface-raised);
+          --_solid-hover: var(--ptp-color-surface-hover);
+          --_on-solid: var(--ptp-color-text);
+          --_edge: var(--ptp-color-border);
+          --_tint: var(--ptp-color-surface-hover);
+          --_line: var(--ptp-color-border-strong);
+          --_ink: var(--ptp-color-text);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--ori-button-gap, calc(var(--ptp-space) * 1.5));
+          height: var(--ori-button-height, var(--ptp-control-height-md));
+          padding: 0 var(--ori-button-padding-x, calc(var(--ptp-space) * 2.5));
+          border: var(--ptp-border-width) solid var(--_edge);
+          border-radius: var(--ori-button-radius, var(--ptp-radius));
+          background: var(--_solid);
+          color: var(--_on-solid);
+          font: 500 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          white-space: nowrap;
+          cursor: pointer;
+          transition: background-color var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="primary"] {
+          --_solid: var(--ptp-color-primary-solid);
+          --_solid-hover: var(--ptp-color-primary-solid-hover);
+          --_on-solid: var(--ptp-color-primary-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-primary-subtle);
+          --_line: var(--ptp-color-primary-solid);
+          --_ink: var(--ptp-color-primary-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="success"] {
+          --_solid: var(--ptp-color-success-solid);
+          --_solid-hover: var(--ptp-color-success-solid-hover);
+          --_on-solid: var(--ptp-color-success-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-success-subtle);
+          --_line: var(--ptp-color-success-solid);
+          --_ink: var(--ptp-color-success-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="warning"] {
+          --_solid: var(--ptp-color-warning-solid);
+          --_solid-hover: var(--ptp-color-warning-solid-hover);
+          --_on-solid: var(--ptp-color-warning-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-warning-subtle);
+          --_line: var(--ptp-color-warning-solid);
+          --_ink: var(--ptp-color-warning-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="danger"] {
+          --_solid: var(--ptp-color-danger-solid);
+          --_solid-hover: var(--ptp-color-danger-solid-hover);
+          --_on-solid: var(--ptp-color-danger-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-danger-subtle);
+          --_line: var(--ptp-color-danger-solid);
+          --_ink: var(--ptp-color-danger-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"]:hover {
+          background: var(--_solid-hover);
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="none"]:active {
+          background: var(--ptp-color-surface-active);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="outline"],
+        [data-scope="button"][data-part="root"][data-variant="minimal"] {
+          background: transparent;
+          color: var(--_ink);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="outline"] {
+          border-color: var(--_line);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="minimal"] {
+          border-color: transparent;
+        }
+
+        [data-scope="button"][data-part="root"]:is([data-variant="outline"], [data-variant="minimal"]):hover {
+          background: var(--_tint);
+        }
+
+        [data-scope="button"][data-part="root"][data-size="lg"] {
+          height: var(--ori-button-height, var(--ptp-control-height-lg));
+          padding: 0 var(--ori-button-padding-x, var(--ptp-space-4));
+        }
+
+        [data-scope="button"][data-part="root"][data-icon-only] {
+          aspect-ratio: 1;
+          padding: 0;
+        }
+
+        [data-scope="button"][data-part="root"]:focus-visible {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: 2px;
+        }
+
+        [data-scope="button"][data-part="root"]:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        [data-scope="button"][data-part="root"][aria-busy="true"] [data-scope="icon"][data-part="root"][data-spin] {
+          animation: ori-spin 800ms linear infinite;
+        }
+
+        @keyframes ori-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          [data-scope="button"][data-part="root"][aria-busy="true"] [data-scope="icon"][data-part="root"][data-spin] {
+            animation: none;
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Button</h1>
+      <p class="lede">Use one solid primary button per view. Use minimal in toolbars and table rows, and outline for secondary actions.</p>
+      <div class="panes">
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="compact">
+          <p class="name">Dark, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="comfortable">
+          <p class="name">Dark, comfortable</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="compact">
+          <p class="name">Light, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="comfortable">
+          <p class="name">Light, comfortable</p>
+        </section>
+      </div>
+    </main>
+    <template>
+      <div class="cap">Solid, outline, minimal</div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md">Default</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="solid" data-size="md">Primary</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="success" data-variant="solid" data-size="md">Success</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="warning" data-variant="solid" data-size="md">Warning</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="danger" data-variant="solid" data-size="md">Danger</button>
+      </div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="outline" data-size="md">Default</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="outline" data-size="md">Primary</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="success" data-variant="outline" data-size="md">Success</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="warning" data-variant="outline" data-size="md">Warning</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="danger" data-variant="outline" data-size="md">Danger</button>
+      </div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="md">Default</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="minimal" data-size="md">Primary</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="success" data-variant="minimal" data-size="md">Success</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="warning" data-variant="minimal" data-size="md">Warning</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="danger" data-variant="minimal" data-size="md">Danger</button>
+      </div>
+      <div class="cap">Hovered</div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md" data-demo="hover">Default</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="solid" data-size="md" data-demo="hover">Primary</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="success" data-variant="solid" data-size="md" data-demo="hover">Success</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="warning" data-variant="solid" data-size="md" data-demo="hover">Warning</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="danger" data-variant="solid" data-size="md" data-demo="hover">Danger</button>
+      </div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="outline" data-size="md" data-demo="hover">Default</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="outline" data-size="md" data-demo="hover">Primary</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="success" data-variant="outline" data-size="md" data-demo="hover">Success</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="warning" data-variant="outline" data-size="md" data-demo="hover">Warning</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="danger" data-variant="outline" data-size="md" data-demo="hover">Danger</button>
+      </div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="md" data-demo="hover">Default</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="minimal" data-size="md" data-demo="hover">Primary</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="success" data-variant="minimal" data-size="md" data-demo="hover">Success</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="warning" data-variant="minimal" data-size="md" data-demo="hover">Warning</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="danger" data-variant="minimal" data-size="md" data-demo="hover">Danger</button>
+      </div>
+      <div class="cap">Large</div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="solid" data-size="lg">Create report</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="lg">Cancel</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="lg">Reset</button>
+      </div>
+      <div class="cap">With icons, loading, disabled, focused</div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="solid" data-size="md"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4V20M4 12H20"/></svg>New layer</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md">Options<svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 8.5L12 15.5L19 8.5"/></svg></button>
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md" data-icon-only aria-label="Refresh"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M20 12A8 8 0 1 1 17.66 6.34"/><path d="M18 2V7H13"/></svg></button>
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="md" data-icon-only aria-label="More"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="10" width="4" height="4" fill="currentColor" stroke="none"/><rect x="10" y="10" width="4" height="4" fill="currentColor" stroke="none"/><rect x="17" y="10" width="4" height="4" fill="currentColor" stroke="none"/></svg></button>
+      </div>
+      <div class="row">
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md" disabled aria-busy="true"><svg data-scope="icon" data-part="root" data-spin viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3A9 9 0 1 1 3 12"/></svg>Exporting</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md" disabled>Disabled</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="solid" data-size="md" disabled>Disabled</button>
+        <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md" data-demo="focus-visible">Focused</button>
+      </div>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

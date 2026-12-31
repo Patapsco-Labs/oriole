@@ -1,0 +1,152 @@
+{
+  "sand": {
+    "1": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.164547, 0.002666, 67.6409]
+      }
+    },
+    "2": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.19244, 0.006728, 78.1525]
+      }
+    },
+    "3": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.225276, 0.009824, 67.2938]
+      }
+    },
+    "4": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.255484, 0.013291, 72.2282]
+      }
+    },
+    "5": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.284837, 0.016634, 74.9539]
+      }
+    },
+    "6": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.317703, 0.018417, 74.0011]
+      }
+    },
+    "7": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.369696, 0.02202, 72.6232]
+      }
+    },
+    "8": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.449123, 0.025109, 71.7614]
+      }
+    },
+    "9": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.589873, 0.029732, 74.5402]
+      }
+    },
+    "10": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.640139, 0.029181, 74.5932]
+      }
+    },
+    "11": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.800482, 0.027091, 76.7493]
+      }
+    },
+    "12": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.931246, 0.01709, 76.1082]
+      }
+    },
+    "$type": "color"
+  },
+  "river": {
+    "1": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.165467, 0.009015, 240.5392]
+      }
+    },
+    "2": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.191004, 0.014721, 239.6055]
+      }
+    },
+    "3": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.227489, 0.025295, 239.5369]
+      }
+    },
+    "4": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.255459, 0.034316, 241.264]
+      }
+    },
+    "5": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.285725, 0.040099, 238.8911]
+      }
+    },
+    "6": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.317451, 0.046848, 241.9614]
+      }
+    },
+    "7": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.369188, 0.053019, 241.1107]
+      }
+    },
+    "8": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.450673, 0.062763, 240.3514]
+      }
+    },
+    "9": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.559432, 0.074459, 240.7364]
+      }
+    },
+    "10": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.609795, 0.07458, 241.1755]
+      }
+    },
+    "11": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.799765, 0.066862, 240.4464]
+      }
+    },
+    "12": {
+      "$value": {
+        "colorSpace": "oklch",
+        "components": [0.930647, 0.036998, 240.6757]
+      }
+    },
+    "$type": "color"
+  }
+}

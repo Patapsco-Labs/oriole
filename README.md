@@ -1,0 +1,27 @@
+# Oriole
+
+A SolidJS component library for dense, data-heavy desktop apps.
+
+Status: early development. Nothing is on npm yet.
+
+## Packages
+
+| Package                               | What it is                                                                           |
+| ------------------------------------- | ------------------------------------------------------------------------------------ |
+| [`@patapsco/tokens`](packages/tokens) | Design tokens as CSS custom properties, with dark and light themes and two densities |
+| `@patapsco/oriole`                    | The components. Coming next.                                                         |
+
+## Development
+
+Needs Node 22 or later and pnpm.
+
+```sh
+pnpm install
+pnpm check
+```
+
+`pnpm check` runs everything CI runs: lint, type check, tests and build.
+
+## License
+
+MIT

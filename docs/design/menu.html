@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Menu design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style data-from="icon">
+      @layer oriole {
+        [data-scope="icon"][data-part="root"] {
+          flex: none;
+          display: block;
+          width: var(--ori-icon-size, var(--ptp-icon-size));
+          height: var(--ori-icon-size, var(--ptp-icon-size));
+        }
+
+        [data-scope="icon"][data-part="root"][data-size="lg"] {
+          width: var(--ori-icon-size, var(--ptp-icon-size-lg));
+          height: var(--ori-icon-size, var(--ptp-icon-size-lg));
+        }
+      }
+    </style>
+    <style>
+      @layer oriole {
+        [data-scope="menu"][data-part="positioner"] {
+          z-index: var(--ptp-z-popover);
+        }
+
+        [data-scope="menu"][data-part="content"] {
+          min-width: var(--ori-menu-min-width, calc(var(--ptp-space) * 55));
+          padding: var(--ptp-space-1);
+          border: var(--ptp-border-width) solid var(--ptp-color-border);
+          border-radius: var(--ptp-radius);
+          background: var(--ptp-color-surface-raised);
+          color: var(--ptp-color-text);
+          font: 400 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          box-shadow: var(--ptp-elevation-3);
+          outline: 0;
+        }
+
+        [data-scope="menu"]:is([data-part="item"], [data-part="trigger-item"]) {
+          display: flex;
+          align-items: center;
+          gap: var(--ptp-space-2);
+          min-height: var(--ori-menu-item-height, var(--ptp-control-height-md));
+          padding: 0 var(--ptp-space-2);
+          border-radius: calc(var(--ptp-radius) / 2);
+          cursor: pointer;
+        }
+
+        [data-scope="menu"]:is([data-part="item"], [data-part="trigger-item"]) > [data-scope="icon"][data-part="root"] {
+          color: var(--ptp-color-text-muted);
+        }
+
+        [data-scope="menu"][data-part="item-text"] {
+          flex: 1;
+        }
+
+        [data-scope="menu"][data-part="item-shortcut"] {
+          padding-left: var(--ptp-space-4);
+          font: 400 var(--ptp-text-sm) / var(--ptp-line-height) var(--ptp-font-mono);
+          color: var(--ptp-color-text-muted);
+        }
+
+        [data-scope="menu"]:is([data-part="item"], [data-part="trigger-item"]):is([data-highlighted], [data-state="open"]) {
+          background: var(--ptp-color-surface-hover);
+        }
+
+        [data-scope="menu"][data-part="item"][data-state="checked"] {
+          background: var(--ptp-color-surface-selected);
+          color: var(--ptp-color-primary-text);
+        }
+
+        [data-scope="menu"]:is([data-part="item"], [data-part="trigger-item"])[data-intent="danger"] {
+          color: var(--ptp-color-danger-text);
+        }
+
+        [data-scope="menu"]:is([data-part="item"], [data-part="trigger-item"])[data-intent="danger"][data-highlighted] {
+          background: var(--ptp-color-danger-subtle);
+        }
+
+        [data-scope="menu"]:is([data-part="item"], [data-part="trigger-item"]):is([data-intent="danger"], [data-state="checked"]) > [data-scope="icon"][data-part="root"] {
+          color: inherit;
+        }
+
+        [data-scope="menu"]:is([data-part="item"], [data-part="trigger-item"])[data-disabled] {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        [data-scope="menu"][data-part="item-group-label"] {
+          padding: var(--ptp-space-1) var(--ptp-space-2);
+          font-size: var(--ptp-text-sm);
+          font-weight: 600;
+          color: var(--ptp-color-text-muted);
+        }
+
+        [data-scope="menu"][data-part="separator"] {
+          height: var(--ptp-border-width);
+          margin: var(--ptp-space-1) 0;
+          border: 0;
+          background: var(--ptp-color-border);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Menu</h1>
+      <p class="lede">Actions in a popover, from a button or a right-click. Put destructive items last. Show the shortcut on any item that has one.</p>
+      <div class="panes">
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="compact">
+          <p class="name">Dark, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="comfortable">
+          <p class="name">Dark, comfortable</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="compact">
+          <p class="name">Light, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="comfortable">
+          <p class="name">Light, comfortable</p>
+        </section>
+      </div>
+    </main>
+    <template>
+      <div style="display: flex; flex-wrap: wrap; align-items: flex-start; gap: 4px">
+        <div data-scope="menu" data-part="positioner">
+          <div data-scope="menu" data-part="content" role="menu">
+            <div data-scope="menu" data-part="item-group-label">Layer</div>
+            <div data-scope="menu" data-part="item" role="menuitem" data-highlighted>
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 8V3H8M16 3H21V8M21 16V21H16M8 21H3V16"/><rect x="8" y="8" width="8" height="8" fill="currentColor" stroke="none"/></svg>
+              <span data-scope="menu" data-part="item-text">Zoom to layer</span>
+              <span data-scope="menu" data-part="item-shortcut">Z</span>
+            </div>
+            <div data-scope="menu" data-part="item" role="menuitem">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M11 2L21 7L11 12L1 7Z" fill="currentColor" stroke="none"/><path d="M2 12L11 16.5M2 17L11 21.5"/><path d="M18 12.5C20 15.5 21.7 17.2 21.7 19.3A3.7 3.7 0 0 1 14.3 19.3C14.3 17.2 16 15.5 18 12.5Z" fill="currentColor" stroke="none"/></svg>
+              <span data-scope="menu" data-part="item-text">Edit style</span>
+              <span data-scope="menu" data-part="item-shortcut">S</span>
+            </div>
+            <div data-scope="menu" data-part="item" role="menuitem">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12"/><path d="M6 15H3V3H15V6"/><path d="M15 12V18M12 15H18"/></svg>
+              <span data-scope="menu" data-part="item-text">Duplicate</span>
+              <span data-scope="menu" data-part="item-shortcut">⌘D</span>
+            </div>
+            <div data-scope="menu" data-part="trigger-item" role="menuitem" data-state="open">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5H10L12 8H21V20H3Z"/></svg>
+              <span data-scope="menu" data-part="item-text">Move to</span>
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg>
+            </div>
+            <hr data-scope="menu" data-part="separator" />
+            <div data-scope="menu" data-part="item" role="menuitemcheckbox" aria-checked="true" data-state="checked">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M4 12.5L9.5 18L20 6.5"/></svg>
+              <span data-scope="menu" data-part="item-text">Show labels</span>
+            </div>
+            <div data-scope="menu" data-part="item" role="menuitem" data-disabled aria-disabled="true">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10"/><path d="M8 11V7A4 4 0 0 1 16 7V11"/><rect x="11" y="14" width="2" height="4" fill="currentColor" stroke="none"/></svg>
+              <span data-scope="menu" data-part="item-text">Lock layer</span>
+            </div>
+            <hr data-scope="menu" data-part="separator" />
+            <div data-scope="menu" data-part="item" role="menuitem" data-intent="danger">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6H21"/><path d="M9 6V3H15V6"/><path d="M5 6L6 21H18L19 6"/><path d="M10 10V17M14 10V17"/></svg>
+              <span data-scope="menu" data-part="item-text">Remove layer</span>
+              <span data-scope="menu" data-part="item-shortcut">⌫</span>
+            </div>
+          </div>
+        </div>
+        <div data-scope="menu" data-part="positioner">
+          <div data-scope="menu" data-part="content" role="menu" style="margin-top: 112px; min-width: 150px">
+            <div data-scope="menu" data-part="item" role="menuitem">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5H10L12 8H21V20H3Z"/></svg>
+              <span data-scope="menu" data-part="item-text">Operational</span>
+            </div>
+            <div data-scope="menu" data-part="item" role="menuitem">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 5H10L12 8H21V20H3Z"/></svg>
+              <span data-scope="menu" data-part="item-text">Reference</span>
+            </div>
+            <div data-scope="menu" data-part="item" role="menuitem">
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11.5V8H12L10 5H3V20H11"/><path d="M18 13.5V22.5M13.5 18H22.5"/></svg>
+              <span data-scope="menu" data-part="item-text">New group</span>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cap">Destructive item, highlighted</div>
+      <div style="width: fit-content">
+        <div data-scope="menu" data-part="positioner">
+          <div data-scope="menu" data-part="content" role="menu">
+            <div data-scope="menu" data-part="item" role="menuitem" data-intent="danger" data-highlighted>
+              <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 6H21"/><path d="M9 6V3H15V6"/><path d="M5 6L6 21H18L19 6"/><path d="M10 10V17M14 10V17"/></svg>
+              <span data-scope="menu" data-part="item-text">Remove layer</span>
+              <span data-scope="menu" data-part="item-shortcut">⌫</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

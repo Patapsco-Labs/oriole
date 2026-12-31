@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tokens design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style>
+      .scale {
+        display: grid;
+        grid-template-columns: repeat(var(--n), minmax(0, 1fr));
+        gap: 2px;
+        color: var(--ptp-color-text-muted);
+        font-size: 11px;
+        text-align: center;
+      }
+      .scale i {
+        display: block;
+        height: 32px;
+      }
+      .chips {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+        gap: 8px;
+      }
+      .chips > div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .chips i {
+        width: 24px;
+        height: 24px;
+        border: 1px solid var(--ptp-color-border);
+        border-radius: 4px;
+      }
+      code {
+        font: 12px var(--ptp-font-mono);
+      }
+      .intent {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+      }
+      .intent span {
+        padding: 4px 8px;
+        border: 1px solid transparent;
+        border-radius: 4px;
+        font-size: 12px;
+        font-weight: 600;
+      }
+      .bars {
+        font-size: 12px;
+      }
+      .bars > div {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .bars i {
+        height: 8px;
+        background: var(--ptp-color-primary-solid);
+      }
+      .sizes > div {
+        display: flex;
+        align-items: center;
+        margin-bottom: 6px;
+        padding: 0 8px;
+        border-radius: 4px;
+        background: var(--ptp-color-surface-active);
+        font-size: 12px;
+      }
+      .elev {
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        gap: 16px;
+      }
+      .elev > div {
+        display: grid;
+        place-items: center;
+        height: 56px;
+        border-radius: 4px;
+        background: var(--ptp-color-surface-raised);
+      }
+      .pane h2 {
+        margin: 12px 0 0;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Tokens</h1>
+      <p class="lede">Every token, in both themes and densities. The working values here pass every contrast pair in the tokens spec.</p>
+      <div class="panes">
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="compact">
+          <p class="name">Dark, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="comfortable">
+          <p class="name">Dark, comfortable</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="compact">
+          <p class="name">Light, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="comfortable">
+          <p class="name">Light, comfortable</p>
+        </section>
+      </div>
+    </main>
+    <template>
+      <h2>Interface scales</h2>
+      <div class="cap">sand</div>
+      <div class="scale" style="--n: 12">
+        <div><i style="background: var(--ptp-sand-1)"></i>1</div>
+        <div><i style="background: var(--ptp-sand-2)"></i>2</div>
+        <div><i style="background: var(--ptp-sand-3)"></i>3</div>
+        <div><i style="background: var(--ptp-sand-4)"></i>4</div>
+        <div><i style="background: var(--ptp-sand-5)"></i>5</div>
+        <div><i style="background: var(--ptp-sand-6)"></i>6</div>
+        <div><i style="background: var(--ptp-sand-7)"></i>7</div>
+        <div><i style="background: var(--ptp-sand-8)"></i>8</div>
+        <div><i style="background: var(--ptp-sand-9)"></i>9</div>
+        <div><i style="background: var(--ptp-sand-10)"></i>10</div>
+        <div><i style="background: var(--ptp-sand-11)"></i>11</div>
+        <div><i style="background: var(--ptp-sand-12)"></i>12</div>
+      </div>
+      <div class="cap">river</div>
+      <div class="scale" style="--n: 12">
+        <div><i style="background: var(--ptp-river-1)"></i>1</div>
+        <div><i style="background: var(--ptp-river-2)"></i>2</div>
+        <div><i style="background: var(--ptp-river-3)"></i>3</div>
+        <div><i style="background: var(--ptp-river-4)"></i>4</div>
+        <div><i style="background: var(--ptp-river-5)"></i>5</div>
+        <div><i style="background: var(--ptp-river-6)"></i>6</div>
+        <div><i style="background: var(--ptp-river-7)"></i>7</div>
+        <div><i style="background: var(--ptp-river-8)"></i>8</div>
+        <div><i style="background: var(--ptp-river-9)"></i>9</div>
+        <div><i style="background: var(--ptp-river-10)"></i>10</div>
+        <div><i style="background: var(--ptp-river-11)"></i>11</div>
+        <div><i style="background: var(--ptp-river-12)"></i>12</div>
+      </div>
+      <div class="cap">green</div>
+      <div class="scale" style="--n: 12">
+        <div><i style="background: var(--ptp-green-1)"></i>1</div>
+        <div><i style="background: var(--ptp-green-2)"></i>2</div>
+        <div><i style="background: var(--ptp-green-3)"></i>3</div>
+        <div><i style="background: var(--ptp-green-4)"></i>4</div>
+        <div><i style="background: var(--ptp-green-5)"></i>5</div>
+        <div><i style="background: var(--ptp-green-6)"></i>6</div>
+        <div><i style="background: var(--ptp-green-7)"></i>7</div>
+        <div><i style="background: var(--ptp-green-8)"></i>8</div>
+        <div><i style="background: var(--ptp-green-9)"></i>9</div>
+        <div><i style="background: var(--ptp-green-10)"></i>10</div>
+        <div><i style="background: var(--ptp-green-11)"></i>11</div>
+        <div><i style="background: var(--ptp-green-12)"></i>12</div>
+      </div>
+      <div class="cap">amber</div>
+      <div class="scale" style="--n: 12">
+        <div><i style="background: var(--ptp-amber-1)"></i>1</div>
+        <div><i style="background: var(--ptp-amber-2)"></i>2</div>
+        <div><i style="background: var(--ptp-amber-3)"></i>3</div>
+        <div><i style="background: var(--ptp-amber-4)"></i>4</div>
+        <div><i style="background: var(--ptp-amber-5)"></i>5</div>
+        <div><i style="background: var(--ptp-amber-6)"></i>6</div>
+        <div><i style="background: var(--ptp-amber-7)"></i>7</div>
+        <div><i style="background: var(--ptp-amber-8)"></i>8</div>
+        <div><i style="background: var(--ptp-amber-9)"></i>9</div>
+        <div><i style="background: var(--ptp-amber-10)"></i>10</div>
+        <div><i style="background: var(--ptp-amber-11)"></i>11</div>
+        <div><i style="background: var(--ptp-amber-12)"></i>12</div>
+      </div>
+      <div class="cap">red</div>
+      <div class="scale" style="--n: 12">
+        <div><i style="background: var(--ptp-red-1)"></i>1</div>
+        <div><i style="background: var(--ptp-red-2)"></i>2</div>
+        <div><i style="background: var(--ptp-red-3)"></i>3</div>
+        <div><i style="background: var(--ptp-red-4)"></i>4</div>
+        <div><i style="background: var(--ptp-red-5)"></i>5</div>
+        <div><i style="background: var(--ptp-red-6)"></i>6</div>
+        <div><i style="background: var(--ptp-red-7)"></i>7</div>
+        <div><i style="background: var(--ptp-red-8)"></i>8</div>
+        <div><i style="background: var(--ptp-red-9)"></i>9</div>
+        <div><i style="background: var(--ptp-red-10)"></i>10</div>
+        <div><i style="background: var(--ptp-red-11)"></i>11</div>
+        <div><i style="background: var(--ptp-red-12)"></i>12</div>
+      </div>
+      <h2>Surfaces, borders and focus</h2>
+      <div class="chips">
+        <div><i style="background: var(--ptp-color-bg)"></i><code>bg</code></div>
+        <div><i style="background: var(--ptp-color-surface)"></i><code>surface</code></div>
+        <div><i style="background: var(--ptp-color-surface-raised)"></i><code>surface-raised</code></div>
+        <div><i style="background: var(--ptp-color-surface-hover)"></i><code>surface-hover</code></div>
+        <div><i style="background: var(--ptp-color-surface-active)"></i><code>surface-active</code></div>
+        <div><i style="background: var(--ptp-color-surface-selected)"></i><code>surface-selected</code></div>
+        <div><i style="background: var(--ptp-color-input)"></i><code>input</code></div>
+        <div><i style="background: var(--ptp-color-border-subtle)"></i><code>border-subtle</code></div>
+        <div><i style="background: var(--ptp-color-border)"></i><code>border</code></div>
+        <div><i style="background: var(--ptp-color-border-strong)"></i><code>border-strong</code></div>
+        <div><i style="background: var(--ptp-color-focus-ring)"></i><code>focus-ring</code></div>
+        <div><i style="background: var(--ptp-color-tooltip)"></i><code>tooltip</code></div>
+        <div><i style="background: var(--ptp-color-scrim)"></i><code>scrim</code></div>
+      </div>
+      <h2>Text</h2>
+      <div>text: the quick brown fox</div>
+      <div style="color: var(--ptp-color-text-muted)">text-muted: the quick brown fox</div>
+      <div><span style="padding: 4px 8px; border-radius: 4px; background: var(--ptp-color-tooltip); color: var(--ptp-color-tooltip-text)">tooltip-text on tooltip</span></div>
+      <h2>Intents</h2>
+      <div class="intent">
+        <span style="background: var(--ptp-color-primary-solid); color: var(--ptp-color-primary-on-solid)">primary-solid</span>
+        <span style="background: var(--ptp-color-primary-solid-hover); color: var(--ptp-color-primary-on-solid)">solid-hover</span>
+        <span style="background: var(--ptp-color-primary-subtle); color: var(--ptp-color-primary-text); border-color: var(--ptp-color-primary-border)">subtle, border</span>
+        <span style="background: var(--ptp-color-primary-subtle-hover); color: var(--ptp-color-primary-text)">subtle-hover</span>
+        <span style="color: var(--ptp-color-primary-text)">text</span>
+      </div>
+      <div class="intent">
+        <span style="background: var(--ptp-color-success-solid); color: var(--ptp-color-success-on-solid)">success-solid</span>
+        <span style="background: var(--ptp-color-success-solid-hover); color: var(--ptp-color-success-on-solid)">solid-hover</span>
+        <span style="background: var(--ptp-color-success-subtle); color: var(--ptp-color-success-text); border-color: var(--ptp-color-success-border)">subtle, border</span>
+        <span style="background: var(--ptp-color-success-subtle-hover); color: var(--ptp-color-success-text)">subtle-hover</span>
+        <span style="color: var(--ptp-color-success-text)">text</span>
+      </div>
+      <div class="intent">
+        <span style="background: var(--ptp-color-warning-solid); color: var(--ptp-color-warning-on-solid)">warning-solid</span>
+        <span style="background: var(--ptp-color-warning-solid-hover); color: var(--ptp-color-warning-on-solid)">solid-hover</span>
+        <span style="background: var(--ptp-color-warning-subtle); color: var(--ptp-color-warning-text); border-color: var(--ptp-color-warning-border)">subtle, border</span>
+        <span style="background: var(--ptp-color-warning-subtle-hover); color: var(--ptp-color-warning-text)">subtle-hover</span>
+        <span style="color: var(--ptp-color-warning-text)">text</span>
+      </div>
+      <div class="intent">
+        <span style="background: var(--ptp-color-danger-solid); color: var(--ptp-color-danger-on-solid)">danger-solid</span>
+        <span style="background: var(--ptp-color-danger-solid-hover); color: var(--ptp-color-danger-on-solid)">solid-hover</span>
+        <span style="background: var(--ptp-color-danger-subtle); color: var(--ptp-color-danger-text); border-color: var(--ptp-color-danger-border)">subtle, border</span>
+        <span style="background: var(--ptp-color-danger-subtle-hover); color: var(--ptp-color-danger-text)">subtle-hover</span>
+        <span style="color: var(--ptp-color-danger-text)">text</span>
+      </div>
+      <h2>Data colors</h2>
+      <div class="cap">Categorical</div>
+      <div class="scale" style="--n: 8">
+        <div><i style="background: var(--ptp-data-1)"></i>1</div>
+        <div><i style="background: var(--ptp-data-2)"></i>2</div>
+        <div><i style="background: var(--ptp-data-3)"></i>3</div>
+        <div><i style="background: var(--ptp-data-4)"></i>4</div>
+        <div><i style="background: var(--ptp-data-5)"></i>5</div>
+        <div><i style="background: var(--ptp-data-6)"></i>6</div>
+        <div><i style="background: var(--ptp-data-7)"></i>7</div>
+        <div><i style="background: var(--ptp-data-8)"></i>8</div>
+      </div>
+      <div class="cap">Sequential: rust, river</div>
+      <div class="scale" style="--n: 7">
+        <div><i style="background: var(--ptp-data-rust-1)"></i>1</div>
+        <div><i style="background: var(--ptp-data-rust-2)"></i>2</div>
+        <div><i style="background: var(--ptp-data-rust-3)"></i>3</div>
+        <div><i style="background: var(--ptp-data-rust-4)"></i>4</div>
+        <div><i style="background: var(--ptp-data-rust-5)"></i>5</div>
+        <div><i style="background: var(--ptp-data-rust-6)"></i>6</div>
+        <div><i style="background: var(--ptp-data-rust-7)"></i>7</div>
+      </div>
+      <div class="scale" style="--n: 7">
+        <div><i style="background: var(--ptp-data-river-1)"></i>1</div>
+        <div><i style="background: var(--ptp-data-river-2)"></i>2</div>
+        <div><i style="background: var(--ptp-data-river-3)"></i>3</div>
+        <div><i style="background: var(--ptp-data-river-4)"></i>4</div>
+        <div><i style="background: var(--ptp-data-river-5)"></i>5</div>
+        <div><i style="background: var(--ptp-data-river-6)"></i>6</div>
+        <div><i style="background: var(--ptp-data-river-7)"></i>7</div>
+      </div>
+      <div class="cap">Diverging</div>
+      <div class="scale" style="--n: 9">
+        <div><i style="background: var(--ptp-data-div-1)"></i>1</div>
+        <div><i style="background: var(--ptp-data-div-2)"></i>2</div>
+        <div><i style="background: var(--ptp-data-div-3)"></i>3</div>
+        <div><i style="background: var(--ptp-data-div-4)"></i>4</div>
+        <div><i style="background: var(--ptp-data-div-5)"></i>5</div>
+        <div><i style="background: var(--ptp-data-div-6)"></i>6</div>
+        <div><i style="background: var(--ptp-data-div-7)"></i>7</div>
+        <div><i style="background: var(--ptp-data-div-8)"></i>8</div>
+        <div><i style="background: var(--ptp-data-div-9)"></i>9</div>
+      </div>
+      <h2>Type</h2>
+      <div style="font-size: var(--ptp-text-lg)">text-lg: vessel track 0427</div>
+      <div style="font-size: var(--ptp-text-md)">text-md: vessel track 0427</div>
+      <div style="font-size: var(--ptp-text-sm)">text-sm: vessel track 0427</div>
+      <div style="font-family: var(--ptp-font-mono)">font-mono: 39.2664, -76.5791</div>
+      <div style="font-variant-numeric: tabular-nums">font-numeric: 1,111 / 8,888</div>
+      <h2>Spacing</h2>
+      <div class="bars">
+        <div><i style="width: var(--ptp-space-1)"></i>space-1</div>
+        <div><i style="width: var(--ptp-space-2)"></i>space-2</div>
+        <div><i style="width: var(--ptp-space-3)"></i>space-3</div>
+        <div><i style="width: var(--ptp-space-4)"></i>space-4</div>
+        <div><i style="width: var(--ptp-space-5)"></i>space-5</div>
+        <div><i style="width: var(--ptp-space-6)"></i>space-6</div>
+        <div><i style="width: var(--ptp-space-7)"></i>space-7</div>
+        <div><i style="width: var(--ptp-space-8)"></i>space-8</div>
+        <div><i style="width: var(--ptp-space-9)"></i>space-9</div>
+        <div><i style="width: var(--ptp-space-10)"></i>space-10</div>
+        <div><i style="width: var(--ptp-space-11)"></i>space-11</div>
+        <div><i style="width: var(--ptp-space-12)"></i>space-12</div>
+      </div>
+      <h2>Sizes</h2>
+      <div class="sizes">
+        <div style="height: var(--ptp-control-height-md)">control-height-md</div>
+        <div style="height: var(--ptp-control-height-lg)">control-height-lg</div>
+        <div style="height: var(--ptp-row-height)">row-height</div>
+        <div style="height: var(--ptp-navbar-height)">navbar-height</div>
+      </div>
+      <h2>Elevation</h2>
+      <div class="elev">
+        <div style="box-shadow: var(--ptp-elevation-0)">0</div>
+        <div style="box-shadow: var(--ptp-elevation-1)">1</div>
+        <div style="box-shadow: var(--ptp-elevation-2)">2</div>
+        <div style="box-shadow: var(--ptp-elevation-3)">3</div>
+        <div style="box-shadow: var(--ptp-elevation-4)">4</div>
+      </div>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

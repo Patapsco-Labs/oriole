@@ -1,0 +1,23 @@
+{
+  "name": "@patapsco/tokens",
+  "version": "0.0.0",
+  "description": "Design tokens for Patapsco.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "exports": {
+    "./tokens.css": "./dist/tokens.css"
+  },
+  "sideEffects": [
+    "./dist/tokens.css"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.8.1"
+  }
+}

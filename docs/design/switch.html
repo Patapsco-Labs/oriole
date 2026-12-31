@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Switch design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style>
+      @layer oriole {
+        [data-scope="switch"][data-part="root"] {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--ptp-space-2);
+          min-height: var(--ptp-control-height-md);
+          font: 400 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          color: var(--ptp-color-text);
+          cursor: pointer;
+        }
+
+        [data-scope="switch"][data-part="control"] {
+          flex: none;
+          display: flex;
+          align-items: center;
+          width: var(--ori-switch-width, var(--ptp-space-7));
+          height: var(--ori-switch-height, var(--ptp-space-4));
+          padding: 0 calc(var(--ptp-space) * 0.5);
+          border: var(--ptp-border-width) solid var(--ptp-color-border-strong);
+          border-radius: var(--ptp-radius-full);
+          background: var(--ptp-color-input);
+          transition: background-color var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="switch"][data-part="thumb"] {
+          width: calc(var(--ptp-space) * 2.5);
+          height: calc(var(--ptp-space) * 2.5);
+          border-radius: var(--ptp-radius-full);
+          background: var(--ptp-color-text-muted);
+          transition: transform var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="switch"][data-part="control"][data-state="checked"] {
+          border-color: var(--ptp-color-primary-solid);
+          background: var(--ptp-color-primary-solid);
+        }
+
+        [data-scope="switch"][data-part="thumb"][data-state="checked"] {
+          background: var(--ptp-color-primary-on-solid);
+          transform: translateX(var(--ptp-space-3));
+        }
+
+        [data-scope="switch"][data-part="control"][data-invalid] {
+          border-color: var(--ptp-color-danger-solid);
+        }
+
+        [data-scope="switch"][data-part="control"][data-focus-visible] {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: 2px;
+        }
+
+        [data-scope="switch"][data-part="root"][data-disabled] {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Switch</h1>
+      <p class="lede">Turns a setting on or off right away. The label names the setting and never changes with its state. Ark adds the hidden input.</p>
+      <div class="panes">
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="compact">
+          <p class="name">Dark, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="comfortable">
+          <p class="name">Dark, comfortable</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="compact">
+          <p class="name">Light, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="comfortable">
+          <p class="name">Light, comfortable</p>
+        </section>
+      </div>
+    </main>
+    <template>
+      <label data-scope="switch" data-part="root" data-state="checked">
+        <span data-scope="switch" data-part="control" data-state="checked">
+          <span data-scope="switch" data-part="thumb" data-state="checked"></span>
+        </span>
+        <span data-scope="switch" data-part="label" data-state="checked">Snap to grid</span>
+      </label>
+      <label data-scope="switch" data-part="root" data-state="unchecked">
+        <span data-scope="switch" data-part="control" data-state="unchecked">
+          <span data-scope="switch" data-part="thumb" data-state="unchecked"></span>
+        </span>
+        <span data-scope="switch" data-part="label" data-state="unchecked">Show labels</span>
+      </label>
+      <label data-scope="switch" data-part="root" data-state="checked">
+        <span data-scope="switch" data-part="control" data-state="checked" data-focus-visible>
+          <span data-scope="switch" data-part="thumb" data-state="checked"></span>
+        </span>
+        <span data-scope="switch" data-part="label" data-state="checked">Focused</span>
+      </label>
+      <label data-scope="switch" data-part="root" data-state="unchecked" data-invalid>
+        <span data-scope="switch" data-part="control" data-state="unchecked" data-invalid>
+          <span data-scope="switch" data-part="thumb" data-state="unchecked" data-invalid></span>
+        </span>
+        <span data-scope="switch" data-part="label" data-state="unchecked" data-invalid>Invalid</span>
+      </label>
+      <label data-scope="switch" data-part="root" data-state="unchecked" data-disabled>
+        <span data-scope="switch" data-part="control" data-state="unchecked" data-disabled>
+          <span data-scope="switch" data-part="thumb" data-state="unchecked" data-disabled></span>
+        </span>
+        <span data-scope="switch" data-part="label" data-state="unchecked" data-disabled>Live updates, off and disabled</span>
+      </label>
+      <label data-scope="switch" data-part="root" data-state="checked" data-disabled>
+        <span data-scope="switch" data-part="control" data-state="checked" data-disabled>
+          <span data-scope="switch" data-part="thumb" data-state="checked" data-disabled></span>
+        </span>
+        <span data-scope="switch" data-part="label" data-state="checked" data-disabled>Auto save, on and disabled</span>
+      </label>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

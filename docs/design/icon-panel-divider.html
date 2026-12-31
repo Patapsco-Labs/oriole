@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Icon, Panel and Divider design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style>
+      @layer oriole {
+        [data-scope="icon"][data-part="root"] {
+          flex: none;
+          display: block;
+          width: var(--ori-icon-size, var(--ptp-icon-size));
+          height: var(--ori-icon-size, var(--ptp-icon-size));
+        }
+
+        [data-scope="icon"][data-part="root"][data-size="lg"] {
+          width: var(--ori-icon-size, var(--ptp-icon-size-lg));
+          height: var(--ori-icon-size, var(--ptp-icon-size-lg));
+        }
+      }
+    </style>
+    <style>
+      @layer oriole {
+        [data-scope="panel"][data-part="root"] {
+          border: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+          border-radius: var(--ori-panel-radius, var(--ptp-radius));
+          background: var(--ori-panel-background, var(--ptp-color-surface));
+          color: var(--ptp-color-text);
+        }
+
+        [data-scope="panel"][data-part="header"] {
+          display: flex;
+          align-items: center;
+          gap: var(--ptp-space-2);
+          min-height: calc(var(--ptp-control-height-md) + var(--ptp-space-3));
+          padding: var(--ptp-space-1) var(--ptp-space-2) var(--ptp-space-1) var(--ptp-space-3);
+          border-bottom: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+          font-size: var(--ptp-text-lg);
+          font-weight: 600;
+        }
+
+        [data-scope="panel"][data-part="body"] {
+          padding: var(--ori-panel-padding, var(--ptp-space-3));
+        }
+
+        [data-ptp-density="comfortable"] [data-scope="panel"][data-part="body"] {
+          padding: var(--ori-panel-padding, var(--ptp-space-4));
+        }
+      }
+    </style>
+    <style>
+      @layer oriole {
+        [data-scope="divider"][data-part="root"] {
+          flex: none;
+          margin: 0;
+          border: 0;
+          background: var(--ori-divider-color, var(--ptp-color-border-subtle));
+        }
+
+        [data-scope="divider"][data-part="root"][data-orientation="horizontal"] {
+          width: 100%;
+          height: var(--ptp-border-width);
+        }
+
+        [data-scope="divider"][data-part="root"][data-orientation="vertical"] {
+          align-self: stretch;
+          width: var(--ptp-border-width);
+          min-height: var(--ptp-space-4);
+          background: var(--ori-divider-color, var(--ptp-color-border));
+        }
+      }
+    </style>
+    <style data-from="button">
+      @layer oriole {
+        [data-scope="button"][data-part="root"] {
+          --_solid: var(--ptp-color-surface-raised);
+          --_solid-hover: var(--ptp-color-surface-hover);
+          --_on-solid: var(--ptp-color-text);
+          --_edge: var(--ptp-color-border);
+          --_tint: var(--ptp-color-surface-hover);
+          --_line: var(--ptp-color-border-strong);
+          --_ink: var(--ptp-color-text);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--ori-button-gap, calc(var(--ptp-space) * 1.5));
+          height: var(--ori-button-height, var(--ptp-control-height-md));
+          padding: 0 var(--ori-button-padding-x, calc(var(--ptp-space) * 2.5));
+          border: var(--ptp-border-width) solid var(--_edge);
+          border-radius: var(--ori-button-radius, var(--ptp-radius));
+          background: var(--_solid);
+          color: var(--_on-solid);
+          font: 500 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          white-space: nowrap;
+          cursor: pointer;
+          transition: background-color var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="primary"] {
+          --_solid: var(--ptp-color-primary-solid);
+          --_solid-hover: var(--ptp-color-primary-solid-hover);
+          --_on-solid: var(--ptp-color-primary-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-primary-subtle);
+          --_line: var(--ptp-color-primary-solid);
+          --_ink: var(--ptp-color-primary-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="success"] {
+          --_solid: var(--ptp-color-success-solid);
+          --_solid-hover: var(--ptp-color-success-solid-hover);
+          --_on-solid: var(--ptp-color-success-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-success-subtle);
+          --_line: var(--ptp-color-success-solid);
+          --_ink: var(--ptp-color-success-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="warning"] {
+          --_solid: var(--ptp-color-warning-solid);
+          --_solid-hover: var(--ptp-color-warning-solid-hover);
+          --_on-solid: var(--ptp-color-warning-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-warning-subtle);
+          --_line: var(--ptp-color-warning-solid);
+          --_ink: var(--ptp-color-warning-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="danger"] {
+          --_solid: var(--ptp-color-danger-solid);
+          --_solid-hover: var(--ptp-color-danger-solid-hover);
+          --_on-solid: var(--ptp-color-danger-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-danger-subtle);
+          --_line: var(--ptp-color-danger-solid);
+          --_ink: var(--ptp-color-danger-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"]:hover {
+          background: var(--_solid-hover);
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="none"]:active {
+          background: var(--ptp-color-surface-active);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="outline"],
+        [data-scope="button"][data-part="root"][data-variant="minimal"] {
+          background: transparent;
+          color: var(--_ink);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="outline"] {
+          border-color: var(--_line);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="minimal"] {
+          border-color: transparent;
+        }
+
+        [data-scope="button"][data-part="root"]:is([data-variant="outline"], [data-variant="minimal"]):hover {
+          background: var(--_tint);
+        }
+
+        [data-scope="button"][data-part="root"][data-size="lg"] {
+          height: var(--ori-button-height, var(--ptp-control-height-lg));
+          padding: 0 var(--ori-button-padding-x, var(--ptp-space-4));
+        }
+
+        [data-scope="button"][data-part="root"][data-icon-only] {
+          aspect-ratio: 1;
+          padding: 0;
+        }
+
+        [data-scope="button"][data-part="root"]:focus-visible {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: 2px;
+        }
+
+        [data-scope="button"][data-part="root"]:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        [data-scope="button"][data-part="root"][aria-busy="true"] [data-scope="icon"][data-part="root"][data-spin] {
+          animation: ori-spin 800ms linear infinite;
+        }
+
+        @keyframes ori-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          [data-scope="button"][data-part="root"][aria-busy="true"] [data-scope="icon"][data-part="root"][data-spin] {
+            animation: none;
+          }
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Icon, Panel and Divider</h1>
+      <p class="lede">Icons take the text color. Panels group related content; don’t nest them. Try spacing before a divider.</p>
+      <div class="panes">
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="compact">
+          <p class="name">Dark, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="comfortable">
+          <p class="name">Dark, comfortable</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="compact">
+          <p class="name">Light, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="comfortable">
+          <p class="name">Light, comfortable</p>
+        </section>
+      </div>
+    </main>
+    <template>
+      <div class="cap">Icon: 16px, then 20px</div>
+      <div class="row">
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M14.8 14.8L21 21"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21L14 13V20L10 18V13Z"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L23 8.5L12 15L1 8.5Z" fill="currentColor" stroke="none"/><path d="M2 14L12 20L22 14"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22C7 16 5 13 5 9.5A7 7 0 0 1 19 9.5C19 13 17 16 12 22Z"/><circle cx="12" cy="9.5" r="2.7" fill="currentColor" stroke="none"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="6" fill="currentColor" stroke="none"/><path d="M3 8V20H21V8"/><path d="M3 14H21M10 9V20"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="3.5" fill="currentColor" stroke="none"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="M9 6.5L15.5 7.6M7.3 9L10.2 15.6M16.6 10.2L12.6 15.9"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 15"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3V15M7 10L12 15L17 10"/><path d="M3 17V21H21V17"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.13 5.25L10.11 2.18L13.89 2.18L13.87 5.25L15.45 5.91L17.61 3.72L20.28 6.39L18.09 8.55L18.75 10.13L21.82 10.11L21.82 13.89L18.75 13.87L18.09 15.45L20.28 17.61L17.61 20.28L15.45 18.09L13.87 18.75L13.89 21.82L10.11 21.82L10.13 18.75L8.55 18.09L6.39 20.28L3.72 17.61L5.91 15.45L5.25 13.87L2.18 13.89L2.18 10.11L5.25 10.13L5.91 8.55L3.72 6.39L6.39 3.72L8.55 5.91Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4L21.5 20H2.5Z"/><rect x="11" y="10" width="2" height="4.5" fill="currentColor" stroke="none"/><rect x="11" y="16" width="2" height="2" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div class="row">
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M14.8 14.8L21 21"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 4H21L14 13V20L10 18V13Z"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L23 8.5L12 15L1 8.5Z" fill="currentColor" stroke="none"/><path d="M2 14L12 20L22 14"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 22C7 16 5 13 5 9.5A7 7 0 0 1 19 9.5C19 13 17 16 12 22Z"/><circle cx="12" cy="9.5" r="2.7" fill="currentColor" stroke="none"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="3" width="20" height="6" fill="currentColor" stroke="none"/><path d="M3 8V20H21V8"/><path d="M3 14H21M10 9V20"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="6" cy="6" r="3.5" fill="currentColor" stroke="none"/><circle cx="18" cy="8" r="2.5"/><circle cx="11" cy="18" r="2.5"/><path d="M9 6.5L15.5 7.6M7.3 9L10.2 15.6M16.6 10.2L12.6 15.9"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6V12L16 15"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 3V15M7 10L12 15L17 10"/><path d="M3 17V21H21V17"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M10.13 5.25L10.11 2.18L13.89 2.18L13.87 5.25L15.45 5.91L17.61 3.72L20.28 6.39L18.09 8.55L18.75 10.13L21.82 10.11L21.82 13.89L18.75 13.87L18.09 15.45L20.28 17.61L17.61 20.28L15.45 18.09L13.87 18.75L13.89 21.82L10.11 21.82L10.13 18.75L8.55 18.09L6.39 20.28L3.72 17.61L5.91 15.45L5.25 13.87L2.18 13.89L2.18 10.11L5.25 10.13L5.91 8.55L3.72 6.39L6.39 3.72L8.55 5.91Z"/><circle cx="12" cy="12" r="3"/></svg>
+        <svg data-scope="icon" data-part="root" data-size="lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4L21.5 20H2.5Z"/><rect x="11" y="10" width="2" height="4.5" fill="currentColor" stroke="none"/><rect x="11" y="16" width="2" height="2" fill="currentColor" stroke="none"/></svg>
+      </div>
+      <div class="cap">Panel with header and body, then body only</div>
+      <section data-scope="panel" data-part="root">
+        <header data-scope="panel" data-part="header">
+          <svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 2L23 8.5L12 15L1 8.5Z" fill="currentColor" stroke="none"/><path d="M2 14L12 20L22 14"/></svg>
+          <span style="flex: 1">Layers</span>
+          <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="md" data-icon-only aria-label="Add layer"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M12 4V20M4 12H20"/></svg></button>
+        </header>
+        <div data-scope="panel" data-part="body">Three layers are visible.</div>
+      </section>
+      <section data-scope="panel" data-part="root">
+        <div data-scope="panel" data-part="body">A panel with no header.</div>
+      </section>
+      <div class="cap">Divider: horizontal, then vertical</div>
+      <hr data-scope="divider" data-part="root" data-orientation="horizontal" />
+      <div class="row">
+        <span>Left</span>
+        <div role="separator" aria-orientation="vertical" data-scope="divider" data-part="root" data-orientation="vertical"></div>
+        <span>Middle</span>
+        <div role="separator" aria-orientation="vertical" data-scope="divider" data-part="root" data-orientation="vertical"></div>
+        <span>Right</span>
+      </div>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

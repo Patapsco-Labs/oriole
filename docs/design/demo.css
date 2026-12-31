@@ -1,0 +1,82 @@
+/* Frames for the design pages. Not part of Oriole. */
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--ptp-color-bg);
+  color: var(--ptp-color-text);
+  font: 400 14px / 1.5 var(--ptp-font-ui);
+}
+
+main {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 600;
+}
+
+h2 {
+  margin: 32px 0 8px;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.lede {
+  max-width: 70ch;
+  margin: 4px 0 20px;
+  color: var(--ptp-color-text-muted);
+}
+
+.panes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: 16px;
+}
+
+.pane {
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--ptp-color-border-subtle);
+  border-radius: 4px;
+  background: var(--ptp-color-bg);
+  color: var(--ptp-color-text);
+}
+
+.pane > .name {
+  margin: 0;
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--ptp-color-border-subtle);
+  color: var(--ptp-color-text-muted);
+  font-size: 12px;
+}
+
+.demo {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.cap {
+  color: var(--ptp-color-text-muted);
+  font-size: 12px;
+}
+
+.narrow {
+  width: 100%;
+  max-width: 260px;
+}

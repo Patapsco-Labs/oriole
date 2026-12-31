@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Docs site design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style data-from="icon">
+      @layer oriole {
+        [data-scope="icon"][data-part="root"] {
+          flex: none;
+          display: block;
+          width: var(--ori-icon-size, var(--ptp-icon-size));
+          height: var(--ori-icon-size, var(--ptp-icon-size));
+        }
+
+        [data-scope="icon"][data-part="root"][data-size="lg"] {
+          width: var(--ori-icon-size, var(--ptp-icon-size-lg));
+          height: var(--ori-icon-size, var(--ptp-icon-size-lg));
+        }
+      }
+    </style>
+    <style data-from="button">
+      @layer oriole {
+        [data-scope="button"][data-part="root"] {
+          --_solid: var(--ptp-color-surface-raised);
+          --_solid-hover: var(--ptp-color-surface-hover);
+          --_on-solid: var(--ptp-color-text);
+          --_edge: var(--ptp-color-border);
+          --_tint: var(--ptp-color-surface-hover);
+          --_line: var(--ptp-color-border-strong);
+          --_ink: var(--ptp-color-text);
+          display: inline-flex;
+          align-items: center;
+          justify-content: center;
+          gap: var(--ori-button-gap, calc(var(--ptp-space) * 1.5));
+          height: var(--ori-button-height, var(--ptp-control-height-md));
+          padding: 0 var(--ori-button-padding-x, calc(var(--ptp-space) * 2.5));
+          border: var(--ptp-border-width) solid var(--_edge);
+          border-radius: var(--ori-button-radius, var(--ptp-radius));
+          background: var(--_solid);
+          color: var(--_on-solid);
+          font: 500 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          white-space: nowrap;
+          cursor: pointer;
+          transition: background-color var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="primary"] {
+          --_solid: var(--ptp-color-primary-solid);
+          --_solid-hover: var(--ptp-color-primary-solid-hover);
+          --_on-solid: var(--ptp-color-primary-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-primary-subtle);
+          --_line: var(--ptp-color-primary-solid);
+          --_ink: var(--ptp-color-primary-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="success"] {
+          --_solid: var(--ptp-color-success-solid);
+          --_solid-hover: var(--ptp-color-success-solid-hover);
+          --_on-solid: var(--ptp-color-success-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-success-subtle);
+          --_line: var(--ptp-color-success-solid);
+          --_ink: var(--ptp-color-success-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="warning"] {
+          --_solid: var(--ptp-color-warning-solid);
+          --_solid-hover: var(--ptp-color-warning-solid-hover);
+          --_on-solid: var(--ptp-color-warning-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-warning-subtle);
+          --_line: var(--ptp-color-warning-solid);
+          --_ink: var(--ptp-color-warning-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="danger"] {
+          --_solid: var(--ptp-color-danger-solid);
+          --_solid-hover: var(--ptp-color-danger-solid-hover);
+          --_on-solid: var(--ptp-color-danger-on-solid);
+          --_edge: transparent;
+          --_tint: var(--ptp-color-danger-subtle);
+          --_line: var(--ptp-color-danger-solid);
+          --_ink: var(--ptp-color-danger-text);
+          font-weight: 600;
+        }
+
+        [data-scope="button"][data-part="root"]:hover {
+          background: var(--_solid-hover);
+        }
+
+        [data-scope="button"][data-part="root"][data-intent="none"]:active {
+          background: var(--ptp-color-surface-active);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="outline"],
+        [data-scope="button"][data-part="root"][data-variant="minimal"] {
+          background: transparent;
+          color: var(--_ink);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="outline"] {
+          border-color: var(--_line);
+        }
+
+        [data-scope="button"][data-part="root"][data-variant="minimal"] {
+          border-color: transparent;
+        }
+
+        [data-scope="button"][data-part="root"]:is([data-variant="outline"], [data-variant="minimal"]):hover {
+          background: var(--_tint);
+        }
+
+        [data-scope="button"][data-part="root"][data-size="lg"] {
+          height: var(--ori-button-height, var(--ptp-control-height-lg));
+          padding: 0 var(--ori-button-padding-x, var(--ptp-space-4));
+        }
+
+        [data-scope="button"][data-part="root"][data-icon-only] {
+          aspect-ratio: 1;
+          padding: 0;
+        }
+
+        [data-scope="button"][data-part="root"]:focus-visible {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: 2px;
+        }
+
+        [data-scope="button"][data-part="root"]:disabled {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+
+        [data-scope="button"][data-part="root"][aria-busy="true"] [data-scope="icon"][data-part="root"][data-spin] {
+          animation: ori-spin 800ms linear infinite;
+        }
+
+        @keyframes ori-spin {
+          to {
+            transform: rotate(360deg);
+          }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+          [data-scope="button"][data-part="root"][aria-busy="true"] [data-scope="icon"][data-part="root"][data-spin] {
+            animation: none;
+          }
+        }
+      }
+    </style>
+    <style data-from="panel">
+      @layer oriole {
+        [data-scope="panel"][data-part="root"] {
+          border: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+          border-radius: var(--ori-panel-radius, var(--ptp-radius));
+          background: var(--ori-panel-background, var(--ptp-color-surface));
+          color: var(--ptp-color-text);
+        }
+
+        [data-scope="panel"][data-part="header"] {
+          display: flex;
+          align-items: center;
+          gap: var(--ptp-space-2);
+          min-height: calc(var(--ptp-control-height-md) + var(--ptp-space-3));
+          padding: var(--ptp-space-1) var(--ptp-space-2) var(--ptp-space-1) var(--ptp-space-3);
+          border-bottom: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+          font-size: var(--ptp-text-lg);
+          font-weight: 600;
+        }
+
+        [data-scope="panel"][data-part="body"] {
+          padding: var(--ori-panel-padding, var(--ptp-space-3));
+        }
+
+        [data-ptp-density="comfortable"] [data-scope="panel"][data-part="body"] {
+          padding: var(--ori-panel-padding, var(--ptp-space-4));
+        }
+      }
+    </style>
+    <style data-from="switch">
+      @layer oriole {
+        [data-scope="switch"][data-part="root"] {
+          display: inline-flex;
+          align-items: center;
+          gap: var(--ptp-space-2);
+          min-height: var(--ptp-control-height-md);
+          font: 400 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          color: var(--ptp-color-text);
+          cursor: pointer;
+        }
+
+        [data-scope="switch"][data-part="control"] {
+          flex: none;
+          display: flex;
+          align-items: center;
+          width: var(--ori-switch-width, var(--ptp-space-7));
+          height: var(--ori-switch-height, var(--ptp-space-4));
+          padding: 0 calc(var(--ptp-space) * 0.5);
+          border: var(--ptp-border-width) solid var(--ptp-color-border-strong);
+          border-radius: var(--ptp-radius-full);
+          background: var(--ptp-color-input);
+          transition: background-color var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="switch"][data-part="thumb"] {
+          width: calc(var(--ptp-space) * 2.5);
+          height: calc(var(--ptp-space) * 2.5);
+          border-radius: var(--ptp-radius-full);
+          background: var(--ptp-color-text-muted);
+          transition: transform var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="switch"][data-part="control"][data-state="checked"] {
+          border-color: var(--ptp-color-primary-solid);
+          background: var(--ptp-color-primary-solid);
+        }
+
+        [data-scope="switch"][data-part="thumb"][data-state="checked"] {
+          background: var(--ptp-color-primary-on-solid);
+          transform: translateX(var(--ptp-space-3));
+        }
+
+        [data-scope="switch"][data-part="control"][data-invalid] {
+          border-color: var(--ptp-color-danger-solid);
+        }
+
+        [data-scope="switch"][data-part="control"][data-focus-visible] {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: 2px;
+        }
+
+        [data-scope="switch"][data-part="root"][data-disabled] {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    </style>
+    <style data-from="collapsible">
+      @layer oriole {
+        [data-scope="collapsible"][data-part="trigger"] {
+          display: flex;
+          align-items: center;
+          gap: var(--ptp-space-2);
+          width: 100%;
+          min-height: var(--ori-collapsible-trigger-height, var(--ptp-control-height-md));
+          padding: 0 var(--ptp-space-2);
+          border: 0;
+          border-radius: var(--ptp-radius);
+          background: transparent;
+          color: var(--ptp-color-text);
+          font: 600 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          text-align: start;
+          cursor: pointer;
+        }
+
+        [data-scope="collapsible"][data-part="trigger"]:hover {
+          background: var(--ptp-color-surface-hover);
+        }
+
+        [data-scope="collapsible"][data-part="trigger"]:focus-visible {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: -2px;
+        }
+
+        [data-scope="collapsible"][data-part="indicator"] {
+          color: var(--ptp-color-text-muted);
+          transition: transform var(--ptp-duration) var(--ptp-ease);
+        }
+
+        [data-scope="collapsible"][data-part="indicator"][data-state="open"] {
+          transform: rotate(90deg);
+        }
+
+        [data-scope="collapsible"][data-part="content"] {
+          overflow: hidden;
+          padding-inline-start: var(--ori-collapsible-indent, var(--ptp-space-8));
+        }
+
+        [data-scope="collapsible"][data-part="content"][data-state="open"] {
+          animation: ori-collapsible-open var(--ptp-duration) var(--ptp-ease);
+        }
+
+        /* Ark sets --height on the content. */
+        @keyframes ori-collapsible-open {
+          from {
+            height: 0;
+          }
+          to {
+            height: var(--height);
+          }
+        }
+
+        [data-scope="collapsible"][data-part="trigger"][data-disabled] {
+          opacity: 0.5;
+          cursor: not-allowed;
+        }
+      }
+    </style>
+    <style>
+      html {
+        scroll-padding-top: 64px;
+      }
+      a {
+        color: var(--ptp-color-primary-text);
+      }
+      header.site {
+        position: sticky;
+        top: 0;
+        z-index: 2;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        min-height: var(--ptp-navbar-height);
+        padding: 4px 16px;
+        border-bottom: 1px solid var(--ptp-color-border-subtle);
+        background: var(--ptp-color-surface);
+      }
+      header.site b {
+        font-size: 16px;
+      }
+      header.site .cap {
+        flex: 1;
+      }
+      .layout {
+        display: grid;
+        grid-template-columns: 232px minmax(0, 1fr) 168px;
+      }
+      nav.side {
+        padding: 12px 8px;
+        border-right: 1px solid var(--ptp-color-border-subtle);
+        background: var(--ptp-color-surface);
+      }
+      nav.side a,
+      nav.toc a {
+        display: block;
+        padding: 3px 8px;
+        border-radius: 4px;
+        color: var(--ptp-color-text-muted);
+        text-decoration: none;
+      }
+      nav.side a:hover,
+      nav.toc a:hover {
+        color: var(--ptp-color-text);
+        background: var(--ptp-color-surface-hover);
+      }
+      nav.side a[aria-current] {
+        background: var(--ptp-color-surface-selected);
+        color: var(--ptp-color-primary-text);
+        font-weight: 500;
+      }
+      nav.toc {
+        position: sticky;
+        top: 64px;
+        align-self: start;
+        padding: 24px 8px;
+        font-size: 12px;
+      }
+      article {
+        min-width: 0;
+        max-width: 800px;
+        padding: 24px 32px 64px;
+      }
+      article h2 {
+        padding-top: 8px;
+      }
+      article h3 {
+        margin: 16px 0 6px;
+        font-size: 14px;
+        font-weight: 600;
+      }
+      article ul {
+        margin: 0;
+        padding-left: 18px;
+      }
+      .example {
+        margin: 8px 0 16px;
+      }
+      .code {
+        display: flex;
+        align-items: flex-start;
+        gap: 8px;
+        padding: 8px;
+        border-top: 1px solid var(--ptp-color-border-subtle);
+        background: var(--ptp-color-bg);
+      }
+      .code pre {
+        flex: 1;
+        min-width: 0;
+        margin: 0;
+        overflow-x: auto;
+        padding: 2px 4px;
+      }
+      code {
+        font: 12px / 1.6 var(--ptp-font-mono);
+      }
+      .two {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+        gap: 0 24px;
+      }
+      .scroll {
+        overflow-x: auto;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 6px 12px 6px 0;
+        border-bottom: 1px solid var(--ptp-color-border-subtle);
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        color: var(--ptp-color-text-muted);
+        font-size: 12px;
+        font-weight: 600;
+      }
+      #menu {
+        display: none;
+      }
+      @media (max-width: 1000px) {
+        .layout {
+          grid-template-columns: 232px minmax(0, 1fr);
+        }
+        nav.toc {
+          display: none;
+        }
+      }
+      @media (max-width: 680px) {
+        .layout {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        nav.side:not(.open) {
+          display: none;
+        }
+        #menu {
+          display: inline-flex;
+        }
+        header.site .cap {
+          display: none;
+        }
+        header.site b {
+          flex: 1;
+        }
+        header.site {
+          gap: 8px;
+        }
+        article {
+          padding: 16px;
+        }
+      }
+      .hide {
+        position: absolute;
+        opacity: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site">
+      <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="md" id="menu" data-icon-only aria-label="Show pages" aria-expanded="false"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M9 6H21M9 12H21M9 18H21"/><rect x="3" y="4.5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="3" y="10.5" width="3" height="3" fill="currentColor" stroke="none"/><rect x="3" y="16.5" width="3" height="3" fill="currentColor" stroke="none"/></svg></button>
+      <b>Oriole</b>
+      <span class="cap">v0.1.0</span>
+      <label data-scope="switch" data-part="root" data-state="unchecked">
+        <input type="checkbox" role="switch" id="light" class="hide" />
+        <span data-scope="switch" data-part="control" data-state="unchecked"><span data-scope="switch" data-part="thumb" data-state="unchecked"></span></span>
+        <span data-scope="switch" data-part="label">Light</span>
+      </label>
+      <label data-scope="switch" data-part="root" data-state="unchecked">
+        <input type="checkbox" role="switch" id="roomy" class="hide" />
+        <span data-scope="switch" data-part="control" data-state="unchecked"><span data-scope="switch" data-part="thumb" data-state="unchecked"></span></span>
+        <span data-scope="switch" data-part="label">Comfortable</span>
+      </label>
+    </header>
+    <div class="layout">
+      <nav class="side" aria-label="Pages">
+        <div data-scope="collapsible" data-part="root" data-state="open">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="open" aria-expanded="true">
+            <span data-scope="collapsible" data-part="indicator" data-state="open"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Getting started
+          </button>
+          <div data-scope="collapsible" data-part="content" data-state="open">
+            <a href="#">Install</a>
+            <a href="#">Theme and density</a>
+          </div>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="open">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="open" aria-expanded="true">
+            <span data-scope="collapsible" data-part="indicator" data-state="open"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Actions
+          </button>
+          <div data-scope="collapsible" data-part="content" data-state="open">
+            <a href="#" aria-current="page">Button</a>
+            <a href="#">Menu</a>
+          </div>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="open">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="open" aria-expanded="true">
+            <span data-scope="collapsible" data-part="indicator" data-state="open"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Layout
+          </button>
+          <div data-scope="collapsible" data-part="content" data-state="open">
+            <a href="#">Panel</a>
+            <a href="#">Divider</a>
+            <a href="#">Collapsible</a>
+          </div>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="open">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="open" aria-expanded="true">
+            <span data-scope="collapsible" data-part="indicator" data-state="open"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Forms
+          </button>
+          <div data-scope="collapsible" data-part="content" data-state="open">
+            <a href="#">Switch</a>
+            <a href="#">Slider</a>
+          </div>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="open">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="open" aria-expanded="true">
+            <span data-scope="collapsible" data-part="indicator" data-state="open"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Overlays
+          </button>
+          <div data-scope="collapsible" data-part="content" data-state="open">
+            <a href="#">Tooltip</a>
+            <a href="#">OrioleProvider</a>
+          </div>
+        </div>
+        <div data-scope="collapsible" data-part="root" data-state="open">
+          <button type="button" data-scope="collapsible" data-part="trigger" data-state="open" aria-expanded="true">
+            <span data-scope="collapsible" data-part="indicator" data-state="open"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M8.5 5L15.5 12L8.5 19"/></svg></span>
+            Tokens
+          </button>
+          <div data-scope="collapsible" data-part="content" data-state="open">
+            <a href="#">Colors</a>
+            <a href="#">Type and size</a>
+          </div>
+        </div>
+      </nav>
+      <article>
+        <h1>Button</h1>
+        <p class="lede">Runs an action.</p>
+        <section data-scope="panel" data-part="root" class="example">
+          <div data-scope="panel" data-part="body" class="row">
+            <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="solid" data-size="md">Save changes</button>
+            <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="solid" data-size="md">Cancel</button>
+          </div>
+          <div class="code">
+            <pre><code>&lt;Button intent=&quot;primary&quot;&gt;Save changes&lt;/Button&gt;
+&lt;Button&gt;Cancel&lt;/Button&gt;</code></pre>
+            <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="md"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12"/><path d="M15 9V3H3V15H9"/></svg>Copy</button>
+          </div>
+        </section>
+        <h2 id="usage">Usage</h2>
+        <div class="two">
+          <div><h3>Do</h3><ul><li>Use one solid primary button per view.</li><li>Label it with a verb: “Export layer”.</li></ul></div>
+          <div><h3>Don’t</h3><ul><li>Use a button to go to another page. Use a link.</li><li>Leave an icon-only button without a label.</li></ul></div>
+        </div>
+        <h2 id="examples">Examples</h2>
+        <h3>Variants</h3>
+        <section data-scope="panel" data-part="root" class="example">
+          <div data-scope="panel" data-part="body" class="row">
+            <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="solid" data-size="md">Solid</button>
+            <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="outline" data-size="md">Outline</button>
+            <button type="button" data-scope="button" data-part="root" data-intent="primary" data-variant="minimal" data-size="md">Minimal</button>
+          </div>
+          <div class="code">
+            <pre><code>&lt;Button intent=&quot;primary&quot;&gt;Solid&lt;/Button&gt;
+&lt;Button intent=&quot;primary&quot; variant=&quot;outline&quot;&gt;Outline&lt;/Button&gt;
+&lt;Button intent=&quot;primary&quot; variant=&quot;minimal&quot;&gt;Minimal&lt;/Button&gt;</code></pre>
+            <button type="button" data-scope="button" data-part="root" data-intent="none" data-variant="minimal" data-size="md"><svg data-scope="icon" data-part="root" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="12" height="12"/><path d="M15 9V3H3V15H9"/></svg>Copy</button>
+          </div>
+        </section>
+        <h2 id="props">Props</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Type</th><th scope="col">Default</th><th scope="col">Description</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>intent</code></td><td><code>&quot;none&quot; | &quot;primary&quot; | &quot;success&quot; | &quot;warning&quot; | &quot;danger&quot;</code></td><td><code>&quot;none&quot;</code></td><td>What the action means.</td></tr>
+              <tr><td><code>variant</code></td><td><code>&quot;solid&quot; | &quot;outline&quot; | &quot;minimal&quot;</code></td><td><code>&quot;solid&quot;</code></td><td>How much visual weight it has.</td></tr>
+              <tr><td><code>size</code></td><td><code>&quot;md&quot; | &quot;lg&quot;</code></td><td><code>&quot;md&quot;</code></td><td>Height within the current density.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="cap">Also accepts every attribute of the native <a href="#">button element</a>.</p>
+        <h2 id="parts">Parts and data attributes</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Part</th><th scope="col">Data attributes</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>root</code></td><td><code>data-intent</code> <code>data-variant</code> <code>data-size</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 id="variables">Component variables</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Name</th><th scope="col">Default</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>--ori-button-height</code></td><td><code>--ptp-control-height-md</code></td></tr>
+              <tr><td><code>--ori-button-radius</code></td><td><code>--ptp-radius</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <h2 id="keyboard">Keyboard and accessibility</h2>
+        <div class="scroll">
+          <table>
+            <thead>
+              <tr><th scope="col">Key</th><th scope="col">Action</th></tr>
+            </thead>
+            <tbody>
+              <tr><td><code>Enter</code> or <code>Space</code></td><td>Runs the action.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </article>
+      <nav class="toc" aria-label="On this page">
+        <b>On this page</b>
+        <a href="#usage">Usage</a>
+        <a href="#examples">Examples</a>
+        <a href="#props">Props</a>
+        <a href="#parts">Parts</a>
+        <a href="#variables">Variables</a>
+        <a href="#keyboard">Keyboard</a>
+      </nav>
+    </div>
+    <script>
+      const root = document.documentElement
+      const setState = (scope, state) => {
+        for (const part of [scope, ...scope.querySelectorAll('[data-state]')]) part.dataset.state = state
+      }
+      document.addEventListener('change', (event) => {
+        const on = event.target.checked
+        setState(event.target.closest('[data-part="root"]'), on ? 'checked' : 'unchecked')
+        if (event.target.id === 'light') root.dataset.ptpTheme = on ? 'light' : 'dark'
+        else root.dataset.ptpDensity = on ? 'comfortable' : 'compact'
+      })
+      document.addEventListener('focusin', (event) => {
+        if (event.target.matches('.hide:focus-visible')) event.target.nextElementSibling.dataset.focusVisible = ''
+      })
+      document.addEventListener('focusout', (event) => {
+        if (event.target.matches('.hide')) delete event.target.nextElementSibling.dataset.focusVisible
+      })
+      document.addEventListener('click', (event) => {
+        if (event.target.closest('a[href="#"]')) event.preventDefault()
+        const trigger = event.target.closest('[data-scope="collapsible"][data-part="trigger"]')
+        if (trigger) {
+          const open = trigger.dataset.state !== 'open'
+          setState(trigger.parentNode, open ? 'open' : 'closed')
+          trigger.ariaExpanded = open
+          trigger.nextElementSibling.hidden = !open
+        }
+        const menu = event.target.closest('#menu')
+        if (menu) menu.ariaExpanded = document.querySelector('.side').classList.toggle('open')
+      })
+    </script>
+  </body>
+</html>

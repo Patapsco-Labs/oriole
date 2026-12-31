@@ -1,0 +1,12 @@
+{
+  "color": {
+    "$type": "color",
+    "bg": { "$value": "{sand.1}" },
+    "surface": { "$value": "{sand.2}" },
+    "text": { "$value": "{sand.12}" },
+    "text-muted": { "$value": "{sand.11}" },
+    "border": { "$value": "{sand.7}" },
+    "primary-solid": { "$value": "{river.9}" },
+    "primary-on-solid": { "$value": { "colorSpace": "srgb", "components": [1, 1, 1] } }
+  }
+}

@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Slider design</title>
+    <link rel="stylesheet" href="tokens.css" />
+    <link rel="stylesheet" href="demo.css" />
+    <style>
+      @layer oriole {
+        [data-scope="slider"][data-part="root"] {
+          display: grid;
+          grid-template-columns: 1fr auto;
+          gap: 0 var(--ptp-space-2);
+          font: 400 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+          color: var(--ptp-color-text);
+        }
+
+        [data-scope="slider"][data-part="label"] {
+          font-size: var(--ptp-text-sm);
+          font-weight: 500;
+          color: var(--ptp-color-text-muted);
+        }
+
+        [data-scope="slider"][data-part="value-text"] {
+          font: 400 var(--ptp-text-sm) / var(--ptp-line-height) var(--ptp-font-mono);
+          font-variant-numeric: tabular-nums;
+        }
+
+        [data-scope="slider"][data-part="control"] {
+          grid-column: 1 / -1;
+          position: relative;
+          display: flex;
+          align-items: center;
+          height: var(--ptp-control-height-md);
+          cursor: pointer;
+        }
+
+        [data-scope="slider"][data-part="track"] {
+          position: relative;
+          flex: 1;
+          height: var(--ori-slider-track-height, var(--ptp-space-1));
+          overflow: hidden;
+          border-radius: var(--ptp-radius-full);
+          background: var(--ptp-color-border);
+        }
+
+        [data-scope="slider"][data-part="range"] {
+          height: 100%;
+          background: var(--ptp-color-primary-solid);
+        }
+
+        /* The thumb is 24px so it is easy to grab. Only its 14px center is painted. */
+        [data-scope="slider"][data-part="thumb"] {
+          display: grid;
+          place-items: center;
+          width: calc(var(--ptp-space) * 6);
+          height: calc(var(--ptp-space) * 6);
+          outline: 0;
+          cursor: grab;
+        }
+
+        [data-scope="slider"][data-part="thumb"]::before {
+          content: "";
+          width: var(--ori-slider-thumb-size, calc(var(--ptp-space) * 3.5));
+          height: var(--ori-slider-thumb-size, calc(var(--ptp-space) * 3.5));
+          border: var(--ptp-border-width) solid var(--ptp-color-bg);
+          border-radius: var(--ptp-radius);
+          background: var(--ptp-color-text);
+        }
+
+        [data-scope="slider"][data-part="thumb"]:focus-visible::before {
+          outline: 2px solid var(--ptp-color-focus-ring);
+          outline-offset: 2px;
+        }
+
+        [data-scope="slider"][data-part="root"][data-disabled] {
+          opacity: 0.5;
+        }
+
+        [data-scope="slider"][data-part="root"][data-disabled] * {
+          cursor: not-allowed;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Slider</h1>
+      <p class="lede">Sets a value or a range where rough position matters. Always show the value. The inline positions stand in for the ones Ark sets.</p>
+      <div class="panes">
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="compact">
+          <p class="name">Dark, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="dark" data-ptp-density="comfortable">
+          <p class="name">Dark, comfortable</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="compact">
+          <p class="name">Light, compact</p>
+        </section>
+        <section class="pane" data-ptp-theme="light" data-ptp-density="comfortable">
+          <p class="name">Light, comfortable</p>
+        </section>
+      </div>
+    </main>
+    <template>
+      <div class="cap">Single</div>
+      <div data-scope="slider" data-part="root">
+        <span data-scope="slider" data-part="label">Opacity</span>
+        <output data-scope="slider" data-part="value-text">65%</output>
+        <div data-scope="slider" data-part="control">
+          <div data-scope="slider" data-part="track">
+            <div data-scope="slider" data-part="range" style="position: absolute; left: 0%; right: 35%"></div>
+          </div>
+          <div data-scope="slider" data-part="thumb" role="slider" tabindex="0" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" style="position: absolute; left: 65%; transform: translateX(-50%)"></div>
+        </div>
+      </div>
+      <div class="cap">Range</div>
+      <div data-scope="slider" data-part="root">
+        <span data-scope="slider" data-part="label">Speed</span>
+        <output data-scope="slider" data-part="value-text">4–18 kn</output>
+        <div data-scope="slider" data-part="control">
+          <div data-scope="slider" data-part="track">
+            <div data-scope="slider" data-part="range" style="position: absolute; left: 16%; right: 28%"></div>
+          </div>
+          <div data-scope="slider" data-part="thumb" role="slider" tabindex="0" aria-label="Minimum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="16" style="position: absolute; left: 16%; transform: translateX(-50%)"></div>
+          <div data-scope="slider" data-part="thumb" role="slider" tabindex="0" aria-label="Maximum" aria-valuemin="0" aria-valuemax="100" aria-valuenow="72" style="position: absolute; left: 72%; transform: translateX(-50%)"></div>
+        </div>
+      </div>
+      <div class="cap">Focused</div>
+      <div data-scope="slider" data-part="root">
+        <span data-scope="slider" data-part="label">Opacity</span>
+        <output data-scope="slider" data-part="value-text">40%</output>
+        <div data-scope="slider" data-part="control">
+          <div data-scope="slider" data-part="track">
+            <div data-scope="slider" data-part="range" style="position: absolute; left: 0%; right: 60%"></div>
+          </div>
+          <div data-scope="slider" data-part="thumb" role="slider" tabindex="0" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="40" data-demo="focus-visible" style="position: absolute; left: 40%; transform: translateX(-50%)"></div>
+        </div>
+      </div>
+      <div class="cap">Disabled</div>
+      <div data-scope="slider" data-part="root" data-disabled>
+        <span data-scope="slider" data-part="label">Opacity</span>
+        <output data-scope="slider" data-part="value-text">65%</output>
+        <div data-scope="slider" data-part="control">
+          <div data-scope="slider" data-part="track">
+            <div data-scope="slider" data-part="range" style="position: absolute; left: 0%; right: 35%"></div>
+          </div>
+          <div data-scope="slider" data-part="thumb" role="slider" tabindex="0" aria-label="Opacity" aria-valuemin="0" aria-valuemax="100" aria-valuenow="65" style="position: absolute; left: 65%; transform: translateX(-50%)"></div>
+        </div>
+      </div>
+    </template>
+    <script src="demo.js"></script>
+  </body>
+</html>

@@ -1,0 +1,6 @@
+{
+  "control-height-md": {
+    "$type": "dimension",
+    "$value": { "value": 30, "unit": "px" }
+  }
+}
