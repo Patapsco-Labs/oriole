@@ -1,8 +1,8 @@
 import { hydrate } from '@solidjs/web'
-import { HydrationApp } from './collapsible-csp-app'
+import { HydrationApp } from './hydration-app'
 
 const app = document.getElementById('app')
-if (!app) throw new Error('Missing Collapsible fixture root')
+if (!app) throw new Error('Missing hydration fixture root')
 const mode = new URLSearchParams(window.location.search).get('icon')
 const warnings: string[] = []
 const warn = console.warn

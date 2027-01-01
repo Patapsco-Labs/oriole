@@ -1,5 +1,7 @@
+import * as components from '@patapsco/oriole'
 import { within } from '@solidjs/testing-library'
 import { describe, expect, it } from 'vitest'
+import { hydrationFixtureNames } from './hydration-app'
 
 const cases = (['vite', 'precompiled'] as const).flatMap((setup) =>
   (['default', 'data', 'component'] as const).map((icon) => ({ setup, icon })),
@@ -13,28 +15,32 @@ const cases = (['vite', 'precompiled'] as const).flatMap((setup) =>
  * measurement.
  *
  * Two correctly matched builds of the same plain-JSX app
- * (`collapsible-csp-app.tsx`) prove server markup and client agree on
+ * (`hydration-app.tsx`) prove server markup and client agree on
  * hydration keys: `vite` compiles `@patapsco/oriole` from `dist/solid` inline
  * with the fixture, `precompiled` runs `dist/server` + `dist/browser` — the
  * shipped artifacts. The icon modes cover the built-in chevron and both kinds
  * of `OrioleProvider` override.
  */
-describe('Collapsible under a style attribute CSP', () => {
+describe('Oriole hydration under a style attribute CSP', () => {
+  it('has a hydration fixture for every public export', () => {
+    expect([...hydrationFixtureNames].sort()).toEqual(Object.keys(components).sort())
+  })
+
   it.each(cases)(
     'keeps open content fully visible before and after hydration, and toggles ($setup/$icon)',
     async ({ setup, icon: mode }) => {
       const frame = document.createElement('iframe')
       const loaded = new Promise<void>((resolvePromise, reject) => {
         frame.onload = () => resolvePromise()
-        frame.onerror = () => reject(new Error('Collapsible CSP fixture failed to load'))
+        frame.onerror = () => reject(new Error('Hydration fixture failed to load'))
       })
-      frame.src = `/__collapsible-csp?setup=${setup}&icon=${mode}`
+      frame.src = `/__hydration?setup=${setup}&icon=${mode}`
       document.body.append(frame)
       try {
         await loaded
         const doc = frame.contentDocument
         const win = frame.contentWindow
-        if (!doc || !win) throw new Error('Collapsible CSP fixture frame unavailable')
+        if (!doc || !win) throw new Error('Hydration fixture frame unavailable')
 
         // The style-attribute policy is actually enforced: the probe's inline
         // display:none is blocked, so it computes to block.
@@ -43,7 +49,7 @@ describe('Collapsible under a style attribute CSP', () => {
         expect(win.getComputedStyle(probe).display).toBe('block')
 
         const app = doc.getElementById('app')
-        if (!app) throw new Error('missing fixture root')
+        if (!app) throw new Error('missing hydration fixture root')
         expect(app.dataset.hydrated).toBeUndefined()
 
         const canvas = within(doc.body)
@@ -125,9 +131,9 @@ describe('Collapsible under a style attribute CSP', () => {
         script.type = 'module'
         const scriptLoaded = new Promise<void>((resolvePromise, reject) => {
           script.onload = () => resolvePromise()
-          script.onerror = () => reject(new Error('Collapsible CSP client failed to load'))
+          script.onerror = () => reject(new Error('Hydration client failed to load'))
         })
-        script.src = `/__collapsible-csp-client?setup=${setup}`
+        script.src = `/__hydration-client?setup=${setup}`
         doc.body.append(script)
         await scriptLoaded
         await expect.poll(() => app.dataset.hydrated).toBe('true')

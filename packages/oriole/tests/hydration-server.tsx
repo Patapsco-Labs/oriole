@@ -1,5 +1,5 @@
 import { renderToString } from '@solidjs/web'
-import { HydrationApp } from './collapsible-csp-app'
+import { HydrationApp } from './hydration-app'
 
 /** SSR entry for the hydration fixture builds — renderToString emits `_hk` keys. */
 export function render(icon: string | null) {

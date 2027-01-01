@@ -52,7 +52,7 @@ async function buildSetup(setup: string, root: string): Promise<BuiltSetup> {
       ? { noExternal: [/^@patapsco\/oriole(?:\/|$)/, /^@ark-ui\/solid(?:\/|$)/] }
       : { external: ['@patapsco/oriole'] },
     build: {
-      ssr: resolve(testsDir, 'collapsible-csp-server.tsx'),
+      ssr: resolve(testsDir, 'hydration-server.tsx'),
       outDir: resolve(outDir, 'server'),
       emptyOutDir: true,
       minify: false,
@@ -85,7 +85,7 @@ async function buildSetup(setup: string, root: string): Promise<BuiltSetup> {
       emptyOutDir: true,
       minify: false,
       rollupOptions: {
-        input: resolve(testsDir, 'collapsible-csp-client.tsx'),
+        input: resolve(testsDir, 'hydration-client.tsx'),
         output: { entryFileNames: 'entry.mjs', codeSplitting: false },
       },
     },
@@ -106,16 +106,16 @@ function getSetup(setup: string, root: string): Promise<BuiltSetup> {
   return promise
 }
 
-/** Serve SSR Collapsible fixture pages and their hydration bundles under a real style-attribute policy. */
-export const collapsibleCspFixture: Plugin = {
-  name: 'collapsible-csp-fixture',
+/** Serve SSR hydration fixture pages and their hydration bundles under a real style-attribute policy. */
+export const hydrationFixture: Plugin = {
+  name: 'hydration-fixture',
   configureServer(server) {
     server.middlewares.use((request, response, next) => {
       const url = new URL(request.originalUrl ?? request.url ?? '/', 'http://localhost')
       const root = server.config.root
       const requestedSetup = url.searchParams.get('setup') ?? ''
       const setup = SETUPS.has(requestedSetup) ? requestedSetup : 'vite'
-      if (url.pathname === '/__collapsible-csp') {
+      if (url.pathname === '/__hydration') {
         const icon = MODES.has(url.searchParams.get('icon') ?? '')
           ? url.searchParams.get('icon')
           : 'default'
@@ -123,7 +123,7 @@ export const collapsibleCspFixture: Plugin = {
           .then(({ render }) => {
             const markup = render(icon)
             const document =
-              '<!doctype html><html lang="en"><head><title>Collapsible CSP</title><link rel="stylesheet" href="/packages/tokens/dist/tokens.css?direct"><link rel="stylesheet" href="/packages/oriole/dist/collapsible.css?direct">' +
+              '<!doctype html><html lang="en"><head><title>Oriole hydration</title><link rel="stylesheet" href="/packages/tokens/dist/tokens.css?direct"><link rel="stylesheet" href="/packages/oriole/dist/collapsible.css?direct">' +
               generateHydrationScript({ eventNames: [] }) +
               `</head><body><div id="policy-probe" style="display:none">CSP probe</div><div id="app">${markup}</div></body></html>`
             response.setHeader('Content-Type', 'text/html; charset=utf-8')
@@ -131,7 +131,7 @@ export const collapsibleCspFixture: Plugin = {
             response.end(document)
           })
           .catch(next)
-      } else if (url.pathname === '/__collapsible-csp-client') {
+      } else if (url.pathname === '/__hydration-client') {
         getSetup(setup, root)
           .then(({ clientFile }) => {
             response.setHeader('Content-Type', 'text/javascript; charset=utf-8')
