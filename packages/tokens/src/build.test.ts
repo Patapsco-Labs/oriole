@@ -36,12 +36,67 @@ describe('semantic color coverage', () => {
     expect(stderr).toContain('light: missing semantic color token --ptp-color-scrim')
   })
 
+  it.each([
+    ['dark', 'light'],
+    ['light', 'dark'],
+  ])('fails when a semantic color is defined only in %s', (present, missing) => {
+    const stderr = withModifiedTokens(`scales-${present}.json`, (json) => {
+      Object.assign(json.color, { 'theme-only': { $value: '{sand.1}' } })
+    })
+    expect(stderr).toContain(`${missing}: missing semantic color token --ptp-color-theme-only`)
+  })
+
   it('fails when a shared semantic color is missing', () => {
     const stderr = withModifiedTokens('semantic-color.json', (json) => {
       delete json.color?.['surface-active']
     })
     expect(stderr).toContain('missing semantic color token --ptp-color-surface-active')
   })
+})
+
+it('declares exactly the contrast pairs and minimum distances required by the spec', () => {
+  const source: {
+    $extensions: {
+      'com.patapsco.color-checks': {
+        contrast: Record<string, { against: string[]; minimum: number }>
+        intentDistance: { minimum: number }
+      }
+    }
+  } = JSON.parse(readFileSync(join(sources, 'semantic-color.json'), 'utf8'))
+  const { contrast, intentDistance } = source.$extensions['com.patapsco.color-checks']
+  const declared = Object.entries(contrast).flatMap(([foreground, { against, minimum }]) =>
+    against.map((background) => [foreground, background, minimum]),
+  )
+
+  // docs/specs/2026-12-11-tokens.md — Contrast pairs the build checks.
+  const intents = ['primary', 'success', 'warning', 'danger']
+  const expected = [
+    ...['text', 'text-muted'].flatMap((foreground) =>
+      ['bg', 'surface', 'surface-raised', 'surface-hover', 'surface-selected'].map((background) => [
+        foreground,
+        background,
+        4.5,
+      ]),
+    ),
+    ['text', 'input', 4.5],
+    ['tooltip-text', 'tooltip', 4.5],
+    ...intents.flatMap((intent) => [
+      [`${intent}-on-solid`, `${intent}-solid`, 4.5],
+      [`${intent}-on-solid`, `${intent}-solid-hover`, 4.5],
+      [`${intent}-text`, 'bg', 4.5],
+      [`${intent}-text`, 'surface', 4.5],
+      [`${intent}-text`, `${intent}-subtle`, 4.5],
+    ]),
+    ...['border-strong', 'focus-ring', ...intents.map((intent) => `${intent}-solid`)].flatMap(
+      (foreground) => [
+        [foreground, 'bg', 3],
+        [foreground, 'surface', 3],
+      ],
+    ),
+  ]
+  expect(declared).toHaveLength(44)
+  expect(declared.sort()).toEqual(expected.sort())
+  expect(intentDistance.minimum).toBe(0.12)
 })
 
 describe('contrast', () => {

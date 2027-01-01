@@ -28,11 +28,11 @@ const required = [
 
 const cssName = (name) => `--ptp-color-${name}`
 
-/** Checks resolved semantic colors before the build writes CSS. */
+/** Checks resolved semantic colors and returns their CSS names. */
 export function validateColors(theme, tokens, checks) {
   const values = new Map(
     tokens
-      .filter(({ path }) => path[0] === 'color')
+      .filter(({ name }) => name.startsWith('ptp-color-'))
       .map(({ name, $value }) => [`--${name}`, $value]),
   )
   for (const name of required) {
@@ -79,4 +79,5 @@ export function validateColors(theme, tokens, checks) {
       }
     }
   }
+  return new Set(values.keys())
 }

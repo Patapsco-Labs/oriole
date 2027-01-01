@@ -23,16 +23,17 @@ async function formatCss(source, selector, theme) {
       },
     },
   })
+  let colorNames = new Set()
   if (theme) {
     const { allTokens } = await dictionary.getPlatformTokens('css')
-    validateColors(theme, allTokens, colorChecks)
+    colorNames = validateColors(theme, allTokens, colorChecks)
   }
   const [{ output }] = await dictionary.formatPlatform('css')
-  return output.trim()
+  return { css: output.trim(), colorNames }
 }
 
 // Emit each theme independently so either theme can reset the other in a subtree.
-const css = await Promise.all([
+const [dark, light, ...rest] = await Promise.all([
   formatCss(
     ['tokens/scales-dark.json', 'tokens/semantic-color.json'],
     ':root, [data-ptp-theme="dark"]',
@@ -47,5 +48,12 @@ const css = await Promise.all([
   formatCss(['tokens/density-compact.json'], ':root, [data-ptp-density="compact"]'),
   formatCss(['tokens/density-comfortable.json'], '[data-ptp-density="comfortable"]'),
 ])
+for (const name of new Set([...dark.colorNames, ...light.colorNames])) {
+  const inDark = dark.colorNames.has(name)
+  if (inDark !== light.colorNames.has(name)) {
+    throw new Error(`${inDark ? 'light' : 'dark'}: missing semantic color token ${name}`)
+  }
+}
+const css = [dark, light, ...rest].map((block) => block.css)
 await mkdir('dist', { recursive: true })
 await writeFile('dist/tokens.css', `${css.join('\n\n')}\n`)
