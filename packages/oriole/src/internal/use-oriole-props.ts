@@ -39,30 +39,38 @@ type ArkCallbacks<Props, Callbacks> = {
 }
 
 /**
- * Split a component's props for its parts: `rootProps` is a reactive
- * pass-through for the root element — native attributes pass through
- * unchanged, `intent`, `variant` and `size` become `data-intent`,
- * `data-variant` and `data-size`, falling back to `defaults` (`size` defaults
- * to `md`), and Ark state props stay so `Ark.Root` can split machine props
- * from DOM props itself. Reads stay reactive — a changed prop updates the
- * rendered attributes.
+ * Split props by destination. Spread `machineProps` onto Ark's Root and
+ * `elementProps` onto the part that renders an element. If the Root renders
+ * an element, it can receive both.
  *
- * `arkProps` wraps each callback listed in `callbacks` so Ark's details-only
- * call becomes Oriole's value-first call: the wrapper dereferences the current
- * prop on every invocation (a swapped callback prop takes effect immediately)
- * and calls it as `callback(details[field], details)`. A missing callback is
- * a no-op, and the wrapped names are omitted from `rootProps` so the Oriole
- * signature never reaches the DOM. Internal; not part of the public API.
+ * `machineKeys` declares which props are machine state, so only those reach
+ * `machineProps`; `callbacks` maps each Oriole value-first callback to the
+ * details field holding the value (for example
+ * `callbacks: { onCheckedChange: 'checked' }`). Each adapter re-reads the
+ * latest callback prop on every call — a swapped callback takes effect
+ * immediately — and a missing callback is a no-op.
+ *
+ * `elementProps` keeps every remaining attribute unchanged and translates
+ * `intent`, `variant` and `size` into `data-intent`, `data-variant` and
+ * `data-size`, falling back to `defaults` (`size` defaults to `md`).
+ *
+ * Both bundles stay reactive — a changed prop updates the rendered
+ * attributes. Internal; not part of the public API.
  */
 export function useOrioleProps<
   Props extends object,
+  const MachineKey extends Exclude<keyof Props, keyof OrioleVisualProps> = never,
   const Callbacks extends CallbackMap<Props> = Record<never, never>,
 >(
   props: Props & OrioleVisualProps,
-  options: { defaults?: OrioleVisualProps; callbacks?: Callbacks } = {},
+  options: {
+    defaults?: OrioleVisualProps
+    machineKeys?: readonly MachineKey[]
+    callbacks?: Callbacks
+  } = {},
 ) {
   const callbacks = Object.entries(options.callbacks ?? {}) as [keyof Props & string, string][]
-  const arkProps = Object.fromEntries(
+  const adaptedCallbacks = Object.fromEntries(
     callbacks.map(([key, field]) => [
       key,
       (details: Record<string, unknown>) => {
@@ -75,12 +83,23 @@ export function useOrioleProps<
       },
     ]),
   ) as unknown as ArkCallbacks<Props, Callbacks>
-  const callbackProps = new Set<PropertyKey>(callbacks.map(([key]) => key))
-  const rootProps = merge(
+  const callbackKeys = new Set<PropertyKey>(callbacks.map(([key]) => key))
+  const machineKeys = new Set<PropertyKey>(options.machineKeys)
+  const machineState = omit(props, (key) => !machineKeys.has(key) || callbackKeys.has(key)) as Pick<
+    Props,
+    Exclude<MachineKey, keyof Callbacks>
+  >
+  const machineProps = merge(machineState, adaptedCallbacks)
+  const elementProps = merge(
     omit(
       props,
-      (key) => key === 'intent' || key === 'variant' || key === 'size' || callbackProps.has(key),
-    ),
+      (key) =>
+        key === 'intent' ||
+        key === 'variant' ||
+        key === 'size' ||
+        machineKeys.has(key) ||
+        callbackKeys.has(key),
+    ) as Omit<Props, keyof OrioleVisualProps | MachineKey | keyof Callbacks>,
     {
       get 'data-intent'() {
         return props.intent ?? options.defaults?.intent
@@ -93,5 +112,5 @@ export function useOrioleProps<
       },
     },
   )
-  return { rootProps, arkProps }
+  return { machineProps, elementProps }
 }

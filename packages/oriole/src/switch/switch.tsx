@@ -64,14 +64,25 @@ function SwitchHiddenInput(props: ArkSwitch.HiddenInputProps) {
 
 function SwitchWithLabel(props: SwitchProps) {
   const label = children(() => props.children)
-  const { rootProps, arkProps } = useOrioleProps(
+  const { machineProps, elementProps } = useOrioleProps(
     omit(props, 'children', 'aria-label', 'aria-labelledby', 'aria-describedby'),
     {
+      machineKeys: [
+        'checked',
+        'defaultChecked',
+        'disabled',
+        'invalid',
+        'required',
+        'name',
+        'form',
+        'value',
+        'id',
+      ],
       callbacks: { onCheckedChange: 'checked' },
     },
   )
   return (
-    <SwitchRoot {...rootProps} {...arkProps}>
+    <SwitchRoot {...elementProps} {...machineProps}>
       <SwitchControl>
         <SwitchThumb />
       </SwitchControl>
