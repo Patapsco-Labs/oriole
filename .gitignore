@@ -9,3 +9,8 @@ coverage/
 !.env.example
 *.log
 .scratch/
+
+# Personal agent settings
+.claude/settings.local.json
+.devin/
+.worktrees/

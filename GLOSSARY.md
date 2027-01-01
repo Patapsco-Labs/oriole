@@ -27,7 +27,9 @@ The words this project uses, defined once. Agents and humans use these terms exa
 - **Portal target**: the element overlays render into, set for a subtree with `OrioleProvider` (nearest provider wins; AppShell provides itself), `document.body` otherwise. Separate `render()` roots such as map popups need their own provider. Anything fullscreened must contain AppShell's banner; a map maximizes inside AppShell rather than going fullscreen on its own.
 - **Banner**: a full-width strip at the top or bottom of the app for a message everyone must see, such as the environment name. Generic: any text, any colors. _Avoid:_ alert, callout (a callout sits inside content).
 - **Layout** (AppShell): the frame's arrangement, set with the `layout` prop: `navbar` or `sidebar`. _Avoid:_ variant (reserved for visual weight).
-- **Icon**: a small UI glyph rendered by Oriole's `Icon` component, from Tabler or `@patapsco/icons`. _Avoid:_ symbol.
+- **Icon**: a small UI glyph rendered by Oriole's `Icon` component, from any icon set. _Avoid:_ symbol.
+- **Icon data**: an icon as a list of `[tag, attributes]` pairs on a 24px grid, the format Lucide and Tabler publish. _Avoid:_ icon definition.
+- **Built-in icon**: one of the few icons Oriole's own components draw, such as the menu chevron. Each has a name and can be replaced through `OrioleProvider`.
 - **Map symbol**: a glyph drawn on a map to mark a feature (Pinhead) or a military unit (milsymbol). Map symbols belong to Raven, not Oriole. _Avoid:_ map icon, marker icon.
 - **Story**: one rendered example of a component state in Storybook. Stories are the single set of examples: Storybook, tests and the docs site all use them.
 - **Docs site**: the public documentation for one product, such as Oriole. Each product has its own. Storybook is for maintainers and is not a docs site.

@@ -33,6 +33,7 @@ Start from the page's Menu `<style>` block. `item-shortcut` is Oriole's own part
 - [ ] Renders through the portal target; works inside a fullscreen container
 - [ ] The prop layer adds `Menu.List` itself, and the parts layer exports it
 - [ ] Stories, interaction tests including arrow keys, Enter, Escape and opening a submenu with the right arrow, axe clean
+- [ ] The submenu chevron and the check mark are the built-in `chevronRight` and `check` icons
 - [ ] Checkable items, using Ark’s checkbox item
 - [ ] Looks like `docs/design/menu.html` in dark and light, compact and comfortable; any difference is explained in the PR
 - [ ] Menu has its docs page, and a test shows a menu opened in a docs example follows the chosen theme

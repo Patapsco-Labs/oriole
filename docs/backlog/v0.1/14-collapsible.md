@@ -26,6 +26,7 @@ Page: [`docs/design/collapsible.html`](../../design/collapsible.html) · Picture
 ## Acceptance criteria
 
 - [ ] Collapsible on Ark's Collapsible; `open`, `defaultOpen`, `onOpenChange(open)`
+- [ ] The chevron is the built-in `chevronRight` icon
 - [ ] Motion uses the motion tokens and is off under reduced motion
 - [ ] Stories, interaction tests, axe clean
 - [ ] Looks like `docs/design/collapsible.html` in dark and light, compact and comfortable; any difference is explained in the PR

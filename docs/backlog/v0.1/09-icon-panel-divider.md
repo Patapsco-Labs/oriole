@@ -1,5 +1,5 @@
 ---
-title: Icon (Tabler), Panel and Divider
+title: Icon for any icon set, Panel and Divider
 labels: size:s,area:oriole,ready-for-agent
 blocked_by: 02 04
 milestone: 2
@@ -11,7 +11,7 @@ Spec: Oriole (docs/specs/2026-12-11-oriole.md): {{spec:oriole}}
 
 ## What to build
 
-The rest of v0.1's plain-markup components: Icon renders Tabler outline icons with no network access, and Panel and Divider give widgets their containers.
+The rest of v0.1's plain-markup components. Icon draws an icon from any set the app uses, with no network access (ADR 0011). Panel and Divider give widgets their containers.
 
 ## Design
 
@@ -21,13 +21,19 @@ Page: [`docs/design/icon-panel-divider.html`](../../design/icon-panel-divider.ht
 - **Panel:** `surface` fill, `border-subtle` edge, 4px corners and no shadow. The header has a 16px, 600 weight title with room for an icon before it and actions at the end, and a line below it. The body has 12px padding, 16px when comfortable. Both parts are optional.
 - **Divider:** 1px. Horizontal uses `border-subtle`; vertical uses `border`, because short lines need more contrast.
 
-The pictures use Oriole's own icons, which arrive in ticket 19. Until then, use the Tabler icon with the closest meaning. The Button in the panel header is only an example of an action; build Panel without it.
+The pictures use Oriole's own icons. Their SVG files are in `packages/icons/svg/`; copy the shapes you need into the stories until ticket 19 makes them a package. The Button in the panel header is only an example of an action; build Panel without it.
 
 ## Acceptance criteria
 
-- [ ] `Icon` renders Tabler SVG data (bundled, no CDN) sized from `--ptp-icon-size` tokens; accepts Oriole's `IconData` type (`viewBox` plus a list of SVG paths, each stroked or filled, and whether line ends are round or square), defined in Oriole's icon module; Tabler icons are converted to it at build time so `@patapsco/icons` can plug in later with the same shape
+- [ ] `Icon` takes `icon`, which is either icon data (`[tag, attributes][]` on a 24px grid) or a Solid component, and sizes both from the `--ptp-icon-size` tokens
+- [ ] `filled` draws icon data as solid shapes with no stroke, for Tabler's filled icons
+- [ ] Exports the `IconData`, `IconSource` and `BuiltInIcons` types, with doc comments. A type test shows that an icon written `as const`, with no import from Oriole, fits `IconData`
+- [ ] Stories and tests show an icon from `lucide`, one from `@tabler/icons`' data, one from `@lucide/solid` and one of our own, side by side. Those packages are dev dependencies only
+- [ ] Oriole lists no icon package as a dependency or peer dependency
+- [ ] `OrioleProvider` accepts `icons`, which replaces built-in icons by name for its subtree; names left out keep the default, and nested providers change only what they set. Built-ins for now: `chevronRight`, `check` and `loader`, from `packages/icons/svg/`
+- [ ] Changing the `icon` prop swaps the icon without leaving the old one behind
 - [ ] Decorative icons are hidden from screen readers; labeled icons get an accessible name
 - [ ] `Panel` (with header and body parts) and `Divider` (horizontal and vertical) with documented `--ori-*` variables
 - [ ] Stories in both themes and densities; axe clean
-- [ ] `IconData` can hold both sets: Tabler icons are strokes with round ends, and Oriole’s mix strokes with square ends and solid shapes
+- [ ] Data icons get a 2px stroke with round ends by default. Our own icons set `stroke-linecap` to `butt` in their attributes, and solid shapes set their own `fill`
 - [ ] Looks like `docs/design/icon-panel-divider.html` in dark and light, compact and comfortable; any difference is explained in the PR

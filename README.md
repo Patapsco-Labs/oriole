@@ -22,6 +22,8 @@ pnpm check
 
 `pnpm check` runs everything CI runs: lint, type check, tests and build.
 
+Read [AGENTS.md](AGENTS.md) for how work is done here. It is written for coding agents, and the same rules apply to people.
+
 ## License
 
 MIT

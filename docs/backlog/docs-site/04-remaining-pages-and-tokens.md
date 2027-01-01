@@ -20,5 +20,6 @@ Page layout: [`docs-site.html`](../../design/docs-site.html). Token reference: [
 ## Acceptance criteria
 
 - [ ] Pages for Icon, Panel, Divider, Switch and Collapsible, each with guidance, examples, generated reference, and keyboard and accessibility notes
+- [ ] An Icons guide: using Lucide, Tabler, `@patapsco/icons` or your own SVGs; replacing the built-in icons; and publishing your own set, with a complete small example package (ADR 0011)
 - [ ] Token reference generated from the token source: names, values and previews in both themes
 - [ ] The build fails if an exported Oriole component has no page

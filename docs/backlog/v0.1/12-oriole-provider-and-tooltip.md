@@ -25,7 +25,7 @@ Start from the page's Tooltip `<style>` block. Portal targets have nothing to dr
 
 ## Acceptance criteria
 
-- [ ] `OrioleProvider` sets the portal target for its subtree (the only way to set it); the nearest provider wins when nested; default `document.body`
+- [ ] `OrioleProvider`, which already handles built-in icons, also sets the portal target for its subtree (the only way to set it); a nested provider changes only what it sets; default `document.body`
 - [ ] Tooltip on Ark's Tooltip, rendering through the portal target, stacked with `--ptp-z-popover`
 - [ ] A story puts a container into fullscreen and shows the tooltip still visible
 - [ ] Unit test for the portal-target lookup; interaction tests; axe clean

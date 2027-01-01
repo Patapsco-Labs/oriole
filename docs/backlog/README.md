@@ -21,7 +21,7 @@ Done when Icon, Panel, Divider, Button, Switch and Collapsible match their desig
 
 | ID  | Ticket                                                                                              | Size | Blocked by     |
 | --- | --------------------------------------------------------------------------------------------------- | ---- | -------------- |
-| 09  | [Icon (Tabler), Panel and Divider](v0.1/09-icon-panel-divider.md)                                   | s    | 02, 04         |
+| 09  | [Icon for any icon set, Panel and Divider](v0.1/09-icon-panel-divider.md)                           | s    | 02, 04         |
 | 08  | [Button: intents, variants, sizes](v0.1/08-button-complete.md)                                      | s    | 02, 03, 04, 09 |
 | 10  | [Switch: the first Ark component and the prop/parts pattern](v0.1/10-switch-first-ark-component.md) | m    | 08             |
 | 14  | [Collapsible](v0.1/14-collapsible.md)                                                               | s    | 10             |

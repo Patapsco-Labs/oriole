@@ -11,7 +11,7 @@ Spec: Oriole (docs/specs/2026-12-11-oriole.md): {{spec:oriole}}
 
 ## What to build
 
-The 460 icons drawn for Oriole ship as `@patapsco/icons`: plain SVG data with no framework code, on the same 24px, 2px-stroke grid as Tabler, so `Icon` renders both the same way.
+The 460 icons drawn for Oriole ship as `@patapsco/icons`: icon data with no framework code, in the same format as Lucide and Tabler (ADR 0011). Oriole doesn't depend on it; apps choose it like any other set.
 
 ## Already in the repo
 
@@ -25,8 +25,10 @@ The gallery story works like the page: every icon at 16px and 20px under its gro
 
 ## Acceptance criteria
 
-- [ ] The build turns `packages/icons/svg/*.svg` into `IconData` objects, one export per icon, so apps bundle only the icons they import
-- [ ] `IconData` moves from Oriole's icon module to this package, and Oriole imports it from here
+- [ ] The build turns `packages/icons/svg/*.svg` into icon data, one export per icon, with `stroke-linecap` `butt` and `stroke-linejoin` `miter` on stroked shapes, so apps bundle only the icons they import
+- [ ] Each export fits Oriole's `IconData` type, checked by a type test; the package itself depends on nothing
+- [ ] Installing `@patapsco/oriole` doesn't install this package, and nothing in Oriole imports it
+- [ ] Oriole's built-in icons are generated from the same SVG files, so the two can't drift apart
 - [ ] Search words for each icon are available from a separate entry point, so they never reach an app that doesn't ask for them
 - [ ] The build fails on a wrong `viewBox`, a duplicate name, or a fixed color; icons use `currentColor` only
 - [ ] A Storybook page shows every icon at 16px and 20px in both themes, with search
