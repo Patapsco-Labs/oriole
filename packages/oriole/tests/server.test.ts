@@ -140,6 +140,24 @@ describe('server rendering', () => {
     expect(markup).not.toMatch(/\shidden[\s=>]/)
   })
 
+  it('renders Collapsible.Root closed when controlled open overrides defaultOpen', () => {
+    const markup = renderToString(() =>
+      createComponent(Collapsible.Root, {
+        open: false,
+        defaultOpen: true,
+        get children() {
+          return [
+            createComponent(Collapsible.Trigger, { children: 'Actions' }),
+            createComponent(Collapsible.Content, { children: 'Group content' }),
+          ]
+        },
+      }),
+    )
+    expect(markup).toContain('aria-expanded="false"')
+    expect(markup).toContain('data-state="closed"')
+    expect(markup).toMatch(/\shidden[\s=>]/)
+  })
+
   it('renders Switch with Oriole part names and its label text', () => {
     const markup = renderToString(fixtures.Switch)
     expect(markup).toContain('role="switch"')
