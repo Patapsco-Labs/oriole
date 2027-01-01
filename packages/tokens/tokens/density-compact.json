@@ -2,5 +2,17 @@
   "control-height-md": {
     "$type": "dimension",
     "$value": { "value": 24, "unit": "px" }
+  },
+  "control-height-lg": {
+    "$type": "dimension",
+    "$value": { "value": 30, "unit": "px" }
+  },
+  "row-height": {
+    "$type": "dimension",
+    "$value": { "value": 24, "unit": "px" }
+  },
+  "navbar-height": {
+    "$type": "dimension",
+    "$value": { "value": 40, "unit": "px" }
   }
 }

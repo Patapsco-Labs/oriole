@@ -18,8 +18,12 @@ function rulesFor(css: string) {
   )
 }
 
-const rules = rulesFor(css)
-const designRules = rulesFor(designCss)
+// The simple parser above can't see inside nested blocks, so the reduced-motion
+// media rule's own :root would merge into the regular :root tokens.
+const [sheetCss, reducedMotionCss = ''] = css.split('@media (prefers-reduced-motion: reduce)')
+const [designSheetCss] = designCss.split('@media (prefers-reduced-motion: reduce)')
+const rules = rulesFor(sheetCss)
+const designRules = rulesFor(designSheetCss)
 
 function tokensIn(ruleList: ReturnType<typeof rulesFor>, ...selectors: string[]) {
   return new Map(
@@ -64,12 +68,128 @@ describe.each([':root', '[data-ptp-theme="dark"]', '[data-ptp-theme="light"]'])(
 )
 
 describe.each([
-  [':root', '24px'],
-  ['[data-ptp-density="compact"]', '24px'],
-  ['[data-ptp-density="comfortable"]', '30px'],
-])('density %s', (selector, height) => {
-  it(`sets --ptp-control-height-md to ${height}`, () => {
-    expect(tokensFor(selector).get('--ptp-control-height-md')).toBe(height)
+  [':root', '24px', '30px', '24px', '40px'],
+  ['[data-ptp-density="compact"]', '24px', '30px', '24px', '40px'],
+  ['[data-ptp-density="comfortable"]', '30px', '40px', '30px', '50px'],
+])('density %s', (selector, md, lg, row, navbar) => {
+  it(`sets --ptp-control-height-md to ${md}`, () => {
+    expect(tokensFor(selector).get('--ptp-control-height-md')).toBe(md)
+  })
+
+  it('sets the lg control, row and navbar heights', () => {
+    const tokens = tokensFor(selector)
+    expect(tokens.get('--ptp-control-height-lg')).toBe(lg)
+    expect(tokens.get('--ptp-row-height')).toBe(row)
+    expect(tokens.get('--ptp-navbar-height')).toBe(navbar)
+  })
+
+  it('keeps all interactive size tokens at least 24px', () => {
+    const targets = [...tokensFor(selector)].filter(([name]) =>
+      /^--ptp-(?:control-height-|row-height$|navbar-height$)/.test(name),
+    )
+    expect(targets.map(([name]) => name)).toEqual(
+      expect.arrayContaining([
+        '--ptp-control-height-md',
+        '--ptp-control-height-lg',
+        '--ptp-row-height',
+        '--ptp-navbar-height',
+      ]),
+    )
+    for (const [name, value] of targets) {
+      expect(value, name).toMatch(/^\d+(?:\.\d+)?px$/)
+      expect(Number.parseFloat(value), name).toBeGreaterThanOrEqual(24)
+    }
+    expect(tokensFor(selector).has('--ptp-control-height-sm')).toBe(false)
+  })
+})
+
+describe('shared scales on :root', () => {
+  const tokens = tokensFor(':root')
+
+  it('sets --ptp-space to the 4px base', () => {
+    expect(tokens.get('--ptp-space')).toBe('4px')
+  })
+
+  it.each(Array.from({ length: 12 }, (_, index) => index + 1))(
+    'sets --ptp-space-%i to 4 times the step in px',
+    (step) => {
+      expect(tokens.get(`--ptp-space-${step}`)).toBe(`${4 * step}px`)
+    },
+  )
+
+  it.each([
+    ['--ptp-font-ui', `'IBM Plex Sans', 'IBM Plex Sans Fallback', system-ui, sans-serif`],
+    ['--ptp-font-mono', `'IBM Plex Mono', 'IBM Plex Mono Fallback', ui-monospace, monospace`],
+    ['--ptp-font-numeric', 'tabular-nums'],
+    ['--ptp-text-sm', '12px'],
+    ['--ptp-text-md', '14px'],
+    ['--ptp-text-lg', '16px'],
+    ['--ptp-line-height', '1.28581'],
+    ['--ptp-icon-size', '16px'],
+    ['--ptp-icon-size-lg', '20px'],
+    ['--ptp-radius', '4px'],
+    ['--ptp-radius-full', '9999px'],
+    ['--ptp-border-width', '1px'],
+    // The time/seconds transform writes the 100ms duration in seconds.
+    ['--ptp-duration', '0.1s'],
+    ['--ptp-z-dropdown', '10'],
+    ['--ptp-z-sticky', '20'],
+    ['--ptp-z-overlay', '30'],
+    ['--ptp-z-popover', '40'],
+    ['--ptp-z-toast', '50'],
+    ['--ptp-z-banner', '60'],
+  ])('sets %s to %s', (name, value) => {
+    expect(tokens.get(name)).toBe(value)
+  })
+
+  it('sets the eased curve', () => {
+    expect(tokens.get('--ptp-ease')?.replace(/\s+/g, '')).toBe('cubic-bezier(0.4,1,0.75,0.9)')
+  })
+})
+
+it('zeroes motion under prefers-reduced-motion', () => {
+  expect(reducedMotionCss).toMatch(/^\s*\{\s*:root\s*\{\s*--ptp-duration:\s*0s;\s*\}\s*\}/)
+})
+
+// The design sheet writes shadows as `0 1px 3px rgb(0 0 0 / 40%)`; the shadow
+// transform writes `0px 1px 3px 0px rgb(0% 0% 0% / 0.4)`. Normalize both to
+// [offsetX, offsetY, blur, spread, hex8] so the comparison is exact.
+function shadowParts(value: string) {
+  const colorMatch = /rgb\(([^)]*)\)/.exec(value)
+  const offsets = value
+    .replace(/rgb\([^)]*\)/, '')
+    .trim()
+    .split(/\s+/)
+    .map((part) => Number.parseFloat(part))
+  while (offsets.length < 4) {
+    offsets.push(0)
+  }
+  const [channels = '', alpha = '1'] = colorMatch?.[1]?.split('/').map((part) => part.trim()) ?? []
+  const channel = (part: string) =>
+    Math.round(part.endsWith('%') ? (Number.parseFloat(part) / 100) * 255 : Number.parseFloat(part))
+  const alphaValue = alpha.endsWith('%') ? Number.parseFloat(alpha) / 100 : Number.parseFloat(alpha)
+  const hex = (n: number) => n.toString(16).padStart(2, '0')
+  return [
+    ...offsets.slice(0, 4),
+    `#${channels.split(/\s+/).map(channel).map(hex).join('')}${hex(Math.round(alphaValue * 255))}`,
+  ]
+}
+
+describe.each([
+  ['dark', ':root', '[data-ptp-theme="dark"]'],
+  ['light', '[data-ptp-theme="light"]', '[data-ptp-theme="light"]'],
+])('elevation in the %s theme', (_theme, builtSelector, designSelector) => {
+  const built = tokensFor(builtSelector)
+  const design = tokensIn(designRules, designSelector)
+
+  it('has a literal none at level 0', () => {
+    expect(built.get('--ptp-elevation-0')).toBe('none')
+  })
+
+  it.each([1, 2, 3, 4])('matches the design sheet at level %i', (level) => {
+    const name = `--ptp-elevation-${level}`
+    expect(built.get(name), name).toBeDefined()
+    expect(shadowParts(built.get(name) ?? '')).toEqual(shadowParts(design.get(name) ?? ''))
   })
 })
 

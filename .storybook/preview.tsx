@@ -1,7 +1,5 @@
 import '@patapsco/tokens/tokens.css'
-// Working values for the tokens tickets 03 and 04 have not landed yet. Preview only;
-// nothing in packages/ may import this file.
-import '../docs/design/tokens.css'
+import '@patapsco/tokens/fonts.css'
 import '../packages/oriole/dist/styles.css'
 import './preview.css'
 import { createJSXDecorator, definePreview } from 'storybook-solidjs-vite'
