@@ -1,6 +1,9 @@
-/* The site's own styles: semantic --ptp-* tokens only, so theme and density
-   attributes restyle the page. Mirrors the docs-site design page. */
-@layer oriole {
+/* The site's own styles live in a `docs` layer declared before `oriole`, so
+   component CSS always wins. They read semantic --ptp-* tokens only, so theme
+   and density attributes restyle the page. Mirrors the docs-site design. */
+@layer docs, oriole;
+
+@layer docs {
   * {
     box-sizing: border-box;
   }
@@ -57,6 +60,13 @@
     overflow-x: auto;
   }
 
+  /* Focusable scroll regions need a visible focus ring. */
+  pre:focus-visible,
+  [data-docs-table-scroll]:focus-visible {
+    outline: var(--ptp-border-width) solid var(--ptp-color-focus-ring);
+    outline-offset: var(--ptp-border-width);
+  }
+
   table {
     width: 100%;
     border-collapse: collapse;
@@ -74,5 +84,40 @@
     color: var(--ptp-color-text-muted);
     font-size: var(--ptp-text-sm);
     font-weight: 600;
+  }
+
+  /* Reserve the example's space while its lazy story chunk loads: the story's
+     wrapped button rows, their flex gap, and one status line including its
+     margin. The wrap points move with font metrics and browser differences,
+     so reserve conservatively: two rows below 520px, three below 360px. */
+  [data-docs-example] {
+    --docs-example-rows: 1;
+
+    display: flow-root;
+    min-block-size: calc(
+      var(--docs-example-rows) *
+      var(--ptp-control-height-md) +
+      (var(--docs-example-rows) - 1) *
+      var(--ptp-space-2) +
+      var(--ptp-space-3) +
+      var(--ptp-line-height) *
+      var(--ptp-text-md)
+    );
+  }
+
+  @media (max-width: 520px) {
+    [data-docs-example] {
+      --docs-example-rows: 2;
+    }
+  }
+
+  @media (max-width: 360px) {
+    [data-docs-example] {
+      --docs-example-rows: 3;
+    }
+  }
+
+  [data-docs-example] > [role="status"] {
+    margin: var(--ptp-space-3) 0 0;
   }
 }

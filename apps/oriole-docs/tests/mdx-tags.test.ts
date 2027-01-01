@@ -46,6 +46,10 @@ const fenced = true
 | Name | Value |
 | ---- | ----- |
 | a    | 1     |
+
+<div data-authored />
+
+Paragraph.
 `
 
 it('maps every HTML tag MDX emits to a component', async () => {
@@ -60,6 +64,10 @@ it('maps every HTML tag MDX emits to a component', async () => {
   expect(tags).toContain('section')
   expect(tags).toContain('input')
   expect(tags).toContain('th')
+
+  // Authored JSX is compiled directly, not looked up in the component map.
+  expect(js).toContain('<div')
+  expect(tags).not.toContain('div')
 
   for (const tag of tags) {
     expect(mdxTags).toHaveProperty(tag)

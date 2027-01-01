@@ -1,7 +1,7 @@
+import './site.css'
 import '@patapsco/tokens/tokens.css'
 import '@patapsco/tokens/fonts.css'
 import '@patapsco/oriole/button.css'
-import './site.css'
 import { createRouter } from '@solidjs/router'
 import { render } from '@solidjs/web'
 import { ButtonPage } from './pages/button-page'

@@ -134,6 +134,30 @@ async function checkSiteAt(base: string) {
   await page.reload()
   await page.getByRole('heading', { name: 'Button', level: 1 }).waitFor()
 
+  // The site's layer order is declared before Oriole's own layer registers.
+  const layers = await page.evaluate(() =>
+    [...document.styleSheets].flatMap((sheet) =>
+      [...sheet.cssRules].flatMap((rule) => {
+        if ('nameList' in rule) return [(rule as CSSLayerStatementRule).nameList.join(',')]
+        if (rule instanceof CSSLayerBlockRule) return [`block:${rule.name}`]
+        return []
+      }),
+    ),
+  )
+  // Vite drops the `@layer docs, oriole;` statement, so the emitted order of
+  // the first blocks is what registers docs before oriole.
+  const order = layers.indexOf('block:docs')
+  expect(order).toBeGreaterThanOrEqual(0)
+  expect(layers.indexOf('block:oriole')).toBeGreaterThan(order)
+
+  // The favicon resolves relative to this copy's depth and serves locally.
+  expect(
+    await page.locator('link[rel="icon"]').evaluate((icon) => (icon as HTMLLinkElement).href),
+  ).toBe(`${base}favicon.svg`)
+  const icon = await page.request.get(`${base}favicon.svg`)
+  expect(icon.status()).toBe(200)
+  expect(icon.headers()['content-type']).toContain('image/svg+xml')
+
   // Page content: lede, usage list, example code, props table, links.
   const items = await page.getByRole('listitem').allTextContents()
   expect(items.join(' ')).toContain('primary')
@@ -148,6 +172,36 @@ async function checkSiteAt(base: string) {
   expect(await page.getByRole('link', { name: /button element/i }).getAttribute('href')).toContain(
     'developer.mozilla.org',
   )
+
+  // The fenced code block is a labeled, focusable scroll region carrying the
+  // language class remark emits.
+  const codeRegion = page.getByRole('region', { name: 'Code example' })
+  expect(await codeRegion.locator('code').getAttribute('class')).toBe('language-tsx')
+  const propsRegion = page.getByRole('region', { name: 'Props' })
+
+  // The Default column is right-aligned by the GFM delimiter.
+  expect(
+    await page
+      .getByRole('columnheader', { name: 'Default', exact: true })
+      .evaluate((el) => getComputedStyle(el).textAlign),
+  ).toBe('right')
+  expect(
+    await page
+      .getByRole('cell', { name: '"none"', exact: true })
+      .evaluate((el) => getComputedStyle(el).textAlign),
+  ).toBe('right')
+
+  // Tab order from the section link reaches the two focusable scroll regions.
+  await page.getByRole('link', { name: 'props table' }).focus()
+  await page.keyboard.press('Tab')
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-label')))
+    .toBe('Code example')
+  await page.keyboard.press('Tab')
+  await expect
+    .poll(() => page.evaluate(() => document.activeElement?.getAttribute('aria-labelledby')))
+    .toBe('props')
+  await propsRegion.waitFor()
 
   // In-page section link, to the heading carrying the anchor's id.
   await page.getByRole('link', { name: 'props table' }).click()
@@ -179,10 +233,46 @@ async function checkSiteAt(base: string) {
   expectCleanPage(observed, mountPath)
   await page.close()
 
+  // The story chunk is lazy; while it is held, the reserved example slot must
+  // keep content below from moving when the story lands.
+  for (const width of [320, 400, 1440]) {
+    const held = await observe()
+    await held.page.setViewportSize({ width, height: 800 })
+    let releaseStory: (() => void) | undefined
+    const storyGate = new Promise<void>((resolve) => {
+      releaseStory = resolve
+    })
+    await held.page.route('**/assets/button-example-*.js', async (route) => {
+      await storyGate
+      await route.continue()
+    })
+    try {
+      await held.page.goto(`${base}components/button/`, { waitUntil: 'domcontentloaded' })
+      await held.page.getByRole('status').waitFor()
+      await held.page.evaluate(() => document.fonts.ready)
+      const usage = held.page.getByRole('heading', { name: 'Usage', level: 2 })
+      const beforeY = await usage.evaluate((el) => el.getBoundingClientRect().top)
+      releaseStory?.()
+      releaseStory = undefined
+      await held.page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      await expect.poll(() => held.page.getByRole('status').textContent()).toBe('Clicks: 0')
+      const afterY = await usage.evaluate((el) => el.getBoundingClientRect().top)
+      expect(Math.abs(afterY - beforeY)).toBeLessThanOrEqual(1)
+    } finally {
+      releaseStory?.()
+      await held.page.close()
+    }
+  }
+
   // The landing address renders the same page.
   const landing = await observe()
   await landing.page.goto(base)
   await landing.page.getByRole('heading', { name: 'Button', level: 1 }).waitFor()
+  expect(
+    await landing.page
+      .locator('link[rel="icon"]')
+      .evaluate((icon) => (icon as HTMLLinkElement).href),
+  ).toBe(`${base}favicon.svg`)
   expectCleanPage(landing, mountPath)
   await landing.page.close()
 
@@ -196,6 +286,17 @@ async function checkSiteAt(base: string) {
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
     )
     expect(overflow, `horizontal overflow at ${width}px`).toBeLessThanOrEqual(0)
+    if (width === 320) {
+      // axe at the narrowest viewport, in both themes, with the example
+      // settled so its rendered buttons are covered too.
+      await sized.page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      expect(await axeViolations(sized.page)).toEqual([])
+      await sized.page.evaluate(() => {
+        document.documentElement.style.setProperty('--ptp-duration', '0s')
+        document.documentElement.setAttribute('data-ptp-theme', 'light')
+      })
+      expect(await axeViolations(sized.page)).toEqual([])
+    }
     await sized.page.close()
   }
 }

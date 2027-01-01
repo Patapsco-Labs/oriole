@@ -28,17 +28,23 @@ Opening files directly from disk (`file://`) is not supported.
 ## What's here
 
 - `src/pages/button.mdx` — the authored page. MDX compiles with `jsx: true`
-  plus `remark-gfm`; Solid then compiles the JSX, so every HTML tag MDX can
-  emit must be a component. `src/site-kit/mdx-tags.ts` owns that map and
-  `tests/mdx-tags.test.ts` fails if a tag is missing.
+  plus `remark-gfm`; Solid then compiles the JSX, so every Markdown-generated
+  tag must be a component (authored JSX compiles directly). `src/site-kit/
+  mdx-tags.ts` owns that map and `tests/mdx-tags.test.ts` fails if a tag is
+  missing.
 - `src/pages/button-example.tsx` — the real `Solid` story rendered through
   `composeStories`, no Storybook server. Only its Default button is wired to
   `args.onClick`, so the click counter lives in the example, not the story.
-  The portable-story runtime and `storybook/test` ship in the bundle (~700 kB
-  of JavaScript before compression). No published Oriole package changes.
+  The portable-story runtime and `storybook/test` make its chunk heavy
+  (~600 kB before compression), so it is lazy: `vite.config.ts` fails the
+  build when first-load JavaScript (entry plus static imports) exceeds
+  60 kB gzipped, while the story chunk loads after the page renders behind a
+  reserved slot. No published Oriole package changes.
 - `dist/button-props.json` — TypeDoc JSON for `ButtonProps`, produced by the
   app's own TypeScript 6 (TypeDoc 0.28 crashes on TypeScript 7; ADR 0001).
   Only TypeDoc uses it; everything else stays on the repo's TypeScript 7.1.
+- `public/favicon.svg` — a simple "O" glyph drawn for this app; the repo has
+  no logo asset to reuse.
 - `tests/site.test.ts` — the built-site seam: a plain `node:http` server over
   `dist/` plus Playwright Chromium, exercised at `/` and under `/preview/oriole/`.
 

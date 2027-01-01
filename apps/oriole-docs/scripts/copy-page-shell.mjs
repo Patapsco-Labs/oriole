@@ -12,5 +12,5 @@ writeFileSync(
   new URL('./index.html', page),
   shell
     .replace('data-site-root="./"', 'data-site-root="../../"')
-    .replaceAll(/\b(src|href)="\.\/assets\//g, '$1="../../assets/'),
+    .replaceAll(/\b(src|href)="\.\/(?=assets\/|favicon\.svg")/g, '$1="../../'),
 )
