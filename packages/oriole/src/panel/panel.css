@@ -1,0 +1,35 @@
+@layer oriole {
+  [data-scope="panel"][data-part="root"] {
+    border: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+    border-radius: var(--ori-panel-radius, var(--ptp-radius));
+    background: var(--ori-panel-background, var(--ptp-color-surface));
+    color: var(--ptp-color-text);
+  }
+
+  [data-scope="panel"][data-part="header"] {
+    display: flex;
+    align-items: center;
+    gap: var(--ptp-space-2);
+    min-height: calc(var(--ptp-control-height-md) + var(--ptp-space-3));
+    padding: var(--ptp-space-1) var(--ptp-space-2) var(--ptp-space-1) var(--ptp-space-3);
+    font-size: var(--ptp-text-lg);
+    font-weight: 600;
+  }
+
+  [data-scope="panel"][data-part="header"]:not(:last-child) {
+    border-bottom: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+  }
+
+  [data-scope="panel"][data-part="body"] {
+    padding: var(--ori-panel-padding, var(--_ori-panel-padding, var(--ptp-space-3)));
+  }
+
+  /* Inherit the nearest density, including compact islands in comfortable layouts. */
+  :where([data-ptp-density="compact"]) {
+    --_ori-panel-padding: var(--ptp-space-3);
+  }
+
+  :where([data-ptp-density="comfortable"]) {
+    --_ori-panel-padding: var(--ptp-space-4);
+  }
+}

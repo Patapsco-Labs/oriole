@@ -1,0 +1,27 @@
+@layer oriole {
+  [data-scope="divider"][data-part="root"] {
+    flex: none;
+    margin: 0;
+    border: 0;
+    background: var(--ori-divider-color, var(--ptp-color-border-subtle));
+  }
+
+  [data-scope="divider"][data-part="root"][data-orientation="horizontal"] {
+    width: 100%;
+    height: var(--ptp-border-width);
+  }
+
+  [data-scope="divider"][data-part="root"][data-orientation="vertical"] {
+    align-self: stretch;
+    width: var(--ptp-border-width);
+    min-height: var(--ptp-space-4);
+    background: var(--ori-divider-color, var(--ptp-color-border));
+  }
+
+  @media (forced-colors: active) {
+    [data-scope="divider"][data-part="root"][data-orientation] {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
+}

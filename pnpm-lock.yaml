@@ -301,12 +301,18 @@ importers:
         specifier: 6.0.0-next.1
         version: 6.0.0-next.1(@solidjs/web@2.0.6(solid-js@2.0.6))(solid-js@2.0.6)
     devDependencies:
+      '@lucide/solid':
+        specifier: ^1.97.0
+        version: 1.97.0(solid-js@2.0.6)
       '@patapsco/tokens':
         specifier: workspace:*
         version: link:../tokens
       '@solidjs/web':
         specifier: ^2.0.6
         version: 2.0.6(solid-js@2.0.6)
+      '@tabler/icons':
+        specifier: ^3.65.0
+        version: 3.65.0
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8
@@ -316,6 +322,9 @@ importers:
       lightningcss:
         specifier: ^1.33.0
         version: 1.33.0
+      lucide:
+        specifier: ^1.97.0
+        version: 1.97.0
       solid-js:
         specifier: ^2.0.6
         version: 2.0.6
@@ -910,6 +919,11 @@ packages:
     peerDependencies:
       tslib: '2'
 
+  '@lucide/solid@1.97.0':
+    resolution: {integrity: sha512-a8t9ySSf7JzalUJobFfauHOX9e9zPezhW5VMZALAXGxdIM7FQ5FfazZ75ybjIN27tT/6CkNczikkz+2bA4WV0w==}
+    peerDependencies:
+      solid-js: ^2.0.0-rc.0
+
   '@manypkg/find-root@3.1.0':
     resolution: {integrity: sha512-BcSqCyKhBVZ5YkSzOiheMCV41kqAFptW6xGqYSTjkVTl9XQpr+pqHhwgGCOHQtjDCv7Is6EFyA14Sm5GVbVABA==}
     engines: {node: '>=20.0.0'}
@@ -1411,6 +1425,9 @@ packages:
 
   '@swc/helpers@0.5.24':
     resolution: {integrity: sha512-6tcXo4kA8HgGO7AVmawB57RYi/piBPYVHVcO6dXjX+SZw8GoHmi262sp4v2Ha2kNP9Cx84qei27yT+fjS1lxgg==}
+
+  '@tabler/icons@3.65.0':
+    resolution: {integrity: sha512-1ZtQLOzqKc9zOo+dSIjOzeL3WIlm7I9e6o2oMDI/cPcgHDPiO5srk58Oz9VkKeeNX0eQC0/F63RSF3QdgOLyyw==}
 
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
@@ -2456,6 +2473,9 @@ packages:
 
   lru-cache@5.1.1:
     resolution: {integrity: sha512-KpNARQA3Iwv+jTA0utUVVbrh+Jlrr1Fv0e56GGzAFOXN7dk/FviaDW8LHmK52DlcH4WP2n6gI8vN1aesBFgo9w==}
+
+  lucide@1.97.0:
+    resolution: {integrity: sha512-PRgyixRdK1DclnYX1k0eC0o++kQK4gq9bTQpI/oTjWiidN5l14L/euNx1LIlLtlgzCJNZNbUd5waQpCH5Q/8hQ==}
 
   lunr@2.3.9:
     resolution: {integrity: sha512-zTU3DaZaF3Rt9rhN3uBMGQD3dD2/vFQqnvZCDv4dl5iOzq2IZQqTxu90r4E5J+nP70J3ilqVCrbho2eWaeW8Ow==}
@@ -3999,6 +4019,10 @@ snapshots:
       '@jsonjoy.com/codegen': 17.67.0(tslib@2.9.1)
       tslib: 2.9.1
 
+  '@lucide/solid@1.97.0(solid-js@2.0.6)':
+    dependencies:
+      solid-js: 2.0.6
+
   '@manypkg/find-root@3.1.0':
     dependencies:
       '@manypkg/tools': 2.1.2
@@ -4365,6 +4389,8 @@ snapshots:
       react: 19.3.1
 
   '@swc/helpers@0.5.24': {}
+
+  '@tabler/icons@3.65.0': {}
 
   '@testing-library/dom@10.4.2':
     dependencies:
@@ -5724,6 +5750,8 @@ snapshots:
   lru-cache@5.1.1:
     dependencies:
       yallist: 3.1.1
+
+  lucide@1.97.0: {}
 
   lunr@2.3.9: {}
 
