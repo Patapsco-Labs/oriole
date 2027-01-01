@@ -39,7 +39,9 @@ export function Button(props: ButtonProps) {
     'aria-disabled',
     'ref',
   )
-  const styled = useOrioleProps(nativeProps, { defaults: { intent: 'none', variant: 'solid' } })
+  const { elementProps } = useOrioleProps(nativeProps, {
+    defaults: { intent: 'none', variant: 'solid' },
+  })
   const loader = useBuiltInIcon('loader')
   const leadingIcon = () => (props.loading ? loader() : props.startIcon)
   const guardActivation = (button: HTMLButtonElement) => {
@@ -56,7 +58,7 @@ export function Button(props: ButtonProps) {
   }
   return (
     <button
-      {...styled.rootProps}
+      {...elementProps}
       {...parts.root}
       ref={[guardActivation, props.ref]}
       type={props.type ?? 'button'}
