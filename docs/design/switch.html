@@ -9,6 +9,7 @@
     <style>
       @layer oriole {
         [data-scope="switch"][data-part="root"] {
+          position: relative;
           display: inline-flex;
           align-items: center;
           gap: var(--ptp-space-2);
@@ -32,11 +33,13 @@
         }
 
         [data-scope="switch"][data-part="thumb"] {
+          position: relative;
+          inset-inline-start: 0;
           width: calc(var(--ptp-space) * 2.5);
           height: calc(var(--ptp-space) * 2.5);
           border-radius: var(--ptp-radius-full);
           background: var(--ptp-color-text-muted);
-          transition: transform var(--ptp-duration) var(--ptp-ease);
+          transition: inset-inline-start var(--ptp-duration) var(--ptp-ease);
         }
 
         [data-scope="switch"][data-part="control"][data-state="checked"] {
@@ -46,11 +49,31 @@
 
         [data-scope="switch"][data-part="thumb"][data-state="checked"] {
           background: var(--ptp-color-primary-on-solid);
-          transform: translateX(var(--ptp-space-3));
+          inset-inline-start: calc(100% - var(--ptp-space) * 2.5);
+        }
+
+        [data-scope="switch"][data-part="hidden-input"] {
+          position: absolute;
+          width: 1px;
+          height: 1px;
+          margin: -1px;
+          padding: 0;
+          border: 0;
+          overflow: hidden;
+          clip-path: inset(50%);
+          white-space: nowrap;
         }
 
         [data-scope="switch"][data-part="control"][data-invalid] {
           border-color: var(--ptp-color-danger-solid);
+        }
+
+        [data-scope="switch"][data-part="control"][data-state="checked"][data-invalid] {
+          background: var(--ptp-color-danger-solid);
+        }
+
+        [data-scope="switch"][data-part="thumb"][data-state="checked"][data-invalid] {
+          background: var(--ptp-color-danger-on-solid);
         }
 
         [data-scope="switch"][data-part="control"][data-focus-visible] {

@@ -8,6 +8,7 @@ const entry = {
   icon: 'src/icon/index.ts',
   panel: 'src/panel/index.ts',
   provider: 'src/provider.ts',
+  switch: 'src/switch/index.ts',
 }
 
 export default defineConfig([
