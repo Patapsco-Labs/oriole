@@ -4,6 +4,7 @@ import solid from 'unplugin-solid/rolldown'
 const entry = {
   index: 'src/index.ts',
   button: 'src/button/index.ts',
+  collapsible: 'src/collapsible/index.ts',
   divider: 'src/divider/index.ts',
   icon: 'src/icon/index.ts',
   panel: 'src/panel/index.ts',

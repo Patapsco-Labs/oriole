@@ -2,6 +2,8 @@
 
 export type { ButtonProps } from './button'
 export { Button } from './button'
+export type { CollapsibleOpenChangeDetails, CollapsibleProps } from './collapsible'
+export { Collapsible } from './collapsible'
 export type { DividerProps } from './divider'
 export { Divider } from './divider'
 export type { IconData, IconProps, IconSource } from './icon'

@@ -28,6 +28,15 @@
       "default": "./dist/browser/button.js"
     },
     "./button.css": "./dist/button.css",
+    "./collapsible": {
+      "types": "./dist/browser/collapsible.d.ts",
+      "solid": "./dist/solid/collapsible.jsx",
+      "worker": "./dist/server/collapsible.js",
+      "browser": "./dist/browser/collapsible.js",
+      "node": "./dist/server/collapsible.js",
+      "default": "./dist/browser/collapsible.js"
+    },
+    "./collapsible.css": "./dist/collapsible.css",
     "./divider": {
       "types": "./dist/browser/divider.d.ts",
       "solid": "./dist/solid/divider.jsx",

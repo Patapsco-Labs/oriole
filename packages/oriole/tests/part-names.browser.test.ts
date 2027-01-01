@@ -3,6 +3,7 @@ import { switchAnatomy } from '@ark-ui/solid/anatomy'
 import { composeStories } from 'storybook-solidjs-vite'
 import { afterEach, describe, expect, it } from 'vitest'
 import * as buttonStories from '../src/button/button.stories'
+import * as collapsibleStories from '../src/collapsible/collapsible.stories'
 import * as dividerStories from '../src/divider/divider.stories'
 import * as iconStories from '../src/icon/icon.stories'
 import * as panelStories from '../src/panel/panel.stories'
@@ -13,6 +14,7 @@ import { elementsMissingOriolePart } from './ark-part-attributes'
 // an entry here fails the story-module equality check below.
 const coverage = {
   button: { module: buttonStories, stories: ['Solid'] },
+  collapsible: { module: collapsibleStories, stories: ['Design', 'Composed'] },
   divider: { module: dividerStories, stories: ['Orientations'] },
   icon: { module: iconStories, stories: ['Sources'] },
   panel: { module: panelStories, stories: ['Composed'] },
