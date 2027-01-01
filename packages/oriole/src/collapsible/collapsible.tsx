@@ -1,7 +1,8 @@
 import { Collapsible as ArkCollapsible } from '@ark-ui/solid/collapsible'
 import type { JSX } from '@solidjs/web'
-import { merge, omit } from 'solid-js'
+import { omit } from 'solid-js'
 import { Icon } from '../icon'
+import { normalizeOpenProps } from '../internal/normalize-open-props'
 import { useOrioleProps } from '../internal/use-oriole-props'
 import { useBuiltInIcon } from '../oriole-provider'
 import { parts } from './anatomy'
@@ -31,7 +32,7 @@ export interface CollapsibleProps
 }
 
 function CollapsibleRoot(props: ArkCollapsible.RootProps) {
-  return <ArkCollapsible.Root {...props} {...parts.root} />
+  return <ArkCollapsible.Root {...normalizeOpenProps(props)} {...parts.root} />
 }
 
 function CollapsibleRootProvider(props: ArkCollapsible.RootProviderProps) {
@@ -56,20 +57,10 @@ function CollapsibleChevron() {
 }
 
 function CollapsibleGroup(props: CollapsibleProps) {
-  const { machineProps, elementProps } = useOrioleProps(
-    merge(omit(props, 'children', 'trigger'), {
-      get defaultOpen() {
-        // Zag's initial state is `open || defaultOpen`, so `defaultOpen` must
-        // not reach the machine in controlled mode: it would override an
-        // explicit `open={false}` on first render.
-        return props.open === undefined ? props.defaultOpen : undefined
-      },
-    }),
-    {
-      machineKeys: ['id', 'open', 'defaultOpen', 'disabled'],
-      callbacks: { onOpenChange: 'open' },
-    },
-  )
+  const { machineProps, elementProps } = useOrioleProps(omit(props, 'children', 'trigger'), {
+    machineKeys: ['id', 'open', 'defaultOpen', 'disabled'],
+    callbacks: { onOpenChange: 'open' },
+  })
   return (
     <CollapsibleRoot {...elementProps} {...machineProps}>
       <CollapsibleTrigger dir={props.dir}>

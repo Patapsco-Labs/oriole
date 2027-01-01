@@ -328,6 +328,9 @@ describe('built site', () => {
         await observed.page
           .getByRole('heading', { name: 'Button', level: 1 })
           .waitFor({ timeout: 5000 })
+        // Let the lazy example and its fonts finish before leaving this document.
+        await observed.page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+        await observed.page.evaluate(() => document.fonts.ready)
       }
       expectCleanPage(observed, base.pathname)
     } finally {
