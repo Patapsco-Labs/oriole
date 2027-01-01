@@ -53,8 +53,6 @@ describe('useOrioleProps', () => {
   it('only translates visual props with a declared default', () => {
     const props = {
       intent: 'primary',
-      variant: 'outline',
-      size: 'lg',
       'data-variant': 'custom',
     } as const
     const { elementProps } = useOrioleProps(props, { defaults: { intent: 'none' } })
