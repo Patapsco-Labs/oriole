@@ -1,4 +1,4 @@
-/** Button component and its parts. */
+/** Button component. */
 
 export type { ButtonProps } from './button'
 export { Button } from './button'

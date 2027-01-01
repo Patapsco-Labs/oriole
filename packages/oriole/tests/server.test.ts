@@ -45,6 +45,10 @@ describe('server rendering', () => {
     expect(markup).toContain('Save changes')
   })
 
+  it('exposes Button directly without a redundant Root alias', () => {
+    expect(Button).not.toHaveProperty('Root')
+  })
+
   it('exposes the same Button from the root and subpath entries', () => {
     expect(components.Button).toBe(Button)
   })

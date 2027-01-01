@@ -14,8 +14,8 @@
     "changeset": "changeset",
     "version-packages": "changeset version",
     "release": "turbo run build && changeset publish",
-    "storybook": "pnpm --filter @patapsco/tokens build && storybook dev -p 6006",
-    "build-storybook": "pnpm --filter @patapsco/tokens build && storybook build -o dist/storybook",
+    "storybook": "turbo run build --filter @patapsco/oriole && storybook dev -p 6006",
+    "build-storybook": "turbo run build --filter @patapsco/oriole && storybook build -o dist/storybook",
     "test:stories": "vitest run --config vitest.storybook.config.ts"
   },
   "engines": {

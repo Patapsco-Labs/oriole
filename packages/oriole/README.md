@@ -33,7 +33,7 @@ Theme and density switch with `data-ptp-theme` (`dark`, `light`) and `data-ptp-d
 | `@patapsco/oriole/styles.css` | All component styles |
 | `@patapsco/oriole/button.css` | Button styles only   |
 
-Each entry resolves three ways: `solid` condition (uncompiled JSX, for Solid-aware bundlers), `browser` (precompiled), and `node` (server rendering). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
+JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (`browser`), and a server build (`worker` and `node`). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
 
 ## Component variables
 
@@ -55,11 +55,15 @@ Button exposes the documented `--ori-*` tuning hooks, each defaulting to a seman
 From the repository root:
 
 ```sh
-pnpm --filter @patapsco/tokens build   # tokens.css for the preview
+pnpm turbo run build --filter @patapsco/oriole   # tokens + oriole dist (styles.css feeds the preview)
 pnpm test:stories                      # stories as browser tests: Playwright chromium, firefox, webkit
 pnpm turbo run test --filter @patapsco/oriole   # package tests, builds first
 pnpm storybook                         # Storybook on http://localhost:6006 (blocking dev server)
 ```
+
+The preview ships the built CSS, so after editing component styles run `pnpm turbo run build --filter @patapsco/oriole` again to refresh it.
+
+New components get a folder under `src/` and must be registered for the JavaScript builds, the CSS build and the package exports — the packaging tests enforce it.
 
 First browser-test run needs `pnpm exec playwright install chromium firefox webkit`.
 

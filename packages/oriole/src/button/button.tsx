@@ -2,13 +2,14 @@ import type { JSX } from '@solidjs/web'
 import { omit } from 'solid-js'
 import { parts } from './anatomy'
 
-/** Props for the medium solid Button and its root part. */
+/** Props for the medium solid Button. */
 export interface ButtonProps extends JSX.ButtonHTMLAttributes<HTMLButtonElement> {
   /** Select the neutral or primary treatment. Defaults to none. */
   intent?: 'none' | 'primary'
 }
 
-function ButtonRoot(props: ButtonProps) {
+/** Trigger an action with a native button. */
+export function Button(props: ButtonProps) {
   const nativeProps = omit(props, 'intent', 'type')
   return (
     <button
@@ -21,6 +22,3 @@ function ButtonRoot(props: ButtonProps) {
     />
   )
 }
-
-/** Trigger an action with a native button. Use Button.Root for the same styled part. */
-export const Button = Object.assign(ButtonRoot, { Root: ButtonRoot })

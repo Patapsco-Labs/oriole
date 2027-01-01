@@ -30,7 +30,7 @@ The story browser tests need Playwright browsers once:
 
 ```sh
 pnpm exec playwright install chromium firefox webkit
-pnpm --filter @patapsco/tokens build
+pnpm turbo run build --filter @patapsco/oriole
 pnpm test:stories
 ```
 
