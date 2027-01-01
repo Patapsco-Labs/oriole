@@ -1,6 +1,6 @@
 import { Switch as ArkSwitch } from '@ark-ui/solid/switch'
 import type { JSX } from '@solidjs/web'
-import { omit } from 'solid-js'
+import { children, omit, Show } from 'solid-js'
 import { useOrioleProps } from '../internal/use-oriole-props'
 import { parts } from './anatomy'
 
@@ -16,7 +16,9 @@ export type SwitchCheckedChangeDetails = ArkSwitch.CheckedChangeDetails
  * machine props. `for`/`htmlFor` are omitted — Ark points the rendered
  * `<label>` at its own hidden input, so the whole row is the click target.
  * `id` keeps Ark's `string` type rather than the generic `RemoveAttribute`
- * union because Ark uses it as the machine id.
+ * union because Ark uses it as the machine id. `aria-label`,
+ * `aria-labelledby` and `aria-describedby` are routed to the hidden input,
+ * the focusable element, not the root label.
  */
 export interface SwitchProps
   extends Omit<JSX.LabelHTMLAttributes<HTMLLabelElement>, 'for' | 'htmlFor' | 'id'>,
@@ -61,16 +63,30 @@ function SwitchHiddenInput(props: ArkSwitch.HiddenInputProps) {
 }
 
 function SwitchWithLabel(props: SwitchProps) {
-  const { rootProps, arkProps } = useOrioleProps(omit(props, 'children'), {
-    callbacks: { onCheckedChange: 'checked' },
-  })
+  const label = children(() => props.children)
+  const { rootProps, arkProps } = useOrioleProps(
+    omit(props, 'children', 'aria-label', 'aria-labelledby', 'aria-describedby'),
+    {
+      callbacks: { onCheckedChange: 'checked' },
+    },
+  )
   return (
     <SwitchRoot {...rootProps} {...arkProps}>
       <SwitchControl>
         <SwitchThumb />
       </SwitchControl>
-      <SwitchLabel>{props.children}</SwitchLabel>
-      <SwitchHiddenInput />
+      <Show when={label() != null && label() !== false && label() !== ''}>
+        <SwitchLabel>{label()}</SwitchLabel>
+      </Show>
+      {/* Naming belongs on the focusable input: an explicit `aria-label`
+          suppresses Ark's generated `aria-labelledby` (Ark's merge keeps the
+          last non-undefined prop, so `false` is required — `undefined` would
+          keep the generated one); an explicit `aria-labelledby` still wins. */}
+      <SwitchHiddenInput
+        aria-label={props['aria-label']}
+        aria-labelledby={props['aria-labelledby'] ?? (props['aria-label'] ? false : undefined)}
+        aria-describedby={props['aria-describedby']}
+      />
     </SwitchRoot>
   )
 }

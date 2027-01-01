@@ -55,7 +55,7 @@ import { Search } from '@lucide/solid'
 
 `Panel` groups related content; `Panel.Header` and `Panel.Body` are optional. `Divider` separates content horizontally, or vertically inside a flex row.
 
-`Switch` turns a setting on or off right away. It renders a `<label>` row — track, thumb, label text and Ark's hidden input — so the whole row is the target. Use `defaultChecked` for uncontrolled state, or `checked` with `onCheckedChange` for controlled; the callback receives the next checked value first and Ark's `SwitchCheckedChangeDetails` second, so `onCheckedChange={setChecked}` is a one-liner. `disabled`, `invalid`, `required`, `name`, `form` and `value` pass through to Ark's machine.
+`Switch` turns a setting on or off right away. It renders a `<label>` row — track, thumb, label text and Ark's hidden input — so the whole row is the target. Use `defaultChecked` for uncontrolled state, or `checked` with `onCheckedChange` for controlled; the callback receives the next checked value first and Ark's `SwitchCheckedChangeDetails` second, so `onCheckedChange={setChecked}` is a one-liner. `disabled`, `invalid`, `required`, `name`, `form` and `value` pass through to Ark's machine. Use `aria-label` or `aria-labelledby` when the Switch has no visible label; these and `aria-describedby` go to the input.
 
 ```tsx
 import { Switch } from '@patapsco/oriole'
@@ -149,6 +149,12 @@ New components get a folder under `src/` and must be registered for the JavaScri
 Every Ark-based component is built the same way: `anatomy.ts` declares its part names with `defineParts`, thin wrappers spread the parts' `data-scope`/`data-part` onto Ark's components, and the prop layer is assembled from those parts with the internal `useOrioleProps` helper — never a copied pattern.
 
 `useOrioleProps(props, { defaults, callbacks })` returns `{ rootProps, arkProps }`. `rootProps` is a reactive pass-through for the component's root: native attributes pass through unchanged, `intent`/`variant`/`size` become `data-intent`/`data-variant`/`data-size` (falling back to `defaults`, `size` to `md`), and Ark state props ride along for `Ark.Root` to split itself. `arkProps` adapts Oriole's value-first callbacks to Ark's details-only signature — `callbacks: { onCheckedChange: 'checked' }` produces an Ark `onCheckedChange` that calls `props.onCheckedChange(details.checked, details)`, reading the current prop on every call. Only the prop layer passes through the helper; the parts keep Ark's signatures.
+
+Lessons that apply to every new component:
+
+- [ ] Add a browser test with forced colors active so parts, state, and focus remain distinguishable.
+- [ ] Give a visually hidden, absolutely positioned input a positioned parent so it stays inside scroll containers.
+- [ ] Send accessible-name and description attributes to the focusable element, and test the computed name.
 
 First browser-test run needs `pnpm exec playwright install chromium firefox webkit`.
 

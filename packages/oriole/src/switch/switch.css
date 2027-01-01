@@ -1,5 +1,6 @@
 @layer oriole {
   [data-scope="switch"][data-part="root"] {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: var(--ptp-space-2);
@@ -39,18 +40,18 @@
 
   [data-scope="switch"][data-part="thumb"][data-state="checked"] {
     background: var(--ptp-color-primary-on-solid);
-    transform: translateX(var(--ptp-space-3));
+    transform: translateX(calc(var(--ori-switch-width, var(--ptp-space-7)) - var(--ptp-space-4)));
   }
 
   [data-scope="switch"][data-part="control"][data-invalid] {
     border-color: var(--ptp-color-danger-solid);
   }
 
-  [data-scope="switch"][data-part="control"][data-state="checked"][data-invalid] {
+  [data-scope="switch"][data-part="control"][data-state="checked"]:where([data-invalid]) {
     background: var(--ptp-color-danger-solid);
   }
 
-  [data-scope="switch"][data-part="thumb"][data-state="checked"][data-invalid] {
+  [data-scope="switch"][data-part="thumb"][data-state="checked"]:where([data-invalid]) {
     background: var(--ptp-color-danger-on-solid);
   }
 
@@ -62,5 +63,41 @@
   [data-scope="switch"][data-part="root"][data-disabled] {
     opacity: 0.5;
     cursor: not-allowed;
+  }
+
+  @media (forced-colors: active) {
+    [data-scope="switch"][data-part="root"][data-disabled] {
+      opacity: 1;
+    }
+
+    [data-scope="switch"][data-part="control"][data-state] {
+      forced-color-adjust: none;
+      border-color: ButtonText;
+      background: ButtonFace;
+      outline-color: Highlight;
+    }
+
+    [data-scope="switch"][data-part="thumb"][data-state] {
+      forced-color-adjust: none;
+      background: ButtonText;
+    }
+
+    [data-scope="switch"][data-part="control"][data-state="checked"] {
+      border-color: Highlight;
+      background: Highlight;
+    }
+
+    [data-scope="switch"][data-part="thumb"][data-state="checked"] {
+      background: HighlightText;
+    }
+
+    [data-scope="switch"][data-part="control"][data-state][data-disabled] {
+      border-color: GrayText;
+      background: ButtonFace;
+    }
+
+    [data-scope="switch"][data-part="thumb"][data-state][data-disabled] {
+      background: GrayText;
+    }
   }
 }

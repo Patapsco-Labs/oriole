@@ -9,6 +9,7 @@
     <style>
       @layer oriole {
         [data-scope="switch"][data-part="root"] {
+          position: relative;
           display: inline-flex;
           align-items: center;
           gap: var(--ptp-space-2);
@@ -46,7 +47,7 @@
 
         [data-scope="switch"][data-part="thumb"][data-state="checked"] {
           background: var(--ptp-color-primary-on-solid);
-          transform: translateX(var(--ptp-space-3));
+          transform: translateX(calc(var(--ori-switch-width, var(--ptp-space-7)) - var(--ptp-space-4)));
         }
 
         [data-scope="switch"][data-part="control"][data-invalid] {

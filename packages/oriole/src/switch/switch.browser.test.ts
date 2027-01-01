@@ -3,10 +3,11 @@ import axe from 'axe-core'
 import { flush } from 'solid-js'
 import { composeStories } from 'storybook-solidjs-vite'
 import { afterEach, describe, expect, it } from 'vitest'
-import { server, userEvent } from 'vitest/browser'
+import { cdp, server, userEvent } from 'vitest/browser'
 import * as stories from './switch.stories'
 
-const { Uncontrolled, Controlled, Composed } = composeStories(stories)
+const { Uncontrolled, Controlled, Composed, Scrolling, AccessibleNames, Wide } =
+  composeStories(stories)
 
 const matrices = [
   { theme: 'dark', density: 'compact', rowHeight: '24px' },
@@ -19,10 +20,12 @@ afterEach(() => {
   document.body.innerHTML = ''
 })
 
-/** Resolve a semantic token to a rendered color for comparison with computed styles. */
+/** Resolve a token or system color to a rendered color for comparison with computed styles. */
 function painted(token: string): string {
   const preview = document.querySelector('.oriole-preview') as HTMLElement
   const probe = document.createElement('div')
+  // Opt out so system color keywords stay system colors under forced colors.
+  probe.style.forcedColorAdjust = 'none'
   probe.style.backgroundColor = token
   preview.append(probe)
   const color = getComputedStyle(probe).backgroundColor
@@ -285,5 +288,199 @@ describe('Switch Composed story', () => {
       await Composed.run({ globals: { theme, density: 'compact' } })
       expect((await axe.run(document.body)).violations).toEqual([])
     })
+  }
+})
+
+describe('Switch forced colors', () => {
+  // CDP media emulation exists only in Chromium.
+  it.skipIf(server.browser !== 'chromium')(
+    'keeps on, off, and disabled distinguishable in forced colors',
+    async () => {
+      const session = cdp()
+      try {
+        await session.send('Emulation.setEmulatedMedia', {
+          features: [{ name: 'forced-colors', value: 'active' }],
+        })
+        await Uncontrolled.run({ globals: { theme: 'dark', density: 'compact' } })
+        const canvas = within(document.body)
+        expect(matchMedia('(forced-colors: active)').matches).toBe(true)
+
+        const snap = canvas.getByRole('switch', { name: 'Snap to grid' })
+        const labels = canvas.getByRole('switch', { name: 'Show labels' })
+        const off = canvas.getByRole('switch', { name: 'Live updates, off and disabled' })
+        const on = canvas.getByRole('switch', { name: 'Auto save, on and disabled' })
+        const snapRoot = switchRoot(snap)
+        const labelsRoot = switchRoot(labels)
+        const offRoot = switchRoot(off)
+        const onRoot = switchRoot(on)
+
+        // Off: ButtonFace fill, ButtonText edge and thumb.
+        const offControl = part(labelsRoot, 'control')
+        expect(getComputedStyle(offControl).backgroundColor).toBe(painted('ButtonFace'))
+        expect(getComputedStyle(offControl).borderColor).toBe(painted('ButtonText'))
+        expect(getComputedStyle(part(labelsRoot, 'thumb')).backgroundColor).toBe(
+          painted('ButtonText'),
+        )
+
+        // On: Highlight fill and edge, HighlightText thumb.
+        const onControl = part(snapRoot, 'control')
+        expect(getComputedStyle(onControl).backgroundColor).toBe(painted('Highlight'))
+        expect(getComputedStyle(onControl).borderColor).toBe(painted('Highlight'))
+        expect(getComputedStyle(part(snapRoot, 'thumb')).backgroundColor).toBe(
+          painted('HighlightText'),
+        )
+        expect(getComputedStyle(offControl).backgroundColor).not.toBe(
+          getComputedStyle(onControl).backgroundColor,
+        )
+
+        // Disabled: GrayText ink on ButtonFace, at full opacity so the OS
+        // colors do the dimming.
+        for (const [root, input] of [
+          [offRoot, off],
+          [onRoot, on],
+        ] as const) {
+          const control = part(root, 'control')
+          expect(getComputedStyle(control).backgroundColor).toBe(painted('ButtonFace'))
+          expect(getComputedStyle(control).borderColor).toBe(painted('GrayText'))
+          expect(getComputedStyle(part(root, 'thumb')).backgroundColor).toBe(painted('GrayText'))
+          expect(getComputedStyle(root).opacity).toBe('1')
+          expect(input).toHaveProperty('disabled', true)
+        }
+
+        // Every thumb still reads against its own track.
+        for (const root of [labelsRoot, snapRoot, offRoot, onRoot]) {
+          expect(getComputedStyle(part(root, 'thumb')).backgroundColor).not.toBe(
+            getComputedStyle(part(root, 'control')).backgroundColor,
+          )
+        }
+
+        // Disabled thumbs still sit on opposite sides of the track.
+        const insets = [offRoot, onRoot].map(
+          (root) =>
+            part(root, 'thumb').getBoundingClientRect().left -
+            part(root, 'control').getBoundingClientRect().left,
+        )
+        expect(insets[1]).toBeGreaterThan((insets[0] ?? 0) + 5)
+
+        // Keyboard focus keeps a visible Highlight outline in forced colors.
+        await userEvent.tab()
+        expect(document.activeElement).toBe(snap)
+        await expect.poll(() => getComputedStyle(onControl).outlineStyle).toBe('solid')
+        expect(getComputedStyle(onControl).outlineColor).toBe(painted('Highlight'))
+
+        // Checking invalid under forced colors uses Highlight, not danger.
+        const invalid = canvas.getByRole('switch', { name: 'Invalid' })
+        const invalidRoot = switchRoot(invalid)
+        const invalidControl = part(invalidRoot, 'control')
+        await userEvent.click(canvas.getByText('Invalid', { exact: true }))
+        await expect
+          .poll(() => getComputedStyle(invalidControl).backgroundColor)
+          .toBe(painted('Highlight'))
+        expect(getComputedStyle(part(invalidRoot, 'thumb')).backgroundColor).toBe(
+          painted('HighlightText'),
+        )
+      } finally {
+        await session.send('Emulation.setEmulatedMedia', { features: [] })
+      }
+    },
+  )
+})
+
+describe('Switch scrolling', () => {
+  it('keeps hidden inputs inside a short scrolling box', async () => {
+    await Scrolling.run({ globals: { theme: 'dark', density: 'compact' } })
+    const canvas = within(document.body)
+
+    const region = canvas.getByRole('region', { name: 'Preferences' })
+    expect(region.scrollHeight).toBeGreaterThan(region.clientHeight)
+
+    // The region, not the document, owns the overflow.
+    const doc = document.documentElement
+    expect(doc.scrollHeight).toBe(doc.clientHeight)
+
+    const switches = canvas.getAllByRole('switch')
+    const last = switches[switches.length - 1]
+    expect(last).toBeInstanceOf(HTMLInputElement)
+    if (!(last instanceof HTMLInputElement)) {
+      throw new Error('expected the last switch to be an input')
+    }
+    // The input's containing block is the root, so it scrolls with the row.
+    expect(last.offsetParent).toBe(switchRoot(last))
+  })
+})
+
+describe('Switch accessible names', () => {
+  it('puts accessible names and descriptions on the focusable input', async () => {
+    await AccessibleNames.run({ globals: { theme: 'dark', density: 'compact' } })
+    const canvas = within(document.body)
+    const [quiet, external, override] = canvas.getAllByRole('switch')
+    if (!quiet || !external || !override) {
+      throw new Error('expected three switches')
+    }
+
+    // Naming attributes land on the input, not the label root.
+    await expect.element(quiet).toHaveAccessibleName('Quiet hours')
+    await expect.element(quiet).toHaveAccessibleDescription('Syncs changes in the background.')
+    expect(quiet).toHaveAttribute('aria-label', 'Quiet hours')
+    expect(quiet).toHaveAttribute('aria-describedby', 'switch-help')
+    const quietRoot = switchRoot(quiet)
+    expect(quietRoot).not.toHaveAttribute('aria-label')
+    expect(quietRoot).not.toHaveAttribute('aria-describedby')
+    // An aria-labeled switch renders no empty visible label part.
+    expect(quietRoot.querySelector('[data-scope="switch"][data-part="label"]')).toBeNull()
+
+    await expect.element(external).toHaveAccessibleName('Background sync')
+    await expect.element(external).toHaveAccessibleDescription('Syncs changes in the background.')
+    expect(external).toHaveAttribute('aria-labelledby', 'external-switch-label')
+    const externalRoot = switchRoot(external)
+    expect(externalRoot).not.toHaveAttribute('aria-labelledby')
+    // The visible label part still renders alongside explicit naming.
+    expect(externalRoot.querySelector('[data-scope="switch"][data-part="label"]')).not.toBeNull()
+
+    // An explicit aria-label wins over the visible label text: Ark's
+    // generated aria-labelledby must be suppressed, not left dangling.
+    await expect.element(override).toHaveAccessibleName('Alert sounds')
+    expect(override).not.toHaveAttribute('aria-labelledby')
+
+    // The computed names resolve through role queries too.
+    expect(canvas.getByRole('switch', { name: 'Quiet hours' })).toBe(quiet)
+    expect(canvas.getByRole('switch', { name: 'Background sync' })).toBe(external)
+    expect(canvas.getByRole('switch', { name: 'Alert sounds' })).toBe(override)
+  })
+})
+
+describe('Switch wide track', () => {
+  it('moves the checked thumb to the end of a 48px track', async () => {
+    await Wide.run({ globals: { theme: 'dark', density: 'compact' } })
+    const canvas = within(document.body)
+
+    const wide = canvas.getByRole('switch', { name: 'Wide switch' })
+    const root = switchRoot(wide)
+    const track = part(root, 'control')
+    const thumb = part(root, 'thumb')
+
+    expect(track.getBoundingClientRect().width).toBeCloseTo(48, 0)
+    const startInset = thumb.getBoundingClientRect().left - track.getBoundingClientRect().left
+    await userEvent.click(canvas.getByText('Wide switch'))
+    // The right inset after sliding matches the left inset before it.
+    await expect
+      .poll(() => track.getBoundingClientRect().right - thumb.getBoundingClientRect().right)
+      .toBeCloseTo(startInset, 0)
+    expect(root.dataset.state).toBe('checked')
+  })
+})
+
+describe('Switch regression stories accessibility', () => {
+  for (const [name, story] of [
+    ['Scrolling', Scrolling],
+    ['Accessible names', AccessibleNames],
+    ['Wide', Wide],
+  ] as const) {
+    for (const theme of ['dark', 'light'] as const) {
+      it(`${name} passes axe in ${theme}`, async () => {
+        await story.run({ globals: { theme, density: 'compact' } })
+        expect((await axe.run(document.body)).violations).toEqual([])
+      })
+    }
   }
 })

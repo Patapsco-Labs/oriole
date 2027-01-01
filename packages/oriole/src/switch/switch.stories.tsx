@@ -1,5 +1,5 @@
 import { useSwitch } from '@ark-ui/solid/switch'
-import { createSignal } from 'solid-js'
+import { createSignal, Repeat } from 'solid-js'
 import { fn } from 'storybook/test'
 import type { Meta, StoryObj } from 'storybook-solidjs-vite'
 import { Button } from '../button'
@@ -112,3 +112,44 @@ export const Composed = {
     )
   },
 } satisfies StoryObj<Meta<ComposedArgs>>
+
+/** A scrollable region of many switches: the hidden inputs must not escape it. */
+export const Scrolling: Story = {
+  render: () => (
+    <main>
+      <section aria-label="Preferences" style={{ height: '96px', overflow: 'auto' }}>
+        <Repeat count={120}>
+          {(i) => (
+            <div>
+              <Switch>Setting {i + 1}</Switch>
+            </div>
+          )}
+        </Repeat>
+      </section>
+    </main>
+  ),
+}
+
+/** Naming and description attributes land on the focusable input; a visible label is optional. */
+export const AccessibleNames: Story = {
+  render: () => (
+    <main>
+      <p id="switch-help">Syncs changes in the background.</p>
+      <p id="external-switch-label">Background sync</p>
+      <Switch aria-label="Quiet hours" aria-describedby="switch-help" />
+      <Switch aria-labelledby="external-switch-label" aria-describedby="switch-help">
+        Sync
+      </Switch>
+      <Switch aria-label="Alert sounds">Sounds</Switch>
+    </main>
+  ),
+}
+
+/** A wider track via `--ori-switch-width`: the checked thumb slides to the far end. */
+export const Wide: Story = {
+  render: () => (
+    <main>
+      <Switch style={{ '--ori-switch-width': '48px' }}>Wide switch</Switch>
+    </main>
+  ),
+}
