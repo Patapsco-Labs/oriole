@@ -8,7 +8,7 @@ Design tokens for Patapsco, shipped as CSS custom properties. The source of trut
 import '@patapsco/tokens/tokens.css'
 ```
 
-Every token is a `--ptp-*` variable: the sand and river color scales (`--ptp-sand-1` through `--ptp-sand-12` and `--ptp-river-1` through `--ptp-river-12`), semantic colors (`--ptp-color-bg`, `--ptp-color-text`, `--ptp-color-primary-solid`, …) and the medium control height (`--ptp-control-height-md`).
+Every token is a `--ptp-*` variable: the five color scales — sand, river, green, amber and red (`--ptp-sand-1` through `--ptp-red-12`), semantic colors (`--ptp-color-bg`, `--ptp-color-text`, `--ptp-color-primary-solid`, …), data colors for maps and charts (`--ptp-data-*`) and the medium control height (`--ptp-control-height-md`).
 
 ## Theme and density
 
@@ -23,4 +23,4 @@ The attributes nest independently: a `data-ptp-theme="light"` panel inside a dar
 
 `pnpm build` from the repo root (or `pnpm --filter @patapsco/tokens build`) reads `tokens/*.json` and writes `dist/tokens.css`. Once dependencies are installed, the build is fully offline: no network calls, no CDN, no telemetry.
 
-The test in `src/tokens.test.ts` parses the built CSS and fails if a scale step, semantic token or density value is missing.
+The build checks semantic color coverage, WCAG contrast, and perceptual distance between intent fills in both themes, and refuses to write CSS when a check fails. The pairs and minimums are declared in `tokens/semantic-color.json`. Tests compare the built CSS with the design sheet and run the build against invalid token sets.

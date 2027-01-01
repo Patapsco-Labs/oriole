@@ -270,6 +270,9 @@ importers:
 
   packages/tokens:
     devDependencies:
+      colorjs.io:
+        specifier: 0.5.2
+        version: 0.5.2
       style-dictionary:
         specifier: ^5.8.1
         version: 5.8.1
