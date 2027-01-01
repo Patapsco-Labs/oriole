@@ -40,23 +40,36 @@ import { Search } from '@lucide/solid'
 </OrioleProvider>
 ```
 
+`Button` runs an action with a native `<button>` (it defaults `type` to `"button"`). `intent` (`none`, `primary`, `success`, `warning`, `danger`; default `none`), `variant` (`solid`, `outline`, `minimal`; default `solid`) and `size` (`md`, `lg`; default `md`) pick its treatment — `lg` is one step larger in the current density (30px compact, 40px comfortable, vs `md`'s 24px and 30px).
+
+`startIcon` and `endIcon` take an `IconSource` for a decorative icon before or after the label; `iconOnly` makes a square icon-only button and requires `aria-label`.
+
+`loading` disables the button, sets `aria-busy`, and swaps the leading icon for the built-in `loader`, which `OrioleProvider` can replace.
+
+```tsx
+<Button intent="danger" variant="outline">Delete layer</Button>
+<Button startIcon={Plus}>New layer</Button>
+<Button iconOnly aria-label="Refresh" startIcon={RefreshCw} />
+<Button loading>Saving</Button>
+```
+
 `Panel` groups related content; `Panel.Header` and `Panel.Body` are optional. `Divider` separates content horizontally, or vertically inside a flex row.
 
 ## Exports
 
-| Import                         | What it is                   |
-| ------------------------------ | ---------------------------- |
-| `@patapsco/oriole`             | Every component              |
-| `@patapsco/oriole/button`      | Button only                  |
-| `@patapsco/oriole/divider`     | Divider only                 |
-| `@patapsco/oriole/icon`        | Icon only                    |
-| `@patapsco/oriole/panel`       | Panel only                   |
-| `@patapsco/oriole/provider`    | OrioleProvider and its props |
-| `@patapsco/oriole/styles.css`  | All component styles         |
-| `@patapsco/oriole/button.css`  | Button styles only           |
-| `@patapsco/oriole/divider.css` | Divider styles only          |
-| `@patapsco/oriole/icon.css`    | Icon styles only             |
-| `@patapsco/oriole/panel.css`   | Panel styles only            |
+| Import                         | What it is                                        |
+| ------------------------------ | ------------------------------------------------- |
+| `@patapsco/oriole`             | Every component                                   |
+| `@patapsco/oriole/button`      | Button only                                       |
+| `@patapsco/oriole/divider`     | Divider only                                      |
+| `@patapsco/oriole/icon`        | Icon only                                         |
+| `@patapsco/oriole/panel`       | Panel only                                        |
+| `@patapsco/oriole/provider`    | OrioleProvider and its props                      |
+| `@patapsco/oriole/styles.css`  | All component styles                              |
+| `@patapsco/oriole/button.css`  | Button styles, including the icon styling it uses |
+| `@patapsco/oriole/divider.css` | Divider styles only                               |
+| `@patapsco/oriole/icon.css`    | Icon styles only                                  |
+| `@patapsco/oriole/panel.css`   | Panel styles only                                 |
 
 JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (`browser`), and a server build (`worker` and `node`). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
 
@@ -64,10 +77,10 @@ JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (
 
 Each component exposes the documented `--ori-*` tuning hooks, each defaulting to a semantic token:
 
-- `--ori-button-gap` — gap between children
-- `--ori-button-height` — control height (default `--ptp-control-height-md`)
-- `--ori-button-padding-x` — horizontal padding
-- `--ori-button-radius` — corner radius
+- `--ori-button-gap` — gap between children (default `calc(var(--ptp-space) * 1.5)`)
+- `--ori-button-height` — control height (default `--ptp-control-height-md`, `--ptp-control-height-lg` at `size="lg"`)
+- `--ori-button-padding-x` — horizontal padding (default `calc(var(--ptp-space) * 2.5)`, `--ptp-space-4` at `size="lg"`)
+- `--ori-button-radius` — corner radius (default `--ptp-radius`)
 - `--ori-icon-size` — icon width and height (default `--ptp-icon-size`, or `--ptp-icon-size-lg` at `size="lg"`)
 - `--ori-panel-background` — panel fill (default `--ptp-color-surface`)
 - `--ori-panel-radius` — panel corner radius (default `--ptp-radius`)

@@ -15,8 +15,14 @@ const sources = components.map((name) => ({
   code: readFileSync(join(root, 'src', name, `${name}.css`)),
 }))
 
+// Components that draw an Icon need Icon's own styles in their per-file CSS,
+// since an app may import only `button.css`. The combined bundle still
+// concatenates each source once, so nothing is duplicated there.
+const iconStyles = sources.find(({ name }) => name === 'icon').code
+
 for (const { name, code } of sources) {
-  const { code: out } = transform({ filename: `${name}.css`, code, targets })
+  const input = name === 'button' ? Buffer.concat([iconStyles, Buffer.from('\n'), code]) : code
+  const { code: out } = transform({ filename: `${name}.css`, code: input, targets })
   writeFileSync(join(root, 'dist', `${name}.css`), out)
 }
 

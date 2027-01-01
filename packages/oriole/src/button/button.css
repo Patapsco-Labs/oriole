@@ -4,11 +4,17 @@
     --_solid-hover: var(--ptp-color-surface-hover);
     --_on-solid: var(--ptp-color-text);
     --_edge: var(--ptp-color-border);
+    --_tint: var(--ptp-color-surface-hover);
+    --_line: var(--ptp-color-border-strong);
+    --_ink: var(--ptp-color-text);
+    --_height: var(--ori-button-height, var(--ptp-control-height-md));
+    box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: var(--ori-button-gap, calc(var(--ptp-space) * 1.5));
-    height: var(--ori-button-height, var(--ptp-control-height-md));
+    height: var(--_height);
+    min-width: var(--_height);
     padding: 0 var(--ori-button-padding-x, calc(var(--ptp-space) * 2.5));
     border: var(--ptp-border-width) solid var(--_edge);
     border-radius: var(--ori-button-radius, var(--ptp-radius));
@@ -20,12 +26,45 @@
     transition: background-color var(--ptp-duration) var(--ptp-ease);
   }
 
+  [data-scope="button"][data-part="root"]:not([data-intent="none"]) {
+    --_edge: transparent;
+    font-weight: 600;
+  }
+
   [data-scope="button"][data-part="root"][data-intent="primary"] {
     --_solid: var(--ptp-color-primary-solid);
     --_solid-hover: var(--ptp-color-primary-solid-hover);
     --_on-solid: var(--ptp-color-primary-on-solid);
-    --_edge: transparent;
-    font-weight: 600;
+    --_tint: var(--ptp-color-primary-subtle);
+    --_line: var(--ptp-color-primary-solid);
+    --_ink: var(--ptp-color-primary-text);
+  }
+
+  [data-scope="button"][data-part="root"][data-intent="success"] {
+    --_solid: var(--ptp-color-success-solid);
+    --_solid-hover: var(--ptp-color-success-solid-hover);
+    --_on-solid: var(--ptp-color-success-on-solid);
+    --_tint: var(--ptp-color-success-subtle);
+    --_line: var(--ptp-color-success-solid);
+    --_ink: var(--ptp-color-success-text);
+  }
+
+  [data-scope="button"][data-part="root"][data-intent="warning"] {
+    --_solid: var(--ptp-color-warning-solid);
+    --_solid-hover: var(--ptp-color-warning-solid-hover);
+    --_on-solid: var(--ptp-color-warning-on-solid);
+    --_tint: var(--ptp-color-warning-subtle);
+    --_line: var(--ptp-color-warning-solid);
+    --_ink: var(--ptp-color-warning-text);
+  }
+
+  [data-scope="button"][data-part="root"][data-intent="danger"] {
+    --_solid: var(--ptp-color-danger-solid);
+    --_solid-hover: var(--ptp-color-danger-solid-hover);
+    --_on-solid: var(--ptp-color-danger-on-solid);
+    --_tint: var(--ptp-color-danger-subtle);
+    --_line: var(--ptp-color-danger-solid);
+    --_ink: var(--ptp-color-danger-text);
   }
 
   [data-scope="button"][data-part="root"]:focus-visible {
@@ -42,13 +81,62 @@
     background: var(--_solid-hover);
   }
 
-  [data-scope="button"][data-part="root"][data-intent="none"]:active:not(:disabled) {
+  [data-scope="button"][data-part="root"][data-variant="solid"][data-intent="none"]:active:not(
+    :disabled
+  ) {
     background: var(--ptp-color-surface-active);
+  }
+
+  [data-scope="button"][data-part="root"][data-variant="outline"],
+  [data-scope="button"][data-part="root"][data-variant="minimal"] {
+    background: transparent;
+    color: var(--_ink);
+  }
+
+  [data-scope="button"][data-part="root"][data-variant="outline"] {
+    border-color: var(--_line);
+  }
+
+  [data-scope="button"][data-part="root"][data-variant="minimal"] {
+    border-color: transparent;
+  }
+
+  [data-scope="button"][data-part="root"]:is(
+    [data-variant="outline"],
+    [data-variant="minimal"]
+  ):hover:not(:disabled) {
+    background: var(--_tint);
+  }
+
+  [data-scope="button"][data-part="root"][data-size="lg"] {
+    --_height: var(--ori-button-height, var(--ptp-control-height-lg));
+    padding: 0 var(--ori-button-padding-x, var(--ptp-space-4));
+  }
+
+  [data-scope="button"][data-part="root"][data-icon-only] {
+    width: var(--_height);
+    padding: 0;
+  }
+
+  [data-scope="button"][data-part="root"][aria-busy="true"]
+    [data-scope="icon"][data-part="root"][data-spin] {
+    animation: ori-spin calc(8 * var(--ptp-duration)) linear infinite;
+  }
+
+  @keyframes ori-spin {
+    to {
+      transform: rotate(360deg);
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
     [data-scope="button"][data-part="root"] {
       transition: none;
+    }
+
+    [data-scope="button"][data-part="root"][aria-busy="true"]
+      [data-scope="icon"][data-part="root"][data-spin] {
+      animation: none;
     }
   }
 }

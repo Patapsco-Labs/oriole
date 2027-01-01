@@ -168,8 +168,16 @@ async function checkSiteAt(base: string) {
   expect(headers).toEqual(['Name', 'Type', 'Default', 'Description'])
   const cells = await page.getByRole('cell').allTextContents()
   expect(cells).toContain('intent')
-  expect(cells).toContain('"none" | "primary"')
+  expect(cells).toContain('"none" | "primary" | "success" | "warning" | "danger"')
   expect(cells).toContain('"none"')
+  expect(cells).toContain('variant')
+  expect(cells).toContain('"solid" | "outline" | "minimal"')
+  expect(cells).toContain('size')
+  expect(cells).toContain('"md" | "lg"')
+  expect(cells).toContain('startIcon')
+  expect(cells).toContain('endIcon')
+  expect(cells).toContain('iconOnly')
+  expect(cells).toContain('loading')
   expect(await page.getByRole('link', { name: /button element/i }).getAttribute('href')).toContain(
     'developer.mozilla.org',
   )
@@ -359,20 +367,54 @@ describe('built site', () => {
   })
 
   it('emits TypeDoc JSON for Button props', () => {
+    interface TypeDocType {
+      type?: string
+      value?: unknown
+      types?: TypeDocType[]
+      declaration?: TypeDocNode
+    }
     interface TypeDocNode {
       name?: string
       children?: TypeDocNode[]
       comment?: { summary?: { text?: string }[] }
-      type?: { type?: string; types?: { value?: string }[] }
+      type?: TypeDocType
     }
     const json = JSON.parse(readFileSync(resolve(dist, 'button-props.json'), 'utf8')) as TypeDocNode
     const find = (node: TypeDocNode, name: string): TypeDocNode | undefined =>
       node.name === name ? node : node.children?.flatMap((child) => find(child, name) ?? [])[0]
+
+    // ButtonProps is an intersection: ButtonBaseProps (where TypeDoc inlines
+    // the inherited visual props) and the iconOnly/aria-label discriminant.
+    const base = find(json, 'ButtonBaseProps')
+    expect(base).toBeDefined()
+    const intent = base && find(base, 'intent')
+    expect(intent?.comment?.summary?.map((part) => part.text).join('')).toContain('danger')
+    // Order isn't contractual.
+    expect(intent?.type?.types?.map((type) => type.value)?.sort()).toEqual([
+      'danger',
+      'none',
+      'primary',
+      'success',
+      'warning',
+    ])
+    const variant = base && find(base, 'variant')
+    expect(variant?.type?.types?.map((type) => type.value)?.sort()).toEqual([
+      'minimal',
+      'outline',
+      'solid',
+    ])
+    const size = base && find(base, 'size')
+    expect(size?.type?.types?.map((type) => type.value)?.sort()).toEqual(['lg', 'md'])
+    for (const name of ['startIcon', 'endIcon', 'loading']) {
+      expect(base && find(base, name), name).toBeDefined()
+    }
+
     const props = find(json, 'ButtonProps')
     expect(props).toBeDefined()
-    const intent = props && find(props, 'intent')
-    expect(intent?.comment?.summary?.map((part) => part.text).join('')).toContain('primary')
-    // Order isn't contractual.
-    expect(intent?.type?.types?.map((type) => type.value)?.sort()).toEqual(['none', 'primary'])
+    const union = props?.type?.types?.find((member) => member?.type === 'union')
+    const members = union?.types
+      ?.map((member) => member?.declaration?.children?.map((child) => child.name).sort())
+      .sort()
+    expect(members).toEqual([['aria-label', 'iconOnly'], ['iconOnly']])
   })
 })

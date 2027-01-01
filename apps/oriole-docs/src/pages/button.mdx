@@ -16,16 +16,23 @@ Jump to the [props table](#props).
 
 ```tsx
 <Button intent="primary">Save changes</Button>
-<Button>Cancel</Button>
+<Button variant="outline">Cancel</Button>
+<Button iconOnly aria-label="Refresh" startIcon={RefreshCw} />
 ```
 
 <h2 id="props">Props</h2>
 
 <div data-docs-table-scroll role="region" aria-labelledby="props" tabindex={0}>
 
-| Name     | Type                  | Default  | Description                              |
-| -------- | --------------------- | -------: | ---------------------------------------- |
-| `intent` | `"none" \| "primary"` | `"none"` | Select the neutral or primary treatment. |
+| Name        | Type                                                        | Default   | Description                                                             |
+| ----------- | ----------------------------------------------------------- | --------: | ----------------------------------------------------------------------- |
+| `intent`    | `"none" \| "primary" \| "success" \| "warning" \| "danger"` | `"none"`  | Semantic intent.                                                        |
+| `variant`   | `"solid" \| "outline" \| "minimal"`                         | `"solid"` | Visual weight.                                                          |
+| `size`      | `"md" \| "lg"`                                              | `"md"`    | Control size relative to density.                                       |
+| `startIcon` | `IconSource`                                                |           | Decorative icon before the label; replaced by the loader while loading. |
+| `endIcon`   | `IconSource`                                                |           | Decorative icon after the label.                                        |
+| `iconOnly`  | `boolean`                                                   | `false`   | Square icon-only button; requires `aria-label`.                         |
+| `loading`   | `boolean`                                                   | `false`   | Disable the button and show the loader while its action is pending.     |
 
 </div>
 
