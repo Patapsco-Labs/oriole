@@ -5,27 +5,29 @@ import browserslist from 'browserslist'
 import { browserslistToTargets, transform } from 'lightningcss'
 
 const components = ['button', 'divider', 'icon', 'panel']
+// Standalone sheets a component needs inlined before its own CSS, since an app
+// may import only e.g. `button.css`. The combined bundle concatenates each
+// source once, so nothing is duplicated there.
+const styleDependencies = new Map([['button', ['icon']]])
 const root = fileURLToPath(new URL('..', import.meta.url))
 const targets = browserslistToTargets(browserslist(undefined, { path: root }))
 
 mkdirSync(join(root, 'dist'), { recursive: true })
 
-const sources = components.map((name) => ({
-  name,
-  code: readFileSync(join(root, 'src', name, `${name}.css`)),
-}))
+const sources = new Map(
+  components.map((name) => [name, readFileSync(join(root, 'src', name, `${name}.css`))]),
+)
 
-// Components that draw an Icon need Icon's own styles in their per-file CSS,
-// since an app may import only `button.css`. The combined bundle still
-// concatenates each source once, so nothing is duplicated there.
-const iconStyles = sources.find(({ name }) => name === 'icon').code
-
-for (const { name, code } of sources) {
-  const input = name === 'button' ? Buffer.concat([iconStyles, Buffer.from('\n'), code]) : code
+for (const [name, code] of sources) {
+  const dependencies = styleDependencies.get(name) ?? []
+  const input = Buffer.concat([
+    ...dependencies.flatMap((dependency) => [sources.get(dependency), Buffer.from('\n')]),
+    code,
+  ])
   const { code: out } = transform({ filename: `${name}.css`, code: input, targets })
   writeFileSync(join(root, 'dist', `${name}.css`), out)
 }
 
-const combined = Buffer.concat(sources.map(({ code }) => Buffer.concat([code, Buffer.from('\n')])))
+const combined = Buffer.concat([...sources.values()].flatMap((code) => [code, Buffer.from('\n')]))
 const { code: bundle } = transform({ filename: 'styles.css', code: combined, targets })
 writeFileSync(join(root, 'dist', 'styles.css'), bundle)

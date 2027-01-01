@@ -13,7 +13,7 @@ export interface ButtonBaseProps
   startIcon?: IconSource
   /** Decorative icon after the label. */
   endIcon?: IconSource
-  /** Disable the button and show the loader while its action is pending. */
+  /** Block activation and show the loader without taking the button out of the tab order. */
   loading?: boolean
 }
 
@@ -36,17 +36,33 @@ export function Button(props: ButtonProps) {
     'type',
     'disabled',
     'aria-busy',
+    'aria-disabled',
+    'ref',
   )
   const styled = useOrioleProps(nativeProps, { defaults: { intent: 'none', variant: 'solid' } })
   const loader = useBuiltInIcon('loader')
   const leadingIcon = () => (props.loading ? loader() : props.startIcon)
+  const guardActivation = (button: HTMLButtonElement) => {
+    // Enter in a form field also activates its default submit button with a click.
+    button.addEventListener(
+      'click',
+      (event) => {
+        if (!props.loading) return
+        event.preventDefault()
+        event.stopImmediatePropagation()
+      },
+      { capture: true },
+    )
+  }
   return (
     <button
       {...styled.rootProps}
       {...parts.root}
+      ref={[guardActivation, props.ref]}
       type={props.type ?? 'button'}
-      disabled={props.loading || props.disabled}
+      disabled={props.disabled}
       aria-busy={props.loading ? 'true' : props['aria-busy']}
+      aria-disabled={props.loading ? 'true' : props['aria-disabled']}
       data-icon-only={props.iconOnly ? '' : undefined}
     >
       <Show when={leadingIcon()}>

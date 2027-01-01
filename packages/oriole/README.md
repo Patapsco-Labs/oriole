@@ -44,7 +44,7 @@ import { Search } from '@lucide/solid'
 
 `startIcon` and `endIcon` take an `IconSource` for a decorative icon before or after the label; `iconOnly` makes a square icon-only button and requires `aria-label`.
 
-`loading` disables the button, sets `aria-busy`, and swaps the leading icon for the built-in `loader`, which `OrioleProvider` can replace.
+`loading` sets `aria-disabled` and `aria-busy` without taking the button out of the tab order. It blocks activation while pending, including implicit form submission, and shows the built-in `loader`, which `OrioleProvider` can replace. Use `disabled` for native disabled behavior instead.
 
 ```tsx
 <Button intent="danger" variant="outline">Delete layer</Button>

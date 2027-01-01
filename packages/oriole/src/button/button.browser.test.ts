@@ -233,12 +233,13 @@ describe('Button WithIcons story', () => {
 })
 
 describe('Button Loading story', () => {
-  it('disables, marks busy and draws the built-in loader that a provider can replace', async () => {
+  it('stays focusable as aria-disabled and busy, and draws the loader a provider can replace', async () => {
     await Loading.run({ globals: { theme: 'dark', density: 'compact' } })
     const canvas = within(document.body)
 
     const exporting = canvas.getByRole('button', { name: 'Exporting' })
-    expect(exporting).toHaveProperty('disabled', true)
+    expect(exporting).toHaveProperty('disabled', false)
+    expect(exporting).toHaveAttribute('aria-disabled', 'true')
     expect(exporting).toHaveAttribute('aria-busy', 'true')
     const loader = exporting.querySelector('[data-scope="icon"][data-part="root"]')
     expect(loader).toHaveAttribute('data-spin')
@@ -246,13 +247,9 @@ describe('Button Loading story', () => {
     // The built-in spin takes 8 motion-token steps: 0.8s at the default 0.1s.
     expect(getComputedStyle(loader as Element).animationDuration).toBe('0.8s')
 
-    // A disabled control does not activate on a real click; force skips
-    // Playwright's actionability wait, which would otherwise hold for
-    // the button to become enabled.
-    let clicks = 0
-    exporting.addEventListener('click', () => clicks++)
-    await userEvent.click(exporting, { force: true })
-    expect(clicks).toBe(0)
+    // A pending button keeps its place in the tab order.
+    exporting.focus()
+    expect(document.activeElement).toBe(exporting)
 
     // The provider's replacement draws its own path.
     const importing = canvas.getByRole('button', { name: 'Importing' })
@@ -275,20 +272,103 @@ describe('Button Loading story', () => {
     }
   })
 
-  it('returns to idle when loading turns off', async () => {
+  it('retains focus and blocks mouse, keyboard and implicit submit while loading', async () => {
     await Loading.run({ globals: { theme: 'dark', density: 'compact' } })
     const canvas = within(document.body)
-    const exporting = canvas.getByRole('button', { name: 'Export' })
-    expect(exporting).toHaveProperty('disabled', true)
-    expect(exporting).toHaveAttribute('aria-busy', 'true')
-    expect(exporting.querySelector('svg')).not.toBeNull()
+    const exportButton = canvas.getByRole('button', { name: 'Export' }) as HTMLButtonElement
+    const toggle = canvas.getByRole('button', { name: 'Toggle export' }) as HTMLButtonElement
+    const input = canvas.getByRole('textbox', { name: 'Layer name' })
+    const counter = (name: string) =>
+      Number(canvas.getByText(new RegExp(`^${name}: `)).textContent?.split(': ')[1])
 
-    await userEvent.click(canvas.getByRole('button', { name: 'Toggle export' }))
+    // Control: while idle, a real Enter on the focused submit button
+    // reaches the caller's click and submits the form.
+    exportButton.focus()
+    expect(document.activeElement).toBe(exportButton)
+    await userEvent.keyboard('{Enter}')
     flush()
-    expect(exporting).toHaveProperty('disabled', false)
-    expect(exporting).not.toHaveAttribute('aria-busy')
-    expect(exporting.querySelector('svg')).toBeNull()
-    expect(exporting.textContent).toBe('Export')
+    expect(counter('Activations')).toBe(1)
+    expect(counter('Submissions')).toBe(1)
+
+    // Toggle loading without moving focus: a DOM click does not focus the toggle.
+    toggle.click()
+    flush()
+    expect(document.activeElement).toBe(exportButton)
+    expect(exportButton.disabled).toBe(false)
+    expect(exportButton).toHaveAttribute('aria-disabled', 'true')
+    expect(exportButton).toHaveAttribute('aria-busy', 'true')
+
+    // Forced real click, Enter and Space on the focused button are all blocked;
+    // force skips Playwright's aria-disabled actionability check so the guard
+    // is exercised rather than bypassed.
+    await userEvent.click(exportButton, { force: true })
+    // WebKit does not focus buttons on mouse click; pin focus explicitly so the
+    // keyboard presses below cannot bypass the guarded element.
+    exportButton.focus()
+    expect(document.activeElement).toBe(exportButton)
+    await userEvent.keyboard('{Enter}')
+    await userEvent.keyboard('{Space}')
+    flush()
+    expect(counter('Activations')).toBe(1)
+    expect(counter('Submissions')).toBe(1)
+
+    // Enter inside the form field fires implicit submission through this
+    // submit button, so its guard cancels the submit as well.
+    input.focus()
+    await userEvent.keyboard('{Enter}')
+    flush()
+    expect(counter('Activations')).toBe(1)
+    expect(counter('Submissions')).toBe(1)
+
+    // Back to idle: focus returns to Export before toggling and survives.
+    exportButton.focus()
+    toggle.click()
+    flush()
+    expect(document.activeElement).toBe(exportButton)
+    expect(exportButton).not.toHaveAttribute('aria-disabled')
+    expect(exportButton).not.toHaveAttribute('aria-busy')
+    expect(exportButton.querySelector('svg')).toBeNull()
+    expect(exportButton.textContent).toBe('Export')
+
+    // Idle activation is restored: Space on the focused button (this also proves
+    // the '{Space}' key mapping actually reaches a real click) ...
+    await userEvent.keyboard('{Space}')
+    flush()
+    expect(counter('Activations')).toBe(2)
+    expect(counter('Submissions')).toBe(2)
+
+    // ... and implicit submission works again through the same button.
+    input.focus()
+    await userEvent.keyboard('{Enter}')
+    flush()
+    expect(counter('Activations')).toBe(3)
+    expect(counter('Submissions')).toBe(3)
+  })
+
+  it('keeps the disabled look without hover or active feedback while loading', async () => {
+    await Loading.run({ globals: { theme: 'dark', density: 'compact' } })
+    const canvas = within(document.body)
+    const exporting = canvas.getByRole('button', { name: 'Exporting' })
+    const unavailable = canvas.getByRole('button', { name: 'Unavailable' })
+
+    expect(getComputedStyle(exporting).backgroundColor).toBe(
+      getComputedStyle(unavailable).backgroundColor,
+    )
+    expect(getComputedStyle(exporting).opacity).toBe(getComputedStyle(unavailable).opacity)
+    expect(getComputedStyle(exporting).cursor).toBe(getComputedStyle(unavailable).cursor)
+
+    // Freeze transitions so an immediate read cannot catch a repainting frame.
+    exporting.style.transition = 'none'
+    const idle = getComputedStyle(exporting).backgroundColor
+    await userEvent.hover(exporting)
+    expect(exporting.matches(':hover')).toBe(true)
+    expect(getComputedStyle(exporting).backgroundColor).toBe(idle)
+
+    // A held press still matches :active, but the styling ignores it.
+    await userEvent.pointer({ target: exporting, keys: '[MouseLeft>]' })
+    await expect.poll(() => exporting.matches(':active')).toBe(true)
+    expect(getComputedStyle(exporting).backgroundColor).toBe(idle)
+    await userEvent.pointer({ keys: '[/MouseLeft]' })
   })
 
   for (const theme of ['dark', 'light'] as const) {

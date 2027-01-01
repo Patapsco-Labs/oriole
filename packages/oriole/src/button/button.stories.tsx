@@ -104,15 +104,21 @@ const customLoader: IconData = [
   ],
 ]
 
-/** Loading disables the button and swaps the leading icon for the spinner; a provider can replace it. */
+/**
+ * Loading marks the button `aria-disabled`/`aria-busy` and swaps the leading icon
+ * for the spinner, while it stays focusable; a provider can replace the loader.
+ */
 export const Loading: Story = {
   render: () => {
-    const [exporting, setExporting] = createSignal(true)
+    const [exporting, setExporting] = createSignal(false)
+    const [clicks, setClicks] = createSignal(0)
+    const [submissions, setSubmissions] = createSignal(0)
     return (
       <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
         <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px' }}>
           <Button loading>Exporting</Button>
           <Button iconOnly loading startIcon={RefreshCw} aria-label="Exporting layers" />
+          <Button disabled>Unavailable</Button>
         </div>
         <OrioleProvider icons={{ loader: customLoader }}>
           <div
@@ -122,10 +128,28 @@ export const Loading: Story = {
             <Button iconOnly loading aria-label="Importing layers" />
           </div>
         </OrioleProvider>
-        <div style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px' }}>
+        <form
+          aria-label="Export"
+          style={{ display: 'flex', 'flex-wrap': 'wrap', 'align-items': 'center', gap: '8px' }}
+          onSubmit={(event) => {
+            event.preventDefault()
+            setSubmissions((count) => count + 1)
+          }}
+        >
+          <label>
+            Layer name <input name="layer" />
+          </label>
+          <Button
+            type="submit"
+            loading={exporting()}
+            onClick={() => setClicks((count) => count + 1)}
+          >
+            Export
+          </Button>
           <Button onClick={() => setExporting((on) => !on)}>Toggle export</Button>
-          <Button loading={exporting()}>Export</Button>
-        </div>
+          <p style={{ margin: 0 }}>Activations: {clicks()}</p>
+          <p style={{ margin: 0 }}>Submissions: {submissions()}</p>
+        </form>
       </div>
     )
   },

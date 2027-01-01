@@ -62,12 +62,13 @@ describe('server rendering', () => {
     expect(markup).toContain('Save changes')
   })
 
-  it('renders a loading Button disabled, busy and with the built-in loader icon', () => {
+  it('renders a loading Button aria-disabled, busy and with the built-in loader icon', () => {
     const markup = renderToString(() =>
       createComponent(Button, { loading: true, children: 'Exporting' }),
     )
-    expect(markup).toContain('disabled')
+    expect(markup).toContain('aria-disabled="true"')
     expect(markup).toContain('aria-busy="true"')
+    expect(markup).not.toMatch(/<button[^>]*\sdisabled(?:[\s=>])/)
     expect(markup).toContain('data-spin')
     expect(markup).toContain('d="M12 3A9 9 0 1 1 3 12"')
     expect(markup).toContain('Exporting')

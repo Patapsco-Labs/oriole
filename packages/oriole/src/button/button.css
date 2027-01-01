@@ -72,17 +72,18 @@
     outline-offset: calc(2 * var(--ptp-border-width));
   }
 
-  [data-scope="button"][data-part="root"]:disabled {
+  [data-scope="button"][data-part="root"]:is(:disabled, [aria-disabled="true"]) {
     opacity: 0.5;
     cursor: not-allowed;
   }
 
-  [data-scope="button"][data-part="root"]:hover:not(:disabled) {
+  [data-scope="button"][data-part="root"]:hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--_solid-hover);
   }
 
   [data-scope="button"][data-part="root"][data-variant="solid"][data-intent="none"]:active:not(
-    :disabled
+    :disabled,
+    [aria-disabled="true"]
   ) {
     background: var(--ptp-color-surface-active);
   }
@@ -104,7 +105,7 @@
   [data-scope="button"][data-part="root"]:is(
     [data-variant="outline"],
     [data-variant="minimal"]
-  ):hover:not(:disabled) {
+  ):hover:not(:disabled, [aria-disabled="true"]) {
     background: var(--_tint);
   }
 
