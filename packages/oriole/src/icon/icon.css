@@ -1,0 +1,19 @@
+@layer oriole {
+  [data-scope="icon"][data-part="root"] {
+    flex: none;
+    display: block;
+    width: var(--ori-icon-size, var(--ptp-icon-size));
+    height: var(--ori-icon-size, var(--ptp-icon-size));
+  }
+
+  [data-scope="icon"][data-part="root"][data-size="lg"] {
+    width: var(--ori-icon-size, var(--ptp-icon-size-lg));
+    height: var(--ori-icon-size, var(--ptp-icon-size-lg));
+  }
+
+  [data-scope="icon"][data-part="root"] > svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+}

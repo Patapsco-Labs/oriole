@@ -22,25 +22,55 @@ export const App = () => <Button intent="primary">Save changes</Button>
 
 Theme and density switch with `data-ptp-theme` (`dark`, `light`) and `data-ptp-density` (`compact`, `comfortable`) on any element. Defaults are dark and compact.
 
+`Icon` draws an icon from any set: icon data (`[tag, attributes][]` on a 24px grid, the format Lucide and Tabler publish) or a Solid component (such as `@lucide/solid`'s — a single root svg with an intrinsic `viewBox` drawing in `currentColor`). Oriole itself depends on no icon package. An icon with no label is hidden from screen readers; add `aria-label` or `aria-labelledby` to expose it as an image. `filled` draws icon data as solid shapes, for sets such as Tabler's filled icons.
+
+```tsx
+import { Icon, OrioleProvider } from '@patapsco/oriole'
+import { Search } from '@lucide/solid'
+
+<Icon icon={[['path', { d: 'M3 4H21L14 13V20L10 18V13Z' }]]} aria-label="Filter" />
+<Icon icon={Search} size="lg" />
+<Icon icon={tablerStar} filled aria-label="Favorite" />
+
+// Replace the built-in icons Oriole's own components draw for a subtree.
+// Names left out keep their default.
+<OrioleProvider icons={{ check: myCheck }}>
+  <App />
+</OrioleProvider>
+```
+
+`Panel` groups related content; `Panel.Header` and `Panel.Body` are optional. `Divider` separates content horizontally, or vertically inside a flex row.
+
 ## Exports
 
-| Import                        | What it is           |
-| ----------------------------- | -------------------- |
-| `@patapsco/oriole`            | Every component      |
-| `@patapsco/oriole/button`     | Button only          |
-| `@patapsco/oriole/styles.css` | All component styles |
-| `@patapsco/oriole/button.css` | Button styles only   |
+| Import                         | What it is           |
+| ------------------------------ | -------------------- |
+| `@patapsco/oriole`             | Every component      |
+| `@patapsco/oriole/button`      | Button only          |
+| `@patapsco/oriole/divider`     | Divider only         |
+| `@patapsco/oriole/icon`        | Icon only            |
+| `@patapsco/oriole/panel`       | Panel only           |
+| `@patapsco/oriole/styles.css`  | All component styles |
+| `@patapsco/oriole/button.css`  | Button styles only   |
+| `@patapsco/oriole/divider.css` | Divider styles only  |
+| `@patapsco/oriole/icon.css`    | Icon styles only     |
+| `@patapsco/oriole/panel.css`   | Panel styles only    |
 
 JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (`browser`), and a server build (`worker` and `node`). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
 
 ## Component variables
 
-Button exposes the documented `--ori-*` tuning hooks, each defaulting to a semantic token:
+Each component exposes the documented `--ori-*` tuning hooks, each defaulting to a semantic token:
 
 - `--ori-button-gap` — gap between children
 - `--ori-button-height` — control height (default `--ptp-control-height-md`)
 - `--ori-button-padding-x` — horizontal padding
 - `--ori-button-radius` — corner radius
+- `--ori-icon-size` — icon width and height (default `--ptp-icon-size`, or `--ptp-icon-size-lg` at `size="lg"`)
+- `--ori-panel-background` — panel fill (default `--ptp-color-surface`)
+- `--ori-panel-radius` — panel corner radius (default `--ptp-radius`)
+- `--ori-panel-padding` — body padding (default `--ptp-space-3`, `--ptp-space-4` at comfortable density)
+- `--ori-divider-color` — line color (default `--ptp-color-border-subtle`, `--ptp-color-border` when vertical)
 
 ## Requirements
 

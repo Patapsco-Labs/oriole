@@ -28,6 +28,33 @@
       "default": "./dist/browser/button.js"
     },
     "./button.css": "./dist/button.css",
+    "./divider": {
+      "types": "./dist/browser/divider.d.ts",
+      "solid": "./dist/solid/divider.jsx",
+      "worker": "./dist/server/divider.js",
+      "browser": "./dist/browser/divider.js",
+      "node": "./dist/server/divider.js",
+      "default": "./dist/browser/divider.js"
+    },
+    "./divider.css": "./dist/divider.css",
+    "./icon": {
+      "types": "./dist/browser/icon.d.ts",
+      "solid": "./dist/solid/icon.jsx",
+      "worker": "./dist/server/icon.js",
+      "browser": "./dist/browser/icon.js",
+      "node": "./dist/server/icon.js",
+      "default": "./dist/browser/icon.js"
+    },
+    "./icon.css": "./dist/icon.css",
+    "./panel": {
+      "types": "./dist/browser/panel.d.ts",
+      "solid": "./dist/solid/panel.jsx",
+      "worker": "./dist/server/panel.js",
+      "browser": "./dist/browser/panel.js",
+      "node": "./dist/server/panel.js",
+      "default": "./dist/browser/panel.js"
+    },
+    "./panel.css": "./dist/panel.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
@@ -49,11 +76,14 @@
     "solid-js": "^2.0.6"
   },
   "devDependencies": {
+    "@lucide/solid": "^1.97.0",
     "@patapsco/tokens": "workspace:*",
     "@solidjs/web": "^2.0.6",
+    "@tabler/icons": "^3.65.0",
     "@types/node": "^22.20.8",
     "browserslist": "^4.30.0",
     "lightningcss": "^1.33.0",
+    "lucide": "^1.97.0",
     "solid-js": "^2.0.6",
     "tsdown": "^0.23.13",
     "unplugin-solid": "^3.0.0"

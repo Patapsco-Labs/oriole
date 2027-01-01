@@ -12,6 +12,23 @@ const fixtures = {
       disabled: true,
       name: 'action',
     }),
+  Divider: () => createComponent(components.Divider, { orientation: 'vertical' }),
+  Icon: () =>
+    createComponent(components.Icon, {
+      icon: [['path', { d: 'M2 2L22 22' }]],
+      'aria-label': 'Diagonal line',
+    }),
+  OrioleProvider: () =>
+    createComponent(components.OrioleProvider, {
+      children: 'Provider children',
+    }),
+  Panel: () =>
+    createComponent(components.Panel, {
+      children: [
+        createComponent(components.Panel.Header, { children: 'Title' }),
+        createComponent(components.Panel.Body, { children: 'Body copy' }),
+      ],
+    }),
 } satisfies Record<keyof typeof components, () => unknown>
 
 describe('server rendering', () => {
@@ -47,6 +64,41 @@ describe('server rendering', () => {
 
   it('exposes Button directly without a redundant Root alias', () => {
     expect(Button).not.toHaveProperty('Root')
+  })
+
+  it('renders Icon svg markup with Oriole part names and an accessible name', () => {
+    const markup = renderToString(fixtures.Icon)
+    expect(markup).toContain('data-scope="icon"')
+    expect(markup).toContain('data-part="root"')
+    expect(markup).toContain('role="img"')
+    expect(markup).toContain('aria-label="Diagonal line"')
+    expect(markup).toContain('<svg')
+    expect(markup).toContain('<path')
+    expect(markup).toContain('d="M2 2L22 22"')
+  })
+
+  it('renders Panel with its header and body parts', () => {
+    const markup = renderToString(fixtures.Panel)
+    expect(markup).toContain('<section')
+    expect(markup).toContain('data-scope="panel"')
+    expect(markup).toContain('<header')
+    expect(markup).toContain('data-part="header"')
+    expect(markup).toContain('data-part="body"')
+    expect(markup).toContain('Title')
+    expect(markup).toContain('Body copy')
+  })
+
+  it('renders Divider with its orientation', () => {
+    const markup = renderToString(fixtures.Divider)
+    expect(markup).toContain('<hr')
+    expect(markup).toContain('data-scope="divider"')
+    expect(markup).toContain('data-orientation="vertical"')
+    expect(markup).toContain('aria-orientation="vertical"')
+  })
+
+  it('renders OrioleProvider children', () => {
+    const markup = renderToString(fixtures.OrioleProvider)
+    expect(markup).toContain('Provider children')
   })
 
   it('exposes the same Button from the root and subpath entries', () => {

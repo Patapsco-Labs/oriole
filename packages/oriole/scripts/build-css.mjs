@@ -4,7 +4,7 @@ import { fileURLToPath } from 'node:url'
 import browserslist from 'browserslist'
 import { browserslistToTargets, transform } from 'lightningcss'
 
-const components = ['button']
+const components = ['button', 'divider', 'icon', 'panel']
 const root = fileURLToPath(new URL('..', import.meta.url))
 const targets = browserslistToTargets(browserslist(undefined, { path: root }))
 
