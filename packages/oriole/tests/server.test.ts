@@ -1,5 +1,6 @@
 import * as components from '@patapsco/oriole'
 import { Button } from '@patapsco/oriole/button'
+import { Switch } from '@patapsco/oriole/switch'
 import { renderToString } from '@solidjs/web'
 import { createComponent } from 'solid-js'
 import { describe, expect, it } from 'vitest'
@@ -28,6 +29,11 @@ const fixtures = {
         createComponent(components.Panel.Header, { children: 'Title' }),
         createComponent(components.Panel.Body, { children: 'Body copy' }),
       ],
+    }),
+  Switch: () =>
+    createComponent(components.Switch, {
+      children: 'Show labels',
+      defaultChecked: true,
     }),
 } satisfies Record<keyof typeof components, () => unknown>
 
@@ -113,7 +119,22 @@ describe('server rendering', () => {
     expect(markup).toContain('Provider children')
   })
 
+  it('renders Switch with Oriole part names and its label text', () => {
+    const markup = renderToString(fixtures.Switch)
+    expect(markup).toContain('role="switch"')
+    expect(markup).toContain('data-scope="switch"')
+    for (const part of ['root', 'control', 'thumb', 'label', 'hidden-input']) {
+      expect(markup).toContain(`data-part="${part}"`)
+    }
+    expect(markup).toContain('data-state="checked"')
+    expect(markup).toContain('Show labels')
+  })
+
   it('exposes the same Button from the root and subpath entries', () => {
     expect(components.Button).toBe(Button)
+  })
+
+  it('exposes the same Switch from the root and subpath entries', () => {
+    expect(components.Switch).toBe(Switch)
   })
 })

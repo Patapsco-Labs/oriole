@@ -55,6 +55,38 @@ import { Search } from '@lucide/solid'
 
 `Panel` groups related content; `Panel.Header` and `Panel.Body` are optional. `Divider` separates content horizontally, or vertically inside a flex row.
 
+`Switch` turns a setting on or off right away. It renders a `<label>` row — track, thumb, label text and Ark's hidden input — so the whole row is the target. Use `defaultChecked` for uncontrolled state, or `checked` with `onCheckedChange` for controlled; the callback receives the next checked value first and Ark's `SwitchCheckedChangeDetails` second, so `onCheckedChange={setChecked}` is a one-liner. `disabled`, `invalid`, `required`, `name`, `form` and `value` pass through to Ark's machine.
+
+```tsx
+import { Switch } from '@patapsco/oriole'
+import { createSignal } from 'solid-js'
+
+const UncontrolledExample = () => <Switch defaultChecked>Snap to grid</Switch>
+
+function ControlledExample() {
+  const [checked, setChecked] = createSignal(false)
+  return (
+    <Switch checked={checked()} onCheckedChange={setChecked}>
+      Live updates
+    </Switch>
+  )
+}
+```
+
+The parts layer composes the same styled parts by hand with Ark's own prop signatures — on the parts, `onCheckedChange` keeps Ark's signature and takes the details object alone. `Switch.RootProvider` pairs with Ark's `useSwitch` for externally owned machines, and `Switch.Context` exposes the machine state to descendants.
+
+```tsx
+const ComposedExample = () => (
+  <Switch.Root defaultChecked onCheckedChange={(details) => console.log(details.checked)}>
+    <Switch.Control>
+      <Switch.Thumb />
+    </Switch.Control>
+    <Switch.Label>Snap to grid</Switch.Label>
+    <Switch.HiddenInput />
+  </Switch.Root>
+)
+```
+
 ## Exports
 
 | Import                         | What it is                                        |
@@ -65,11 +97,13 @@ import { Search } from '@lucide/solid'
 | `@patapsco/oriole/icon`        | Icon only                                         |
 | `@patapsco/oriole/panel`       | Panel only                                        |
 | `@patapsco/oriole/provider`    | OrioleProvider and its props                      |
+| `@patapsco/oriole/switch`      | Switch only                                       |
 | `@patapsco/oriole/styles.css`  | All component styles                              |
 | `@patapsco/oriole/button.css`  | Button styles, including the icon styling it uses |
 | `@patapsco/oriole/divider.css` | Divider styles only                               |
 | `@patapsco/oriole/icon.css`    | Icon styles only                                  |
 | `@patapsco/oriole/panel.css`   | Panel styles only                                 |
+| `@patapsco/oriole/switch.css`  | Switch styles only                                |
 
 JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (`browser`), and a server build (`worker` and `node`). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
 
@@ -86,6 +120,8 @@ Each component exposes the documented `--ori-*` tuning hooks, each defaulting to
 - `--ori-panel-radius` — panel corner radius (default `--ptp-radius`)
 - `--ori-panel-padding` — body padding (default `--ptp-space-3`, `--ptp-space-4` at comfortable density)
 - `--ori-divider-color` — line color (default `--ptp-color-border-subtle`, `--ptp-color-border` when vertical)
+- `--ori-switch-width` — track width (default `--ptp-space-7`, 28px)
+- `--ori-switch-height` — track height (default `--ptp-space-4`, 16px)
 
 ## Requirements
 
@@ -107,6 +143,12 @@ pnpm storybook                         # Storybook on http://localhost:6006 (blo
 The preview ships the built CSS, so after editing component styles run `pnpm turbo run build --filter @patapsco/oriole` again to refresh it.
 
 New components get a folder under `src/` and must be registered for the JavaScript builds, the CSS build and the package exports — the packaging tests enforce it.
+
+### Component internals
+
+Every Ark-based component is built the same way: `anatomy.ts` declares its part names with `defineParts`, thin wrappers spread the parts' `data-scope`/`data-part` onto Ark's components, and the prop layer is assembled from those parts with the internal `useOrioleProps` helper — never a copied pattern.
+
+`useOrioleProps(props, { defaults, callbacks })` returns `{ rootProps, arkProps }`. `rootProps` is a reactive pass-through for the component's root: native attributes pass through unchanged, `intent`/`variant`/`size` become `data-intent`/`data-variant`/`data-size` (falling back to `defaults`, `size` to `md`), and Ark state props ride along for `Ark.Root` to split itself. `arkProps` adapts Oriole's value-first callbacks to Ark's details-only signature — `callbacks: { onCheckedChange: 'checked' }` produces an Ark `onCheckedChange` that calls `props.onCheckedChange(details.checked, details)`, reading the current prop on every call. Only the prop layer passes through the helper; the parts keep Ark's signatures.
 
 First browser-test run needs `pnpm exec playwright install chromium firefox webkit`.
 

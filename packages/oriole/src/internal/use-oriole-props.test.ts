@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { type OrioleVisualProps, useOrioleProps } from './use-oriole-props'
 
 describe('useOrioleProps', () => {
@@ -90,5 +90,46 @@ describe('useOrioleProps', () => {
     expect(rootProps['data-intent']).toBe('none')
     expect(rootProps['data-variant']).toBe('solid')
     expect(rootProps['data-size']).toBe('md')
+  })
+
+  it('wraps value-first callbacks for Ark and keeps them off the root props', () => {
+    type Details = { checked: boolean; source: string }
+    const first = vi.fn<(checked: boolean, details: Details) => void>()
+    const second = vi.fn<(checked: boolean, details: Details) => void>()
+    const onClick = vi.fn()
+    let current: typeof first | undefined = first
+    const props = {
+      onClick,
+      get onCheckedChange() {
+        return current
+      },
+    }
+
+    const { rootProps, arkProps } = useOrioleProps(props, {
+      callbacks: { onCheckedChange: 'checked' },
+    })
+
+    // A native handler passes through unchanged; the Oriole callback does not.
+    expect(rootProps.onClick).toBe(onClick)
+    expect(rootProps).not.toHaveProperty('onCheckedChange')
+
+    // Ark calls the wrapper with its details object; the Oriole callback gets
+    // the value first and the same details second.
+    const details: Details = { checked: false, source: 'keyboard' }
+    arkProps.onCheckedChange(details)
+    expect(first).toHaveBeenCalledWith(false, details)
+    expect(first.mock.calls[0]?.[1]).toBe(details)
+
+    current = second
+    arkProps.onCheckedChange({ checked: true, source: 'pointer' })
+    expect(second).toHaveBeenCalledWith(
+      true,
+      expect.objectContaining({ checked: true, source: 'pointer' }),
+    )
+    expect(first).toHaveBeenCalledTimes(1)
+
+    current = undefined
+    expect(() => arkProps.onCheckedChange({ checked: true, source: 'program' })).not.toThrow()
+    expect(second).toHaveBeenCalledTimes(1)
   })
 })

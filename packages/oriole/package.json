@@ -63,6 +63,15 @@
       "node": "./dist/server/provider.js",
       "default": "./dist/browser/provider.js"
     },
+    "./switch": {
+      "types": "./dist/browser/switch.d.ts",
+      "solid": "./dist/solid/switch.jsx",
+      "worker": "./dist/server/switch.js",
+      "browser": "./dist/browser/switch.js",
+      "node": "./dist/server/switch.js",
+      "default": "./dist/browser/switch.js"
+    },
+    "./switch.css": "./dist/switch.css",
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },
