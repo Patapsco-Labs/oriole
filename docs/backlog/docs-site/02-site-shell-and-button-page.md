@@ -28,6 +28,7 @@ Everything on the page uses v0.1 components only.
 ## Acceptance criteria
 
 - [ ] Collapsible sidebar grouped by component category, page header, and an "On this page" list, built with Oriole components
+- [ ] Sidebar and page-to-page links, including ones written in Markdown, navigate without a full reload. Section links stay native.
 - [ ] Theme and density switches in the header change the whole site; the choice survives a reload, and the site still works with browser storage blocked
 - [ ] Button page: description, guidance, do and don't, examples from the Button stories, keyboard and accessibility notes
 - [ ] Each example has its own `OrioleProvider` once that exists; until then, examples have no overlays

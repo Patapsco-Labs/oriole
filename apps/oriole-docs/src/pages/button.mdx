@@ -1,0 +1,33 @@
+import { ButtonExamplePreview } from './button-example-preview'
+
+# Button
+
+Runs an action.
+
+<ButtonExamplePreview />
+
+Jump to the [props table](#props).
+
+## Usage
+
+- Use one solid primary button per view.
+- Label it with a verb, like "Export layer".
+- Use a link, not a button, to go to another page.
+
+```tsx
+<Button intent="primary">Save changes</Button>
+<Button>Cancel</Button>
+```
+
+<h2 id="props">Props</h2>
+
+<div data-docs-table-scroll role="region" aria-labelledby="props" tabindex={0}>
+
+| Name     | Type                  | Default  | Description                              |
+| -------- | --------------------- | -------: | ---------------------------------------- |
+| `intent` | `"none" \| "primary"` | `"none"` | Select the neutral or primary treatment. |
+
+</div>
+
+Also accepts every attribute of the
+[native button element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button).

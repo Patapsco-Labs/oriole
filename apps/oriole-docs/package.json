@@ -1,0 +1,34 @@
+{
+  "name": "oriole-docs",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "build": "vite build && node scripts/copy-page-shell.mjs && pnpm run build:props",
+    "build:props": "typedoc --options typedoc.json",
+    "typecheck": "pnpm --workspace-root exec tsc -p apps/oriole-docs/tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@patapsco/oriole": "workspace:*",
+    "@patapsco/tokens": "workspace:*",
+    "@solidjs/router": "^2.0.1",
+    "@solidjs/web": "^2.0.6",
+    "solid-js": "^2.0.6",
+    "storybook": "^11.1.2",
+    "storybook-solidjs-vite": "^11.0.3"
+  },
+  "devDependencies": {
+    "@mdx-js/mdx": "^3.2.0",
+    "@mdx-js/rollup": "^3.2.0",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@types/node": "^22.20.8",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1",
+    "remark-gfm": "^4.0.1",
+    "typedoc": "0.28.20",
+    "typescript": "~6.0.3",
+    "vite": "^8.4.6",
+    "vitest": "^5.1.2"
+  }
+}
