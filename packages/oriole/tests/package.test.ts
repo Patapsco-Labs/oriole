@@ -26,8 +26,10 @@ it('renders root and component exports when worker and browser are active', () =
     ],
     { cwd: new URL('../', import.meta.url), encoding: 'utf8' },
   )
-  expect(output).toMatch(/<button[^>]*>Root entry<\/button>/)
-  expect(output).toMatch(/<button[^>]*>Subpath entry<\/button>/)
+  // Show wraps the label in hydration markers; strip them for exact matching.
+  const markup = output.replace(/<!--(?:\$|\/)-->/g, '')
+  expect(markup).toMatch(/<button[^>]*>Root entry<\/button>/)
+  expect(markup).toMatch(/<button[^>]*>Subpath entry<\/button>/)
 })
 
 const componentNames = readdirSync(new URL('../src/', import.meta.url), { withFileTypes: true })
@@ -74,4 +76,14 @@ it('ships the listed component CSS files and includes them in styles.css', () =>
   for (const name of componentNames) {
     expect(styles, `${name} rules missing from styles.css`).toContain(`[data-scope="${name}"]`)
   }
+})
+
+it('makes button.css self-contained for the loader icon it draws, without duplicating icon styles in styles.css', () => {
+  const button = readFileSync(new URL('../dist/button.css', import.meta.url), 'utf8')
+  expect(button).toContain('var(--ori-icon-size, var(--ptp-icon-size))')
+
+  const styles = readFileSync(new URL('../dist/styles.css', import.meta.url), 'utf8')
+  const iconSource = readFileSync(new URL('../src/icon/icon.css', import.meta.url), 'utf8')
+  const count = (css: string, needle: string) => css.split(needle).length - 1
+  expect(count(styles, '--ori-icon-size')).toBe(count(iconSource, '--ori-icon-size'))
 })

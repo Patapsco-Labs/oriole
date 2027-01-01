@@ -54,6 +54,6 @@ The spike takes the design's title, first example and props table but not its
 layout (header, sidebar, "On this page" nav). The example renders the existing
 `Solid` story — four buttons (Default, Primary, and both disabled) rather than
 the design's Save changes/Cancel pair — and has a click-status line instead of
-a copy button. The props table shows only `intent`, the prop Button actually
-has today; the design's `variant`/`size` rows and the parts, variables and
-keyboard tables come with the generated-reference tickets.
+a copy button. The props table now covers Button's full prop layer (`intent`,
+`variant`, `size`, the icon props, `iconOnly` and `loading`); the parts,
+variables and keyboard tables come with the generated-reference tickets.

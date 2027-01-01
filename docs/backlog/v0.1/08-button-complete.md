@@ -21,7 +21,7 @@ Page: [`docs/design/button.html`](../../design/button.html) · Picture: [`button
 - **Default solid button:** `surface-raised` fill with a `border` edge. Intent buttons have no visible edge and use 600 weight instead of 500.
 - **Outline and minimal:** no fill. The text is `<intent>-text`, and hover fills with `<intent>-subtle`.
 - **Icons:** 16px, before or after the label, 6px apart. Icon-only buttons are square.
-- **Loading:** the built-in `loader` icon spins before the label and the button is disabled. It stops spinning under reduced motion.
+- **Loading:** the built-in `loader` icon spins before the label and the button blocks activation while staying focusable (`aria-disabled`, `aria-busy`). It stops spinning under reduced motion.
 - **Focus:** a 2px `focus-ring` outline, 2px away.
 
 Start from the page's Button `<style>` block.
@@ -35,5 +35,5 @@ Start from the page's Button `<style>` block.
 - [ ] Documented `--ori-button-*` component variables defaulting to semantic tokens
 - [ ] Stories for every intent × variant × size, in both themes and densities; axe clean; minimum 24px target at compact
 - [ ] Icon before or after the label; `iconOnly` makes a square button and its type requires `aria-label`
-- [ ] `loading` disables the button, sets `aria-busy` and shows the built-in `loader` icon, which `OrioleProvider` can replace
+- [ ] `loading` sets `aria-disabled` and `aria-busy`, keeps the button in the tab order and blocks pending activation (including form submission); it shows the built-in `loader` icon, which `OrioleProvider` can replace
 - [ ] Looks like `docs/design/button.html` in dark and light, compact and comfortable; any difference is explained in the PR
