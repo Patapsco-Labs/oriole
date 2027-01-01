@@ -1,0 +1,38 @@
+import { defineConfig } from 'tsdown'
+import solid from 'unplugin-solid/rolldown'
+
+const entry = { index: 'src/index.ts', button: 'src/button/index.ts' }
+
+export default defineConfig([
+  {
+    entry,
+    format: 'esm',
+    outDir: 'dist/browser',
+    target: 'es2022',
+    platform: 'browser',
+    plugins: [solid()],
+    dts: true,
+  },
+  {
+    entry,
+    format: 'esm',
+    outDir: 'dist/server',
+    target: 'es2022',
+    platform: 'node',
+    plugins: [solid({ ssr: true })],
+    outExtensions: () => ({ js: '.js' }),
+    dts: false,
+  },
+  {
+    entry,
+    format: 'esm',
+    outDir: 'dist/solid',
+    target: 'es2022',
+    platform: 'neutral',
+    inputOptions: {
+      transform: { jsx: 'preserve' },
+    },
+    outExtensions: () => ({ js: '.jsx' }),
+    dts: false,
+  },
+])

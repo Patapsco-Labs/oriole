@@ -1,0 +1,54 @@
+@layer oriole {
+  [data-scope="button"][data-part="root"] {
+    --_solid: var(--ptp-color-surface-raised);
+    --_solid-hover: var(--ptp-color-surface-hover);
+    --_on-solid: var(--ptp-color-text);
+    --_edge: var(--ptp-color-border);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--ori-button-gap, calc(var(--ptp-space) * 1.5));
+    height: var(--ori-button-height, var(--ptp-control-height-md));
+    padding: 0 var(--ori-button-padding-x, calc(var(--ptp-space) * 2.5));
+    border: var(--ptp-border-width) solid var(--_edge);
+    border-radius: var(--ori-button-radius, var(--ptp-radius));
+    background: var(--_solid);
+    color: var(--_on-solid);
+    font: 500 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color var(--ptp-duration) var(--ptp-ease);
+  }
+
+  [data-scope="button"][data-part="root"][data-intent="primary"] {
+    --_solid: var(--ptp-color-primary-solid);
+    --_solid-hover: var(--ptp-color-primary-solid-hover);
+    --_on-solid: var(--ptp-color-primary-on-solid);
+    --_edge: transparent;
+    font-weight: 600;
+  }
+
+  [data-scope="button"][data-part="root"]:focus-visible {
+    outline: calc(2 * var(--ptp-border-width)) solid var(--ptp-color-focus-ring);
+    outline-offset: calc(2 * var(--ptp-border-width));
+  }
+
+  [data-scope="button"][data-part="root"]:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  [data-scope="button"][data-part="root"]:hover:not(:disabled) {
+    background: var(--_solid-hover);
+  }
+
+  [data-scope="button"][data-part="root"][data-intent="none"]:active:not(:disabled) {
+    background: var(--ptp-color-surface-active);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    [data-scope="button"][data-part="root"] {
+      transition: none;
+    }
+  }
+}

@@ -6,7 +6,9 @@
       "!**/coverage",
       "!**/.turbo",
       "!docs/design",
-      "!packages/icons/svg"
+      "!packages/icons/svg",
+      "!.agents",
+      "!.scratch"
     ]
   },
   "formatter": {
