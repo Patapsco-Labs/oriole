@@ -25,7 +25,7 @@ The scales, semantic colors, intents and data colors on the page are the target.
 - [ ] Every token in the spec's semantic color table defined for both themes; `warning-on-solid` is dark text
 - [ ] Adds four semantic tokens the design sheet needed and the spec now lists: `surface-active`, `input`, `tooltip` with `tooltip-text`, and `scrim`
 - [ ] Data colors: the 8-color categorical set, rust and river sequential ramps, river ↔ sand ↔ rust diverging ramp under `--ptp-data-*`
-- [ ] Build fails on: a missing semantic token in any theme; any pair in the spec's contrast list below its target (pairs declared in the DTCG source); intent colors closer than the agreed OKLCH distance
+- [ ] Build fails on: a missing semantic token in any theme; any pair in the spec's contrast list below its target (pairs declared in the DTCG source); ΔEOK below 0.12 on the final hexes for any pair of intents within solid or within solid-hover, per theme
 - [ ] Each check has a test that feeds it a bad token set and expects the failure
 - [ ] Built values match `docs/design/tokens.css`, or the PR lists each one that changed and why
 

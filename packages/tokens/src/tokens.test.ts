@@ -2,28 +2,38 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 
 const css = readFileSync(new URL('../dist/tokens.css', import.meta.url), 'utf8')
+const designCss = readFileSync(new URL('../../../docs/design/tokens.css', import.meta.url), 'utf8')
 
-const rules = [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
-  ([, selectors = '', block = '']) => ({
-    selectors: selectors.trim().split(/\s*,\s*/),
-    tokens: new Map(
-      [...block.matchAll(/(--ptp-[\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => [
-        name,
-        value.trim(),
-      ]),
-    ),
-  }),
-)
+function rulesFor(css: string) {
+  return [...css.replace(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{}]+)\{([^{}]*)\}/g)].map(
+    ([, selectors = '', block = '']) => ({
+      selectors: selectors.trim().split(/\s*,\s*/),
+      tokens: new Map(
+        [...block.matchAll(/(--ptp-[\w-]+):\s*([^;]+);/g)].map(([, name = '', value = '']) => [
+          name,
+          value.trim(),
+        ]),
+      ),
+    }),
+  )
+}
 
-function tokensFor(...selectors: string[]) {
+const rules = rulesFor(css)
+const designRules = rulesFor(designCss)
+
+function tokensIn(ruleList: ReturnType<typeof rulesFor>, ...selectors: string[]) {
   return new Map(
-    rules
+    ruleList
       .filter((rule) => selectors.some((selector) => rule.selectors.includes(selector)))
       .flatMap((rule) => [...rule.tokens]),
   )
 }
 
-const scaleTokens = ['sand', 'river'].flatMap((scale) =>
+function tokensFor(...selectors: string[]) {
+  return tokensIn(rules, ...selectors)
+}
+
+const scaleTokens = ['sand', 'river', 'green', 'amber', 'red'].flatMap((scale) =>
   Array.from({ length: 12 }, (_, index) => `--ptp-${scale}-${index + 1}`),
 )
 
@@ -60,6 +70,33 @@ describe.each([
 ])('density %s', (selector, height) => {
   it(`sets --ptp-control-height-md to ${height}`, () => {
     expect(tokensFor(selector).get('--ptp-control-height-md')).toBe(height)
+  })
+})
+
+const colorVar = /^--ptp-(?:color-|data-|(?:sand|river|green|amber|red)-)/
+// The design sheet spells the translucent scrims as rgb(); the build emits the same colors as hex8.
+const scrimHex = new Map([
+  ['rgb(0 0 0 / 60%)', '#00000099'],
+  ['rgb(43 37 30 / 40%)', '#2b251e66'],
+])
+
+function dataTokens(tokens: Map<string, string>) {
+  return [...tokens].filter(([name]) => name.startsWith('--ptp-data-'))
+}
+
+const designData = dataTokens(tokensIn(designRules, ':root'))
+
+describe.each([
+  ['dark', '[data-ptp-theme="dark"]'],
+  ['light', '[data-ptp-theme="light"]'],
+])('%s theme matches the design sheet', (_theme, selector) => {
+  const expected = new Map(
+    [...tokensIn(designRules, selector), ...designData].filter(([name]) => colorVar.test(name)),
+  )
+  const built = new Map([...tokensFor(selector), ...dataTokens(tokensFor(':root'))])
+  it.each([...expected])('%s', (name, value) => {
+    const reference = name === '--ptp-color-scrim' ? (scrimHex.get(value) ?? value) : value
+    expect(built.get(name), name).toBe(reference)
   })
 })
 
