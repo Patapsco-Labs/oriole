@@ -1,77 +1,146 @@
-import { execFileSync } from 'node:child_process'
+import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import type { Plugin } from 'vite'
+import { pathToFileURL } from 'node:url'
+import solid from '@solidjs/vite-plugin'
+import { generateHydrationScript } from '@solidjs/web'
+import { build, type Plugin } from 'vite'
 
+const SETUPS = new Set(['vite', 'precompiled'])
 const MODES = new Set(['default', 'data', 'component'])
 
-/** Serve an isolated SSR Collapsible fixture under a real style-attribute policy. */
+interface BuiltSetup {
+  render: (icon: string | null) => string
+  clientFile: string
+}
+
+const setups = new Map<string, Promise<BuiltSetup>>()
+
+/**
+ * Builds the fixture app two ways so the test compares the packaged pipeline
+ * with a consumer's own hydratable compile:
+ * - `vite`: this Vite build compiles `@patapsco/oriole` from `dist/solid`
+ *   (raw JSX) inline, server and client both hydratable.
+ * - `precompiled`: the server side runs `dist/server` through Node's `node`
+ *   condition and the client side bundles `dist/browser`, i.e. the shipped
+ *   artifacts — hydration only works if the browser build was compiled
+ *   `hydratable`.
+ */
+async function buildSetup(setup: string, root: string): Promise<BuiltSetup> {
+  const packageDir = resolve(root, 'packages/oriole')
+  const testsDir = resolve(packageDir, 'tests')
+  const outDir = resolve(packageDir, '.scratch/hydration', setup)
+  const uncompiled = setup === 'vite'
+
+  await build({
+    configFile: false,
+    root,
+    mode: 'production',
+    logLevel: 'warn',
+    plugins: [solid({ ssr: true })],
+    resolve: {
+      dedupe: ['solid-js', '@solidjs/web'],
+      alias: uncompiled
+        ? [
+            {
+              find: /^@patapsco\/oriole$/,
+              replacement: resolve(packageDir, 'dist/solid/index.jsx'),
+            },
+          ]
+        : [],
+    },
+    ssr: uncompiled
+      ? { noExternal: [/^@patapsco\/oriole(?:\/|$)/, /^@ark-ui\/solid(?:\/|$)/] }
+      : { external: ['@patapsco/oriole'] },
+    build: {
+      ssr: resolve(testsDir, 'collapsible-csp-server.tsx'),
+      outDir: resolve(outDir, 'server'),
+      emptyOutDir: true,
+      minify: false,
+      rollupOptions: {
+        output: { entryFileNames: 'entry.mjs', codeSplitting: false },
+      },
+    },
+  })
+
+  await build({
+    configFile: false,
+    root,
+    mode: 'production',
+    logLevel: 'warn',
+    plugins: [solid({ ssr: true })],
+    resolve: {
+      dedupe: ['solid-js', '@solidjs/web'],
+      alias: [
+        {
+          find: /^@patapsco\/oriole$/,
+          replacement: resolve(
+            packageDir,
+            uncompiled ? 'dist/solid/index.jsx' : 'dist/browser/index.js',
+          ),
+        },
+      ],
+    },
+    build: {
+      outDir: resolve(outDir, 'client'),
+      emptyOutDir: true,
+      minify: false,
+      rollupOptions: {
+        input: resolve(testsDir, 'collapsible-csp-client.tsx'),
+        output: { entryFileNames: 'entry.mjs', codeSplitting: false },
+      },
+    },
+  })
+
+  const serverModule = (await import(pathToFileURL(resolve(outDir, 'server/entry.mjs')).href)) as {
+    render: (icon: string | null) => string
+  }
+  return { render: serverModule.render, clientFile: resolve(outDir, 'client/entry.mjs') }
+}
+
+function getSetup(setup: string, root: string): Promise<BuiltSetup> {
+  let promise = setups.get(setup)
+  if (!promise) {
+    promise = buildSetup(setup, root)
+    setups.set(setup, promise)
+  }
+  return promise
+}
+
+/** Serve SSR Collapsible fixture pages and their hydration bundles under a real style-attribute policy. */
 export const collapsibleCspFixture: Plugin = {
   name: 'collapsible-csp-fixture',
   configureServer(server) {
-    server.middlewares.use('/__collapsible-csp', (request, response) => {
-      const icon = new URL(request.url ?? '/', 'http://localhost').searchParams.get('icon')
-      // Only whitelisted values reach the eval script below.
-      const mode = icon && MODES.has(icon) ? icon : 'default'
-      const document = execFileSync(
-        process.execPath,
-        [
-          '--conditions=worker',
-          '--input-type=module',
-          '--eval',
-          `
-          import { ark } from '@ark-ui/solid/factory'
-          import { Collapsible } from '@patapsco/oriole/collapsible'
-          import { OrioleProvider } from '@patapsco/oriole/provider'
-          import { generateHydrationScript, renderToString } from '@solidjs/web'
-          import { createComponent } from 'solid-js'
-          const tall = 'Collapsible groups keep long reference text readable without pushing the rest of the sidebar out of view. '.repeat(3)
-          const mode = ${JSON.stringify(mode)}
-          const icons =
-            mode === 'data'
-              ? {
-                  chevronRight: [
-                    ['path', { d: 'M7 4L17 12L7 20Z', fill: 'currentColor' }],
-                    ['circle', { cx: 12, cy: 12, r: 1 }],
-                  ],
-                }
-              : mode === 'component'
-                ? {
-                    chevronRight: () =>
-                      createComponent(ark.svg, {
-                        viewBox: '0 0 24 24',
-                        'data-fixture-chevron': 'component',
-                        get children() {
-                          return createComponent(ark.path, { d: 'M4 8L20 12L4 16Z' })
-                        },
-                      }),
-                  }
-                : {}
-          const markup = renderToString(() =>
-            createComponent(OrioleProvider, {
-              icons,
-              get children() {
-                return createComponent(Collapsible, {
-                  defaultOpen: true,
-                  trigger: 'Documentation',
-                  // Match the client's lazy JSX children so hydration keys line up.
-                  get children() {
-                    return [
-                      createComponent(ark.p, { children: tall }),
-                      createComponent(ark.a, { href: '#getting-started', children: 'Getting started' }),
-                    ]
-                  },
-                })
-              },
-            }),
-          )
-          console.log('<!doctype html><html lang="en"><head><title>Collapsible CSP</title><link rel="stylesheet" href="/packages/tokens/dist/tokens.css?direct"><link rel="stylesheet" href="/packages/oriole/dist/collapsible.css?direct">' + generateHydrationScript({ eventNames: [] }) + '</head><body><div id="policy-probe" style="display:none">CSP probe</div><main id="app">' + markup + '</main></body></html>')
-          `,
-        ],
-        { cwd: resolve(server.config.root, 'packages/oriole'), encoding: 'utf8' },
-      )
-      response.setHeader('Content-Type', 'text/html; charset=utf-8')
-      response.setHeader('Content-Security-Policy', "style-src-attr 'none'")
-      response.end(document)
+    server.middlewares.use((request, response, next) => {
+      const url = new URL(request.originalUrl ?? request.url ?? '/', 'http://localhost')
+      const root = server.config.root
+      const requestedSetup = url.searchParams.get('setup') ?? ''
+      const setup = SETUPS.has(requestedSetup) ? requestedSetup : 'vite'
+      if (url.pathname === '/__collapsible-csp') {
+        const icon = MODES.has(url.searchParams.get('icon') ?? '')
+          ? url.searchParams.get('icon')
+          : 'default'
+        getSetup(setup, root)
+          .then(({ render }) => {
+            const markup = render(icon)
+            const document =
+              '<!doctype html><html lang="en"><head><title>Collapsible CSP</title><link rel="stylesheet" href="/packages/tokens/dist/tokens.css?direct"><link rel="stylesheet" href="/packages/oriole/dist/collapsible.css?direct">' +
+              generateHydrationScript({ eventNames: [] }) +
+              `</head><body><div id="policy-probe" style="display:none">CSP probe</div><div id="app">${markup}</div></body></html>`
+            response.setHeader('Content-Type', 'text/html; charset=utf-8')
+            response.setHeader('Content-Security-Policy', "style-src-attr 'none'")
+            response.end(document)
+          })
+          .catch(next)
+      } else if (url.pathname === '/__collapsible-csp-client') {
+        getSetup(setup, root)
+          .then(({ clientFile }) => {
+            response.setHeader('Content-Type', 'text/javascript; charset=utf-8')
+            response.end(readFileSync(clientFile, 'utf8'))
+          })
+          .catch(next)
+      } else {
+        next()
+      }
     })
   },
 }

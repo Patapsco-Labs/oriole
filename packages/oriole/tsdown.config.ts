@@ -19,7 +19,7 @@ export default defineConfig([
     outDir: 'dist/browser',
     target: 'es2022',
     platform: 'browser',
-    plugins: [solid()],
+    plugins: [solid({ solid: { generate: 'dom', hydratable: true } })],
     dts: true,
   },
   {

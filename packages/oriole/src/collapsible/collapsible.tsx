@@ -1,8 +1,7 @@
-import { Collapsible as ArkCollapsible, useCollapsibleContext } from '@ark-ui/solid/collapsible'
-import { ark } from '@ark-ui/solid/factory'
-import { dynamic, type JSX } from '@solidjs/web'
-import { omit, Show } from 'solid-js'
-import { parts as iconParts } from '../icon/anatomy'
+import { Collapsible as ArkCollapsible } from '@ark-ui/solid/collapsible'
+import type { JSX } from '@solidjs/web'
+import { omit } from 'solid-js'
+import { Icon } from '../icon'
 import { useOrioleProps } from '../internal/use-oriole-props'
 import { useBuiltInIcon } from '../oriole-provider'
 import { parts } from './anatomy'
@@ -47,60 +46,13 @@ function CollapsibleIndicator(props: ArkCollapsible.IndicatorProps) {
   return <ArkCollapsible.Indicator {...props} {...parts.indicator} />
 }
 
-// Stands in for Ark's Content, whose `Show` breaks hydration when a dev bundler
-// meets prebuilt server code. Solid's compiler turns a plain `<Show>` into a
-// ternary in production builds but not in dev ones, and the two take different
-// hydration ids, so the client missed the server's element and closing never
-// hid it. `keyed` opts out of that rewrite; `when` is a boolean, so it changes
-// nothing else.
-// The outer `ark.div` draws nothing: its `render` hands over Ark's reactive
-// merge, which puts the caller's props over the machine's as Ark's Content does.
 function CollapsibleContent(props: ArkCollapsible.ContentProps) {
-  const api = useCollapsibleContext()
-  return (
-    <Show keyed when={!api().unmounted}>
-      <ark.div
-        {...api().getContentProps()}
-        render={(machineProps) => (
-          <ark.div {...machineProps(props)} {...parts.content} state={api().getContentState()} />
-        )}
-      />
-    </Show>
-  )
+  return <ArkCollapsible.Content {...props} {...parts.content} />
 }
 
-// The runtime element path claims the server's icon markup even when the dev
-// bundler does not compile ordinary JSX elements for hydration.
 function CollapsibleChevron() {
   const chevron = useBuiltInIcon('chevronRight')
-  return (
-    <ark.span {...iconParts.root} data-size="md" aria-hidden="true">
-      <Show keyed when={chevron()}>
-        {(icon) => {
-          if (typeof icon === 'function') {
-            const Chevron = icon
-            return <Chevron />
-          }
-          return (
-            <ark.svg
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              stroke-linecap="round"
-              stroke-linejoin="round"
-              aria-hidden="true"
-            >
-              {icon.map(([tag, attributes]) => {
-                const Shape = dynamic(() => tag, { static: true })
-                return <Shape {...attributes} />
-              })}
-            </ark.svg>
-          )
-        }}
-      </Show>
-    </ark.span>
-  )
+  return <Icon icon={chevron()} />
 }
 
 function CollapsibleGroup(props: CollapsibleProps) {

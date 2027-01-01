@@ -87,25 +87,43 @@ const ComposedExample = () => (
 )
 ```
 
+### Collapsible
+
+`Collapsible` shows or hides a group of content. Pass text or non-interactive markup to `trigger` and place the content in `children`. Use `defaultOpen` for uncontrolled state, or `open` and `onOpenChange` for controlled state; the callback receives the next `open` value first and `CollapsibleOpenChangeDetails` second. `OrioleProvider` can replace the built-in `chevronRight`. Set `dir="rtl"` on the prop layer or use Ark's `LocaleProvider` for a subtree.
+
+```tsx
+import { Collapsible } from '@patapsco/oriole/collapsible'
+
+;<Collapsible trigger="Layers" defaultOpen>
+  <a href="#roads">Roads</a>
+</Collapsible>
+```
+
+The parts layer exposes `Collapsible.Root`, `RootProvider`, `Trigger`, `Indicator`, `Content` and `Context`. The root callback keeps Ark's details-only signature.
+
 ## Exports
 
-| Import                         | What it is                                        |
-| ------------------------------ | ------------------------------------------------- |
-| `@patapsco/oriole`             | Every component                                   |
-| `@patapsco/oriole/button`      | Button only                                       |
-| `@patapsco/oriole/divider`     | Divider only                                      |
-| `@patapsco/oriole/icon`        | Icon only                                         |
-| `@patapsco/oriole/panel`       | Panel only                                        |
-| `@patapsco/oriole/provider`    | OrioleProvider and its props                      |
-| `@patapsco/oriole/switch`      | Switch only                                       |
-| `@patapsco/oriole/styles.css`  | All component styles                              |
-| `@patapsco/oriole/button.css`  | Button styles, including the icon styling it uses |
-| `@patapsco/oriole/divider.css` | Divider styles only                               |
-| `@patapsco/oriole/icon.css`    | Icon styles only                                  |
-| `@patapsco/oriole/panel.css`   | Panel styles only                                 |
-| `@patapsco/oriole/switch.css`  | Switch styles only                                |
+| Import                             | What it is                                        |
+| ---------------------------------- | ------------------------------------------------- |
+| `@patapsco/oriole`                 | Every component                                   |
+| `@patapsco/oriole/button`          | Button only                                       |
+| `@patapsco/oriole/collapsible`     | Collapsible and its types                         |
+| `@patapsco/oriole/divider`         | Divider only                                      |
+| `@patapsco/oriole/icon`            | Icon only                                         |
+| `@patapsco/oriole/panel`           | Panel only                                        |
+| `@patapsco/oriole/provider`        | OrioleProvider and its props                      |
+| `@patapsco/oriole/switch`          | Switch only                                       |
+| `@patapsco/oriole/styles.css`      | All component styles                              |
+| `@patapsco/oriole/button.css`      | Button styles, including the icon styling it uses |
+| `@patapsco/oriole/collapsible.css` | Collapsible styles, including icon styles         |
+| `@patapsco/oriole/divider.css`     | Divider styles only                               |
+| `@patapsco/oriole/icon.css`        | Icon styles only                                  |
+| `@patapsco/oriole/panel.css`       | Panel styles only                                 |
+| `@patapsco/oriole/switch.css`      | Switch styles only                                |
 
 JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (`browser`), and a server build (`worker` and `node`). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
+
+The precompiled browser build supports hydration with the precompiled server build. For uncompiled JSX, compile both server and client with SSR enabled.
 
 ## Component variables
 
@@ -115,6 +133,8 @@ Each component exposes the documented `--ori-*` tuning hooks, each defaulting to
 - `--ori-button-height` — control height (default `--ptp-control-height-md`, `--ptp-control-height-lg` at `size="lg"`)
 - `--ori-button-padding-x` — horizontal padding (default `calc(var(--ptp-space) * 2.5)`, `--ptp-space-4` at `size="lg"`)
 - `--ori-button-radius` — corner radius (default `--ptp-radius`)
+- `--ori-collapsible-trigger-height` — minimum trigger height (default `--ptp-control-height-md`)
+- `--ori-collapsible-indent` — content inline-start padding (default `--ptp-space-8`, 32px)
 - `--ori-icon-size` — icon width and height (default `--ptp-icon-size`, or `--ptp-icon-size-lg` at `size="lg"`)
 - `--ori-panel-background` — panel fill (default `--ptp-color-surface`)
 - `--ori-panel-radius` — panel corner radius (default `--ptp-radius`)
@@ -157,6 +177,8 @@ Lessons that apply to every new component:
 - [ ] Send accessible-name and description attributes to the focusable element, and test the computed name.
 - [ ] Hide visually hidden parts with Oriole CSS; do not depend on Ark's inline styles.
 - [ ] Use logical properties for parts that move or sit on one side.
+- [ ] Use explicit direction attributes instead of `:dir()` in component CSS.
+- [ ] Add a hydration test for the component in both the uncompiled Vite and precompiled builds.
 
 First browser-test run needs `pnpm exec playwright install chromium firefox webkit`.
 

@@ -33,7 +33,7 @@
   }
 
   /* The right-pointing chevron mirrors to point left when closed in RTL. */
-  [data-scope="collapsible"][data-part="indicator"][data-state="closed"]:dir(rtl) {
+  [data-scope="collapsible"][data-part="indicator"][data-state="closed"][dir="rtl"] {
     transform: rotate(180deg);
   }
 
