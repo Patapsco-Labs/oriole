@@ -29,5 +29,11 @@ Start from the page's Slider `<style>` block. Ark sets the positions that the pa
 - [ ] Thumbs meet the 24px minimum target; keyboard stepping works
 - [ ] Stories for single, range, disabled, both themes and densities; interaction tests and axe clean
 - [ ] Shows a label and the current value, with a prop to format the value (“65%”, “4–18 kn”)
+- [ ] **Blocked inline styles:** Ark positions the thumbs and the filled range with inline styles, and its server markup hides the thumbs until they are measured. With `style-src-attr 'none'`, a server-rendered slider shows its thumbs and range in the right places after hydration, and they still move
+- [ ] **High contrast:** the track, filled range, thumb, focus and disabled state can all be told apart with forced colors on. The design draws them with backgrounds only, which that mode replaces
+- [ ] **Right-to-left:** the thumbs, filled range and arrow keys follow the text direction, in single and range mode
+- [ ] **Names:** `aria-label`, `aria-labelledby` and `aria-describedby` reach the focusable element, and each thumb of a range slider has its own name (“Start time”, “End time”). Tests check the computed names, because axe misses this
+- [ ] **Sizes:** works at any width, including percentages, with the thumb inside the track at both ends; changing `--ori-slider-thumb-size` or `--ori-slider-track-height` keeps everything centered
+- [ ] Many sliders in a short scrolling box don't make the page taller
 - [ ] Looks like `docs/design/slider.html` in dark and light, compact and comfortable; any difference is explained in the PR
 - [ ] Slider has its docs page

@@ -30,5 +30,10 @@ Start from the page's Tooltip `<style>` block. Portal targets have nothing to dr
 - [ ] A story puts a container into fullscreen and shows the tooltip still visible
 - [ ] Unit test for the portal-target lookup; interaction tests; axe clean
 - [ ] Optional `shortcut` shown after the text
+- [ ] **Blocked inline styles:** with `style-src-attr 'none'`, the tooltip opens beside its trigger with its arrow in place. Ark positions both with inline styles
+- [ ] **High contrast:** the tooltip has a visible edge with forced colors on, since its fill disappears
+- [ ] **Right-to-left:** `start` and `end` placements swap sides, and the shortcut stays after the text
+- [ ] The tooltip's text is the trigger's description, not its name, so an icon-only button keeps its own `aria-label`. A test checks both
+- [ ] An open or closed tooltip never adds a scrollbar to the page
 - [ ] Looks like `docs/design/tooltip.html` in dark and light, compact and comfortable; any difference is explained in the PR
 - [ ] Tooltip and OrioleProvider have their docs pages

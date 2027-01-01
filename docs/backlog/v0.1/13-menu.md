@@ -35,5 +35,10 @@ Start from the page's Menu `<style>` block. `item-shortcut` is Oriole's own part
 - [ ] Stories, interaction tests including arrow keys, Enter, Escape and opening a submenu with the right arrow, axe clean
 - [ ] The submenu chevron and the check mark are the built-in `chevronRight` and `check` icons
 - [ ] Checkable items, using Ark’s checkbox item
+- [ ] **Blocked inline styles:** with `style-src-attr 'none'`, the menu, its submenus and the right-click menu open in the right place
+- [ ] **High contrast:** the highlighted, checked and disabled items can be told apart with forced colors on. The design marks the first two with backgrounds, which that mode replaces
+- [ ] **Right-to-left:** submenus open to the left, the left arrow opens them, and the submenu chevron points left. CSS uses logical properties (`padding-inline-start`, not `padding-left`); fix the one in the design page too
+- [ ] The menu is named by its trigger, and a right-click menu accepts `aria-label`. Tests check the computed names
+- [ ] A menu opened inside a scrolling container isn't cut off and doesn't make the page taller
 - [ ] Looks like `docs/design/menu.html` in dark and light, compact and comfortable; any difference is explained in the PR
 - [ ] Menu has its docs page, and a test shows a menu opened in a docs example follows the chosen theme

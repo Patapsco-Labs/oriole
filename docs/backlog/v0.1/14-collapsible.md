@@ -29,4 +29,9 @@ Page: [`docs/design/collapsible.html`](../../design/collapsible.html) · Picture
 - [ ] The chevron is the built-in `chevronRight` icon
 - [ ] Motion uses the motion tokens and is off under reduced motion
 - [ ] Stories, interaction tests, axe clean
+- [ ] **Blocked inline styles:** Ark passes the content's height as an inline `--height`. With `style-src-attr 'none'`, server-rendered content that starts open is fully visible before and after hydration, and opening and closing still work
+- [ ] **High contrast:** the trigger's focus and disabled state are visible with forced colors on
+- [ ] **Right-to-left:** the closed chevron points left, the content's indent is on the right, and CSS uses logical properties
+- [ ] The trigger's computed name is its text only, without the chevron, and its expanded state is announced
+- [ ] Content that changes height while open isn't cut off
 - [ ] Looks like `docs/design/collapsible.html` in dark and light, compact and comfortable; any difference is explained in the PR
