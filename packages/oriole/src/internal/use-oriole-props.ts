@@ -1,9 +1,9 @@
 import { merge, omit } from 'solid-js'
 
 /**
- * The visual props every Oriole component shares: semantic `intent` (`none`,
- * `primary`, `success`, `warning`, `danger`), `variant` (`solid`, `outline`,
- * `minimal`) and `size` (`md`, `lg`).
+ * The shared visual props an Oriole component can opt into: semantic `intent`
+ * (`none`, `primary`, `success`, `warning`, `danger`), `variant` (`solid`,
+ * `outline`, `minimal`) and `size` (`md`, `lg`).
  */
 export interface OrioleVisualProps {
   /** Semantic intent: `"none"` (neutral), `"primary"`, `"success"`, `"warning"` or `"danger"`. */
@@ -50,9 +50,9 @@ type ArkCallbacks<Props, Callbacks> = {
  * latest callback prop on every call — a swapped callback takes effect
  * immediately — and a missing callback is a no-op.
  *
- * `elementProps` keeps every remaining attribute unchanged and translates
- * `intent`, `variant` and `size` into `data-intent`, `data-variant` and
- * `data-size`, falling back to `defaults` (`size` defaults to `md`).
+ * `elementProps` keeps every remaining native attribute unchanged. A component
+ * opts into translating each visual prop (`intent`, `variant`, `size`) to its
+ * matching data attribute by supplying that prop's default in `defaults`.
  *
  * Both bundles stay reactive — a changed prop updates the rendered
  * attributes. Internal; not part of the public API.
@@ -90,6 +90,7 @@ export function useOrioleProps<
     Exclude<MachineKey, keyof Callbacks>
   >
   const machineProps = merge(machineState, adaptedCallbacks)
+  const { intent, variant, size } = options.defaults ?? {}
   const elementProps = merge(
     omit(
       props,
@@ -100,17 +101,27 @@ export function useOrioleProps<
         machineKeys.has(key) ||
         callbackKeys.has(key),
     ) as Omit<Props, keyof OrioleVisualProps | MachineKey | keyof Callbacks>,
-    {
-      get 'data-intent'() {
-        return props.intent ?? options.defaults?.intent
-      },
-      get 'data-variant'() {
-        return props.variant ?? options.defaults?.variant
-      },
-      get 'data-size'() {
-        return props.size ?? options.defaults?.size ?? 'md'
-      },
-    },
+    intent === undefined
+      ? {}
+      : {
+          get 'data-intent'() {
+            return props.intent ?? intent
+          },
+        },
+    variant === undefined
+      ? {}
+      : {
+          get 'data-variant'() {
+            return props.variant ?? variant
+          },
+        },
+    size === undefined
+      ? {}
+      : {
+          get 'data-size'() {
+            return props.size ?? size
+          },
+        },
   )
   return { machineProps, elementProps }
 }

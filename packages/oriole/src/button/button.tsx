@@ -40,7 +40,7 @@ export function Button(props: ButtonProps) {
     'ref',
   )
   const { elementProps } = useOrioleProps(nativeProps, {
-    defaults: { intent: 'none', variant: 'solid' },
+    defaults: { intent: 'none', variant: 'solid', size: 'md' },
   })
   const loader = useBuiltInIcon('loader')
   const leadingIcon = () => (props.loading ? loader() : props.startIcon)

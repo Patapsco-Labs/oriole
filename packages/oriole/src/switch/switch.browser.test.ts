@@ -46,6 +46,15 @@ function part(root: Element, name: string): HTMLElement {
 }
 
 describe('Switch Uncontrolled story', () => {
+  it('does not emit unsupported visual attributes on the root', async () => {
+    await Uncontrolled.run({ globals: { theme: 'dark', density: 'compact' } })
+    const snap = within(document.body).getByRole('switch', { name: 'Snap to grid' })
+    const root = switchRoot(snap)
+    expect(root).not.toHaveAttribute('data-size')
+    expect(root).not.toHaveAttribute('data-intent')
+    expect(root).not.toHaveAttribute('data-variant')
+  })
+
   for (const { theme, density, rowHeight } of matrices) {
     it(`renders the design rows and passes axe in ${theme}/${density}`, async () => {
       await Uncontrolled.run({ globals: { theme, density } })

@@ -16,7 +16,9 @@ describe('useOrioleProps', () => {
       size: 'lg' as const,
     }
 
-    const { elementProps, machineProps } = useOrioleProps(props)
+    const { elementProps, machineProps } = useOrioleProps(props, {
+      defaults: { intent: 'none', variant: 'solid', size: 'md' },
+    })
 
     expect(Object.keys(machineProps)).toEqual([])
     expect(elementProps.class).toBe('extra')
@@ -33,7 +35,7 @@ describe('useOrioleProps', () => {
   })
 
   it('falls back to defaults when a visual prop is undefined and lets an explicit prop win', () => {
-    const defaults = { intent: 'none', variant: 'solid' } as const
+    const defaults = { intent: 'none', variant: 'solid', size: 'md' } as const
     const bare: OrioleVisualProps & { name: string } = { name: 'a' }
 
     const defaulted = useOrioleProps(bare, { defaults }).elementProps
@@ -46,6 +48,20 @@ describe('useOrioleProps', () => {
     expect(overridden['data-intent']).toBe('danger')
     expect(overridden['data-variant']).toBe('minimal')
     expect(overridden['data-size']).toBe('lg')
+  })
+
+  it('only translates visual props with a declared default', () => {
+    const props = {
+      intent: 'primary',
+      variant: 'outline',
+      size: 'lg',
+      'data-variant': 'custom',
+    } as const
+    const { elementProps } = useOrioleProps(props, { defaults: { intent: 'none' } })
+
+    expect(elementProps['data-intent']).toBe('primary')
+    expect(elementProps['data-variant']).toBe('custom')
+    expect(elementProps).not.toHaveProperty('data-size')
   })
 
   it('rereads changed props and restores the default when one becomes undefined', () => {
@@ -69,7 +85,7 @@ describe('useOrioleProps', () => {
     }
 
     const { elementProps } = useOrioleProps(props, {
-      defaults: { intent: 'none', variant: 'solid' },
+      defaults: { intent: 'none', variant: 'solid', size: 'md' },
     })
     expect(elementProps['data-intent']).toBe('primary')
     expect(elementProps['data-variant']).toBe('outline')
