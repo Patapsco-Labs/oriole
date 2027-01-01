@@ -8,10 +8,12 @@
     "dist"
   ],
   "exports": {
-    "./tokens.css": "./dist/tokens.css"
+    "./tokens.css": "./dist/tokens.css",
+    "./fonts.css": "./dist/fonts.css"
   },
   "sideEffects": [
-    "./dist/tokens.css"
+    "./dist/tokens.css",
+    "./dist/fonts.css"
   ],
   "scripts": {
     "build": "node build.mjs",
