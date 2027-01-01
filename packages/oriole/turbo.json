@@ -19,8 +19,7 @@
         "$TURBO_DEFAULT$",
         "$TURBO_ROOT$/.storybook/**",
         "$TURBO_ROOT$/vite.config.ts",
-        "$TURBO_ROOT$/vitest.storybook.config.ts",
-        "$TURBO_ROOT$/docs/design/tokens.css"
+        "$TURBO_ROOT$/vitest.storybook.config.ts"
       ]
     }
   }

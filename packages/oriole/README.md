@@ -20,8 +20,6 @@ import { Button } from '@patapsco/oriole'
 export const App = () => <Button intent="primary">Save changes</Button>
 ```
 
-**Note:** the Button spike uses semantic tokens that are not all in the tokens package yet. Storybook previews the final values; full consumer styling depends on the follow-up token work (see `docs/backlog/v0.1/`).
-
 Theme and density switch with `data-ptp-theme` (`dark`, `light`) and `data-ptp-density` (`compact`, `comfortable`) on any element. Defaults are dark and compact.
 
 ## Exports
