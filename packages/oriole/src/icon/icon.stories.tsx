@@ -88,21 +88,60 @@ export const Swapping: Story = {
 
 function LoaderIcon() {
   const loader = useBuiltInIcon('loader')
-  return <Icon icon={loader()} data-slot="loader" />
+  return <Icon icon={loader()} data-slot="loader" style={{ margin: '0 auto' }} />
 }
 
 function CheckIcon() {
   const check = useBuiltInIcon('check')
-  return <Icon icon={check()} data-slot="check" />
+  return <Icon icon={check()} data-slot="check" style={{ margin: '0 auto' }} />
 }
 
 function ChevronIcon() {
   const chevronRight = useBuiltInIcon('chevronRight')
-  return <Icon icon={chevronRight()} data-slot="chevron" />
+  return <Icon icon={chevronRight()} data-slot="chevron" style={{ margin: '0 auto' }} />
 }
 
-const customCheck: IconData = [['path', { d: 'M1 2L9 22L23 3', 'stroke-linecap': 'butt' }]]
-const customLoader: IconData = [['circle', { cx: '12', cy: '12', r: '9' }]]
+// Replacement shapes an app might supply: a boxed check mark and an hourglass.
+const customCheck: IconData = [
+  ['rect', { x: 3, y: 3, width: 18, height: 18, rx: 3 }],
+  ['path', { d: 'M7 12L10.5 15.5L17 9', 'stroke-linecap': 'butt' }],
+]
+const customLoader: IconData = [
+  [
+    'path',
+    {
+      d: 'M6 3H18M6 21H18M7 3V6C7 9 10 10 12 12C14 14 17 15 17 18V21M17 3V6C17 9 14 10 12 12C10 14 7 15 7 18V21',
+    },
+  ],
+]
+
+const iconCell = { padding: 'var(--ptp-space-1) var(--ptp-space-2)' } as const
+
+function ReplacementRow(props: { scope: 'default' | 'parent' | 'child'; label: string }) {
+  return (
+    <tr data-region={props.scope}>
+      <th
+        scope="row"
+        style={{
+          'text-align': 'left',
+          'font-weight': '500',
+          'padding-inline-end': 'var(--ptp-space-3)',
+        }}
+      >
+        {props.label}
+      </th>
+      <td style={iconCell}>
+        <LoaderIcon />
+      </td>
+      <td style={iconCell}>
+        <CheckIcon />
+      </td>
+      <td style={iconCell}>
+        <ChevronIcon />
+      </td>
+    </tr>
+  )
+}
 
 /** OrioleProvider replaces built-in icons by name for its subtree; unset names keep the default. */
 export const BuiltInReplacements: Story = {
@@ -111,29 +150,48 @@ export const BuiltInReplacements: Story = {
     const [override, setOverride] = createSignal(true)
     const custom: Partial<BuiltInIcons> = { check: customCheck }
     return (
-      <div style={{ display: 'flex', 'flex-direction': 'column', gap: '12px' }}>
-        <div data-region="default" style={{ display: 'flex', gap: '8px' }}>
-          <LoaderIcon />
-          <CheckIcon />
-          <ChevronIcon />
-        </div>
-        <OrioleProvider icons={custom}>
-          <div data-region="parent" style={{ display: 'flex', gap: '8px' }}>
-            <LoaderIcon />
-            <CheckIcon />
-            <ChevronIcon />
-            <OrioleProvider icons={override() ? { loader: customLoader } : {}}>
-              <div data-region="child" style={{ display: 'flex', gap: '8px' }}>
-                <LoaderIcon />
-                <CheckIcon />
-              </div>
+      <main style={{ display: 'grid', gap: 'var(--ptp-space-3)', 'justify-items': 'start' }}>
+        <table style={{ 'border-collapse': 'collapse' }}>
+          <caption
+            style={{
+              'text-align': 'left',
+              'font-weight': '600',
+              'padding-bottom': 'var(--ptp-space-2)',
+            }}
+          >
+            Built-in icons by provider scope
+          </caption>
+          <thead>
+            <tr>
+              <td />
+              <th scope="col" style={iconCell}>
+                Loader
+              </th>
+              <th scope="col" style={iconCell}>
+                Check
+              </th>
+              <th scope="col" style={iconCell}>
+                Chevron
+              </th>
+            </tr>
+          </thead>
+          <tbody>
+            <ReplacementRow scope="default" label="Defaults" />
+            <OrioleProvider icons={custom}>
+              <ReplacementRow scope="parent" label="Parent provider" />
+              <OrioleProvider icons={override() ? { loader: customLoader } : {}}>
+                <ReplacementRow scope="child" label="Nested provider" />
+              </OrioleProvider>
             </OrioleProvider>
-          </div>
-        </OrioleProvider>
-        <div>
-          <Button onClick={() => setOverride((on) => !on)}>Toggle loader override</Button>
-        </div>
-      </div>
+          </tbody>
+        </table>
+        <Button
+          aria-pressed={override() ? 'true' : 'false'}
+          onClick={() => setOverride((on) => !on)}
+        >
+          Toggle loader override
+        </Button>
+      </main>
     )
   },
 }

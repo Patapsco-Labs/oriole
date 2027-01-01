@@ -187,6 +187,12 @@ describe('Icon BuiltInReplacements story', () => {
     await BuiltInReplacements.run({ globals: { theme: 'dark', density: 'compact' } })
     const canvas = within(document.body)
 
+    const table = canvas.getByRole('table', { name: 'Built-in icons by provider scope' })
+    const rows = within(table)
+    for (const label of ['Defaults', 'Parent provider', 'Nested provider']) {
+      expect(rows.getByRole('rowheader', { name: label })).not.toBeNull()
+    }
+
     // Fallback defaults without a provider.
     expect(pathOf('default', 'loader').querySelector('path')?.getAttribute('d')).toBe(
       'M12 3A9 9 0 1 1 3 12',
@@ -198,10 +204,10 @@ describe('Icon BuiltInReplacements story', () => {
       'M8.5 5L15.5 12L8.5 19',
     )
 
-    // The parent provider replaces only check.
-    expect(pathOf('parent', 'check').querySelector('path')?.getAttribute('d')).toBe(
-      'M1 2L9 22L23 3',
-    )
+    // The parent provider replaces only check, with a boxed check mark.
+    const parentCheck = pathOf('parent', 'check')
+    expect(parentCheck.querySelector('rect')).not.toBeNull()
+    expect(parentCheck.querySelector('path')?.getAttribute('d')).toBe('M7 12L10.5 15.5L17 9')
     expect(pathOf('parent', 'loader').querySelector('path')?.getAttribute('d')).toBe(
       'M12 3A9 9 0 1 1 3 12',
     )
@@ -209,18 +215,29 @@ describe('Icon BuiltInReplacements story', () => {
       'M8.5 5L15.5 12L8.5 19',
     )
 
-    // The nested provider replaces loader only for its subtree; check stays the parent's.
-    expect(pathOf('child', 'loader').querySelector('path')).toBeNull()
-    expect(pathOf('child', 'loader').querySelector('circle')).not.toBeNull()
-    expect(pathOf('child', 'check').querySelector('path')?.getAttribute('d')).toBe('M1 2L9 22L23 3')
+    // The nested provider replaces loader only for its subtree: the hourglass,
+    // not the default arc. Check and chevron inherit the parent and defaults.
+    const childLoader = pathOf('child', 'loader')
+    expect(childLoader.querySelector('path')?.getAttribute('d')).toContain('M6 3H18')
+    expect(childLoader.querySelector('path')?.getAttribute('d')).not.toContain('A9 9')
+    const childCheck = pathOf('child', 'check')
+    expect(childCheck.querySelector('rect')).not.toBeNull()
+    expect(childCheck.querySelector('path')?.getAttribute('d')).toBe('M7 12L10.5 15.5L17 9')
+    expect(pathOf('child', 'chevron').querySelector('path')?.getAttribute('d')).toBe(
+      'M8.5 5L15.5 12L8.5 19',
+    )
 
     // Flipping the provider input returns the child loader to the inherited default.
-    await userEvent.click(canvas.getByRole('button', { name: 'Toggle loader override' }))
+    const toggle = canvas.getByRole('button', { name: 'Toggle loader override', pressed: true })
+    await userEvent.click(toggle)
     flush()
-    expect(pathOf('child', 'loader').querySelector('circle')).toBeNull()
-    expect(pathOf('child', 'loader').querySelector('path')?.getAttribute('d')).toBe(
-      'M12 3A9 9 0 1 1 3 12',
-    )
+    expect(toggle).toHaveAttribute('aria-pressed', 'false')
+    const inheritedLoader = pathOf('child', 'loader')
+    expect(inheritedLoader.querySelector('path')?.getAttribute('d')).toBe('M12 3A9 9 0 1 1 3 12')
+    expect(inheritedLoader.querySelectorAll('path')).toHaveLength(1)
+    const preservedCheck = pathOf('child', 'check')
+    expect(preservedCheck.querySelector('rect')).not.toBeNull()
+    expect(preservedCheck.querySelector('path')?.getAttribute('d')).toBe('M7 12L10.5 15.5L17 9')
 
     expect((await axe.run(document.body)).violations).toEqual([])
   })
