@@ -136,7 +136,8 @@ describe('server rendering', () => {
     expect(markup).toContain('aria-expanded="true"')
     expect(markup).toContain('Actions')
     expect(markup).toContain('Group content')
-    expect(markup).not.toContain('hidden')
+    // The attribute itself: the decorative chevron is always `aria-hidden`.
+    expect(markup).not.toMatch(/\shidden[\s=>]/)
   })
 
   it('renders Switch with Oriole part names and its label text', () => {

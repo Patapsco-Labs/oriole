@@ -11,6 +11,8 @@ import { Collapsible, type CollapsibleOpenChangeDetails } from './collapsible'
 const meta = {
   title: 'Components/Collapsible',
   component: Collapsible,
+  // `trigger` is required, so this gives every story a value for it.
+  args: { trigger: 'Group' },
 } satisfies Meta<typeof Collapsible>
 
 export default meta
@@ -41,19 +43,29 @@ export const Design: Story = {
     <main style={columnStyle}>
       <Collapsible {...args} defaultOpen trigger="Actions">
         <nav aria-label="Actions" style={linksStyle}>
-          <a href="#button" style={linkStyle}>Button</a>
-          <a href="#menu" style={linkStyle}>Menu</a>
+          <a href="#button" style={linkStyle}>
+            Button
+          </a>
+          <a href="#menu" style={linkStyle}>
+            Menu
+          </a>
         </nav>
       </Collapsible>
       <Collapsible {...args} trigger="Forms">
         <nav aria-label="Forms" style={linksStyle}>
-          <a href="#switch" style={linkStyle}>Switch</a>
-          <a href="#slider" style={linkStyle}>Slider</a>
+          <a href="#switch" style={linkStyle}>
+            Switch
+          </a>
+          <a href="#slider" style={linkStyle}>
+            Slider
+          </a>
         </nav>
       </Collapsible>
       <Collapsible {...args} disabled trigger="Disabled">
         <nav aria-label="Disabled" style={linksStyle}>
-          <a href="#locked" style={linkStyle}>Locked link</a>
+          <a href="#locked" style={linkStyle}>
+            Locked link
+          </a>
         </nav>
       </Collapsible>
     </main>
@@ -81,7 +93,9 @@ export const Controlled: Story = {
           trigger="Live updates"
         >
           <nav aria-label="Live updates" style={linksStyle}>
-            <a href="#live" style={linkStyle}>Live link</a>
+            <a href="#live" style={linkStyle}>
+              Live link
+            </a>
           </nav>
         </Collapsible>
         <Button onClick={() => setOpen(true)}>Open the group</Button>
@@ -114,7 +128,9 @@ export const Composed = {
             Composed group
           </Collapsible.Trigger>
           <Collapsible.Content>
-            <a href="#composed" style={linkStyle}>Composed link</a>
+            <a href="#composed" style={linkStyle}>
+              Composed link
+            </a>
           </Collapsible.Content>
           <Collapsible.Context>
             {(api) => <p>{api().open ? 'Expanded' : 'Collapsed'}</p>}
@@ -128,13 +144,51 @@ export const Composed = {
             Provided group
           </Collapsible.Trigger>
           <Collapsible.Content>
-            <a href="#provided" style={linkStyle}>Provided link</a>
+            <a href="#provided" style={linkStyle}>
+              Provided link
+            </a>
           </Collapsible.Content>
         </Collapsible.RootProvider>
       </main>
     )
   },
 } satisfies StoryObj<Meta<ComposedArgs>>
+
+/**
+ * The parts layer's Content: mounted only while open through Ark's
+ * `lazyMount` and `unmountOnExit`, and drawn as another element through
+ * `render`, which gets the content's state.
+ */
+export const ContentMounting: Story = {
+  render: () => (
+    <main style={columnStyle}>
+      <Collapsible.Root lazyMount unmountOnExit>
+        <Collapsible.Trigger>On demand</Collapsible.Trigger>
+        <Collapsible.Content style={{ 'scroll-margin-top': '4px' }}>
+          <a href="#on-demand" style={linkStyle}>
+            On demand link
+          </a>
+        </Collapsible.Content>
+      </Collapsible.Root>
+      <Collapsible.Root defaultOpen>
+        <Collapsible.Trigger>Custom element</Collapsible.Trigger>
+        <Collapsible.Content
+          render={(props, state) => (
+            <section
+              {...props()}
+              aria-label="Custom content"
+              data-visible={String(state().visible)}
+            >
+              <a href="#custom" style={linkStyle}>
+                Custom link
+              </a>
+            </section>
+          )}
+        />
+      </Collapsible.Root>
+    </main>
+  ),
+}
 
 /**
  * Direction and growth: both text directions through Ark's `LocaleProvider`,
@@ -158,17 +212,23 @@ export const Direction: Story = {
             <LocaleProvider locale={locale}>
               <section aria-label={`${direction} groups`}>
                 <Collapsible trigger={`Closed ${direction}`}>
-                  <a href={`#closed-${direction}`} style={linkStyle}>Hidden {direction} link</a>
+                  <a href={`#closed-${direction}`} style={linkStyle}>
+                    Hidden {direction} link
+                  </a>
                 </Collapsible>
                 <Collapsible defaultOpen trigger={`Open ${direction}`}>
-                  <a href={`#open-${direction}`} style={linkStyle}>Shown {direction} link</a>
+                  <a href={`#open-${direction}`} style={linkStyle}>
+                    Shown {direction} link
+                  </a>
                 </Collapsible>
               </section>
             </LocaleProvider>
           )}
         </For>
         <Collapsible dir="rtl" trigger="Prop direction">
-          <a href="#prop-direction" style={linkStyle}>Prop link</a>
+          <a href="#prop-direction" style={linkStyle}>
+            Prop link
+          </a>
         </Collapsible>
         <Collapsible defaultOpen trigger="Growing">
           <nav aria-label="Growing" style={linksStyle}>
@@ -195,7 +255,9 @@ export const IconOverride: Story = {
     <main style={columnStyle}>
       <OrioleProvider icons={{ chevronRight: markerChevron }}>
         <Collapsible trigger="Provider icon">
-          <a href="#override" style={linkStyle}>Override link</a>
+          <a href="#override" style={linkStyle}>
+            Override link
+          </a>
         </Collapsible>
       </OrioleProvider>
     </main>

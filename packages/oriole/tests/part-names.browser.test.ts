@@ -14,7 +14,7 @@ import { elementsMissingOriolePart } from './ark-part-attributes'
 // an entry here fails the story-module equality check below.
 const coverage = {
   button: { module: buttonStories, stories: ['Solid'] },
-  collapsible: { module: collapsibleStories, stories: ['Design', 'Composed'] },
+  collapsible: { module: collapsibleStories, stories: ['Design', 'Composed', 'ContentMounting'] },
   divider: { module: dividerStories, stories: ['Orientations'] },
   icon: { module: iconStories, stories: ['Sources'] },
   panel: { module: panelStories, stories: ['Composed'] },
