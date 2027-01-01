@@ -450,24 +450,44 @@ describe('Switch accessible names', () => {
 })
 
 describe('Switch wide track', () => {
-  it('moves the checked thumb to the end of a 48px track', async () => {
-    await Wide.run({ globals: { theme: 'dark', density: 'compact' } })
-    const canvas = within(document.body)
+  for (const dir of ['ltr', 'rtl'] as const) {
+    for (const [name, width] of [
+      ['Default', 28],
+      ['Fixed', 48],
+      ['Percentage', 100],
+    ] as const) {
+      it(`moves the thumb at ${name} width in ${dir}`, async () => {
+        await Wide.run({ globals: { theme: 'dark', density: 'compact' } })
+        const canvas = within(document.body)
 
-    const wide = canvas.getByRole('switch', { name: 'Wide switch' })
-    const root = switchRoot(wide)
-    const track = part(root, 'control')
-    const thumb = part(root, 'thumb')
+        const wide = canvas.getByRole('switch', { name: `${name} ${dir}` })
+        const root = switchRoot(wide)
+        const track = part(root, 'control')
+        const thumb = part(root, 'thumb')
 
-    expect(track.getBoundingClientRect().width).toBeCloseTo(48, 0)
-    const startInset = thumb.getBoundingClientRect().left - track.getBoundingClientRect().left
-    await userEvent.click(canvas.getByText('Wide switch'))
-    // The right inset after sliding matches the left inset before it.
-    await expect
-      .poll(() => track.getBoundingClientRect().right - thumb.getBoundingClientRect().right)
-      .toBeCloseTo(startInset, 0)
-    expect(root.dataset.state).toBe('checked')
-  })
+        expect(getComputedStyle(track).direction).toBe(dir)
+        expect(track.getBoundingClientRect().width).toBeCloseTo(width, 0)
+
+        // Inline start/end as physical insets: start is right in RTL.
+        const inset = (side: 'start' | 'end') => {
+          const thumbRect = thumb.getBoundingClientRect()
+          const trackRect = track.getBoundingClientRect()
+          const start =
+            dir === 'ltr' ? thumbRect.left - trackRect.left : trackRect.right - thumbRect.right
+          const end =
+            dir === 'ltr' ? trackRect.right - thumbRect.right : thumbRect.left - trackRect.left
+          return side === 'start' ? start : end
+        }
+
+        // The unchecked thumb sits 3px (border + padding) off the start edge.
+        const startInset = inset('start')
+        expect(startInset).toBeCloseTo(3, 0)
+        await userEvent.click(canvas.getByText(`${name} ${dir}`))
+        await expect.poll(() => inset('end')).toBeCloseTo(startInset, 0)
+        expect(root.dataset.state).toBe('checked')
+      })
+    }
+  }
 })
 
 describe('Switch regression stories accessibility', () => {

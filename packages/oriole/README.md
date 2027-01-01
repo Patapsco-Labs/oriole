@@ -155,6 +155,8 @@ Lessons that apply to every new component:
 - [ ] Add a browser test with forced colors active so parts, state, and focus remain distinguishable.
 - [ ] Give a visually hidden, absolutely positioned input a positioned parent so it stays inside scroll containers.
 - [ ] Send accessible-name and description attributes to the focusable element, and test the computed name.
+- [ ] Hide visually hidden parts with Oriole CSS; do not depend on Ark's inline styles.
+- [ ] Use logical properties for parts that move or sit on one side.
 
 First browser-test run needs `pnpm exec playwright install chromium firefox webkit`.
 

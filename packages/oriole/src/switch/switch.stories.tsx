@@ -1,5 +1,6 @@
+import { LocaleProvider } from '@ark-ui/solid/locale'
 import { useSwitch } from '@ark-ui/solid/switch'
-import { createSignal, Repeat } from 'solid-js'
+import { createSignal, For, Repeat } from 'solid-js'
 import { fn } from 'storybook/test'
 import type { Meta, StoryObj } from 'storybook-solidjs-vite'
 import { Button } from '../button'
@@ -145,11 +146,30 @@ export const AccessibleNames: Story = {
   ),
 }
 
-/** A wider track via `--ori-switch-width`: the checked thumb slides to the far end. */
+/** Track widths — default, fixed and percentage — in both text directions. */
 export const Wide: Story = {
   render: () => (
     <main>
-      <Switch style={{ '--ori-switch-width': '48px' }}>Wide switch</Switch>
+      <For
+        each={
+          [
+            { locale: 'en-US', direction: 'ltr' },
+            { locale: 'ar', direction: 'rtl' },
+          ] as const
+        }
+      >
+        {({ locale, direction }) => (
+          <LocaleProvider locale={locale}>
+            <section aria-label={direction} style={{ display: 'grid', 'justify-items': 'start' }}>
+              <Switch>Default {direction}</Switch>
+              <Switch style={{ '--ori-switch-width': '48px' }}>Fixed {direction}</Switch>
+              <Switch style={{ width: '200px', '--ori-switch-width': '50%' }}>
+                Percentage {direction}
+              </Switch>
+            </section>
+          </LocaleProvider>
+        )}
+      </For>
     </main>
   ),
 }
