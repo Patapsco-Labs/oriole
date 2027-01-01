@@ -72,6 +72,15 @@ function controlledContent(trigger: HTMLElement): HTMLElement {
 }
 
 describe('Collapsible Design story', () => {
+  it('does not emit unsupported visual attributes on the root', async () => {
+    await Design.run({ globals: { theme: 'dark', density: 'compact' } })
+    const actions = within(document.body).getByRole('button', { name: 'Actions' })
+    const root = collapsibleRoot(actions)
+    expect(root).not.toHaveAttribute('data-size')
+    expect(root).not.toHaveAttribute('data-intent')
+    expect(root).not.toHaveAttribute('data-variant')
+  })
+
   for (const { theme, density, rowHeight } of matrices) {
     it(`renders the design rows and passes axe in ${theme}/${density}`, async () => {
       await Design.run({ globals: { theme, density } })
