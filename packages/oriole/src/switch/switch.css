@@ -46,6 +46,14 @@
     border-color: var(--ptp-color-danger-solid);
   }
 
+  [data-scope="switch"][data-part="control"][data-state="checked"][data-invalid] {
+    background: var(--ptp-color-danger-solid);
+  }
+
+  [data-scope="switch"][data-part="thumb"][data-state="checked"][data-invalid] {
+    background: var(--ptp-color-danger-on-solid);
+  }
+
   [data-scope="switch"][data-part="control"][data-focus-visible] {
     outline: calc(2 * var(--ptp-border-width)) solid var(--ptp-color-focus-ring);
     outline-offset: calc(2 * var(--ptp-border-width));

@@ -117,6 +117,29 @@ describe('Switch Uncontrolled story', () => {
 
       expect((await axe.run(document.body)).violations).toEqual([])
     })
+
+    it(`paints a checked invalid track danger in ${theme}/${density}`, async () => {
+      await Uncontrolled.run({ globals: { theme, density } })
+      const canvas = within(document.body)
+
+      const invalid = canvas.getByRole('switch', { name: 'Invalid' })
+      const invalidRoot = switchRoot(invalid)
+      const invalidControl = part(invalidRoot, 'control')
+
+      // Unchecked invalid keeps the input fill; only the edge is danger.
+      expect(getComputedStyle(invalidControl).backgroundColor).toBe(
+        painted('var(--ptp-color-input)'),
+      )
+
+      await userEvent.click(canvas.getByText('Invalid', { exact: true }))
+      await expect
+        .poll(() => getComputedStyle(invalidControl).backgroundColor)
+        .toBe(painted('var(--ptp-color-danger-solid)'))
+      expect(getComputedStyle(part(invalidRoot, 'thumb')).backgroundColor).toBe(
+        painted('var(--ptp-color-danger-on-solid)'),
+      )
+      expect(invalid).toHaveAttribute('aria-invalid', 'true')
+    })
   }
 
   it('toggles by clicking the visible label and reports value-first details', async () => {
