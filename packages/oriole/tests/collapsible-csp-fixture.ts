@@ -14,17 +14,22 @@ export const collapsibleCspFixture: Plugin = {
           '--input-type=module',
           '--eval',
           `
+          import { ark } from '@ark-ui/solid/factory'
           import { Collapsible } from '@patapsco/oriole/collapsible'
-          import { generateHydrationScript, renderToString, ssrElement } from '@solidjs/web'
+          import { generateHydrationScript, renderToString } from '@solidjs/web'
           import { createComponent } from 'solid-js'
           const tall = 'Collapsible groups keep long reference text readable without pushing the rest of the sidebar out of view. '.repeat(3)
           const markup = renderToString(() => createComponent(Collapsible, {
             defaultOpen: true,
             trigger: 'Documentation',
-            children: [
-              ssrElement('p', {}, tall, false),
-              ssrElement('a', { href: '#getting-started' }, 'Getting started', false),
-            ],
+            // The same tree as the client, created lazily like compiled JSX, so
+            // every element carries the hydration key the client looks up.
+            get children() {
+              return [
+                createComponent(ark.p, { children: tall }),
+                createComponent(ark.a, { href: '#getting-started', children: 'Getting started' }),
+              ]
+            },
           }))
           console.log('<!doctype html><html lang="en"><head><title>Collapsible CSP</title><link rel="stylesheet" href="/packages/tokens/dist/tokens.css?direct"><link rel="stylesheet" href="/packages/oriole/dist/collapsible.css?direct">' + generateHydrationScript({ eventNames: [] }) + '</head><body><div id="policy-probe" style="display:none">CSP probe</div><main id="app">' + markup + '</main></body></html>')
           `,

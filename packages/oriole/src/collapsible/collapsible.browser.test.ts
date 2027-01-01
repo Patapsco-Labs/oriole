@@ -6,7 +6,8 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { cdp, server, userEvent } from 'vitest/browser'
 import * as stories from './collapsible.stories'
 
-const { Design, Controlled, Composed, Direction, IconOverride } = composeStories(stories)
+const { Design, Controlled, Composed, ContentMounting, Direction, IconOverride } =
+  composeStories(stories)
 
 const matrices = [
   { theme: 'dark', density: 'compact', rowHeight: '24px' },
@@ -107,13 +108,8 @@ describe('Collapsible Design story', () => {
       const triggerStyle = getComputedStyle(actions)
       expect(triggerStyle.minHeight).toBe(rowHeight)
       expect(triggerStyle.fontWeight).toBe('600')
-      expect(actions.getBoundingClientRect().height).toBeCloseTo(
-        Number.parseFloat(rowHeight),
-        0,
-      )
-      expect(actionsRoot.getBoundingClientRect().width).toBe(
-        actions.getBoundingClientRect().width,
-      )
+      expect(actions.getBoundingClientRect().height).toBeCloseTo(Number.parseFloat(rowHeight), 0)
+      expect(actionsRoot.getBoundingClientRect().width).toBe(actions.getBoundingClientRect().width)
 
       // The content lines up with the trigger's text: a 32px indent and the
       // indicator's built-in chevron at icon size.
@@ -193,9 +189,7 @@ describe('Collapsible Design story', () => {
       await userEvent.tab()
       expect(document.activeElement).toBe(actions)
       // The focus ring sits inside the row so stacked groups don't cover it.
-      await expect
-        .poll(() => getComputedStyle(actions).outlineStyle)
-        .toBe('solid')
+      await expect.poll(() => getComputedStyle(actions).outlineStyle).toBe('solid')
       expect(getComputedStyle(actions).outlineWidth).toBe('2px')
       expect(getComputedStyle(actions).outlineOffset).toBe('-2px')
       // The open group's links are tab stops; the closed group's are not —
@@ -297,9 +291,7 @@ describe('Collapsible Composed story', () => {
     expect(canvas.getByText('Expanded')).toBeDefined()
     expect(canvas.getByRole('link', { name: 'Composed link' })).toBeDefined()
     // The parts layer keeps Ark's signature: details is the only argument.
-    expect(Composed.args.onOpenChange).toHaveBeenCalledWith(
-      expect.objectContaining({ open: true }),
-    )
+    expect(Composed.args.onOpenChange).toHaveBeenCalledWith(expect.objectContaining({ open: true }))
     expect(Composed.args.onOpenChange).toHaveBeenCalledTimes(1)
 
     // RootProvider drives a group from an external useCollapsible.
@@ -318,6 +310,47 @@ describe('Collapsible Composed story', () => {
   }
 })
 
+describe('Collapsible ContentMounting story', () => {
+  it('mounts content on first open and removes it on close', async () => {
+    await ContentMounting.run({ globals: { theme: 'dark', density: 'compact' } })
+    const canvas = within(document.body)
+    const trigger = canvas.getByRole('button', { name: 'On demand' })
+    const root = collapsibleRoot(trigger)
+    expect(root.querySelector('[data-part="content"]')).toBeNull()
+
+    await userEvent.click(trigger)
+    await expect.poll(() => canvas.queryByRole('link', { name: 'On demand link' })).not.toBeNull()
+    // The caller's style joins Ark's measurement instead of replacing it.
+    const content = part(root, 'content')
+    expect(content.style.scrollMarginTop).toBe('4px')
+    expect(content.style.getPropertyValue('--height')).not.toBe('')
+
+    await userEvent.click(trigger)
+    await expect.poll(() => root.querySelector('[data-part="content"]')).toBeNull()
+  })
+
+  it('draws content through render with the part props and live state', async () => {
+    await ContentMounting.run({ globals: { theme: 'dark', density: 'compact' } })
+    const canvas = within(document.body)
+    const trigger = canvas.getByRole('button', { name: 'Custom element' })
+    const content = part(collapsibleRoot(trigger), 'content')
+    expect(content.tagName).toBe('SECTION')
+    expect(content.id).toBe(trigger.getAttribute('aria-controls'))
+    expect(content).toHaveAttribute('data-visible', 'true')
+
+    await userEvent.click(trigger)
+    await expect.poll(() => content.hasAttribute('hidden')).toBe(true)
+    expect(content).toHaveAttribute('data-visible', 'false')
+  })
+
+  for (const theme of ['dark', 'light'] as const) {
+    it(`passes axe in ${theme}`, async () => {
+      await ContentMounting.run({ globals: { theme, density: 'compact' } })
+      expect((await axe.run(document.body)).violations).toEqual([])
+    })
+  }
+})
+
 describe('Collapsible direction and growth', () => {
   it('points the closed chevron left and indents on the right in rtl', async () => {
     await Direction.run({ globals: { theme: 'dark', density: 'compact' } })
@@ -329,9 +362,7 @@ describe('Collapsible direction and growth', () => {
 
     // Closed: straight down to the right in ltr, mirrored to the left in rtl —
     // both through LocaleProvider and through the prop layer's own dir.
-    expect(getComputedStyle(part(collapsibleRoot(closedLtr), 'indicator')).transform).toBe(
-      'none',
-    )
+    expect(getComputedStyle(part(collapsibleRoot(closedLtr), 'indicator')).transform).toBe('none')
     for (const trigger of [closedRtl, propRtl]) {
       const indicator = part(collapsibleRoot(trigger), 'indicator')
       expect(indicator).toHaveAttribute('dir', 'rtl')
@@ -361,9 +392,7 @@ describe('Collapsible direction and growth', () => {
     // Opening the rtl group turns the chevron to the same open orientation;
     // the transform transition settles within a frame or two.
     await userEvent.click(closedRtl)
-    await expect
-      .poll(() => collapsibleRoot(closedRtl).dataset.state)
-      .toBe('open')
+    await expect.poll(() => collapsibleRoot(closedRtl).dataset.state).toBe('open')
     await expect
       .poll(() => getComputedStyle(part(collapsibleRoot(closedRtl), 'indicator')).transform)
       .toBe(transformed('rotate(90deg)'))
@@ -421,7 +450,8 @@ describe('Collapsible icon override', () => {
 describe('Collapsible reduced motion', () => {
   // CDP media emulation exists only in Chromium.
   it.skipIf(server.browser !== 'chromium')(
-    'removes the chevron transition and the open animation', async () => {
+    'removes the chevron transition and the open animation',
+    async () => {
       const session = cdp()
       try {
         await session.send('Emulation.setEmulatedMedia', {
@@ -482,17 +512,13 @@ describe('Collapsible forced colors', () => {
         // Disabled: GrayText ink on trigger and indicator at full opacity.
         expect(getComputedStyle(disabled).opacity).toBe('1')
         expect(getComputedStyle(disabled).color).toBe(painted('GrayText'))
-        expect(getComputedStyle(part(disabledRoot, 'indicator')).color).toBe(
-          painted('GrayText'),
-        )
+        expect(getComputedStyle(part(disabledRoot, 'indicator')).color).toBe(painted('GrayText'))
         expect(disabled).toHaveProperty('disabled', true)
 
         // Keyboard focus keeps a visible Highlight outline in forced colors.
         await userEvent.tab()
         expect(document.activeElement).toBe(actions)
-        await expect
-          .poll(() => getComputedStyle(actions).outlineStyle)
-          .toBe('solid')
+        await expect.poll(() => getComputedStyle(actions).outlineStyle).toBe('solid')
         expect(getComputedStyle(actions).outlineColor).toBe(painted('Highlight'))
       } finally {
         await session.send('Emulation.setEmulatedMedia', { features: [] })
