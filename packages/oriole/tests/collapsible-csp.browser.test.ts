@@ -5,10 +5,11 @@ import { describe, expect, it } from 'vitest'
  * Renders the packaged Collapsible through real SSR (`--conditions=worker`),
  * serves it under `style-src-attr 'none'` from the Vitest Vite server
  * (`/__collapsible-csp`, see `collapsible-csp-fixture.ts`), then hydrates it
- * with the packaged browser build. Inline styles being blocked is the point:
- * open content must be fully visible from markup and stylesheet alone — the
- * open reveal is a clip-path animation that never reads Ark's inline
- * `--height` measurement.
+ * with the packaged `solid` build as Vite compiles it in dev. That is a
+ * different compile of the same source, so hydration ids must not depend on it.
+ * Inline styles being blocked is the point: open content must be fully visible
+ * from markup and stylesheet alone — the open reveal is a clip-path animation
+ * that never reads Ark's inline `--height` measurement.
  */
 describe('Collapsible under a style attribute CSP', () => {
   it('keeps open content fully visible before and after hydration, and toggles', async () => {
