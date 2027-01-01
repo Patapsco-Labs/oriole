@@ -1,5 +1,6 @@
 import * as components from '@patapsco/oriole'
 import { Button } from '@patapsco/oriole/button'
+import { Collapsible } from '@patapsco/oriole/collapsible'
 import { Switch } from '@patapsco/oriole/switch'
 import { renderToString } from '@solidjs/web'
 import { createComponent } from 'solid-js'
@@ -12,6 +13,12 @@ const fixtures = {
       intent: 'primary',
       disabled: true,
       name: 'action',
+    }),
+  Collapsible: () =>
+    createComponent(components.Collapsible, {
+      trigger: 'Actions',
+      defaultOpen: true,
+      children: 'Group content',
     }),
   Divider: () => createComponent(components.Divider, { orientation: 'vertical' }),
   Icon: () =>
@@ -119,6 +126,20 @@ describe('server rendering', () => {
     expect(markup).toContain('Provider children')
   })
 
+  it('renders Collapsible with Oriole part names, trigger text and open content', () => {
+    const markup = renderToString(fixtures.Collapsible)
+    expect(markup).toContain('data-scope="collapsible"')
+    for (const part of ['root', 'trigger', 'indicator', 'content']) {
+      expect(markup).toContain(`data-part="${part}"`)
+    }
+    expect(markup).toContain('data-state="open"')
+    expect(markup).toContain('aria-expanded="true"')
+    expect(markup).toContain('Actions')
+    expect(markup).toContain('Group content')
+    // The attribute itself: the decorative chevron is always `aria-hidden`.
+    expect(markup).not.toMatch(/\shidden[\s=>]/)
+  })
+
   it('renders Switch with Oriole part names and its label text', () => {
     const markup = renderToString(fixtures.Switch)
     expect(markup).toContain('role="switch"')
@@ -136,5 +157,9 @@ describe('server rendering', () => {
 
   it('exposes the same Switch from the root and subpath entries', () => {
     expect(components.Switch).toBe(Switch)
+  })
+
+  it('exposes the same Collapsible from the root and subpath entries', () => {
+    expect(components.Collapsible).toBe(Collapsible)
   })
 })

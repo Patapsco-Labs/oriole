@@ -4,11 +4,14 @@ import { fileURLToPath } from 'node:url'
 import browserslist from 'browserslist'
 import { browserslistToTargets, transform } from 'lightningcss'
 
-const components = ['button', 'divider', 'icon', 'panel', 'switch']
+const components = ['button', 'collapsible', 'divider', 'icon', 'panel', 'switch']
 // Standalone sheets a component needs inlined before its own CSS, since an app
 // may import only e.g. `button.css`. The combined bundle concatenates each
 // source once, so nothing is duplicated there.
-const styleDependencies = new Map([['button', ['icon']]])
+const styleDependencies = new Map([
+  ['button', ['icon']],
+  ['collapsible', ['icon']],
+])
 const root = fileURLToPath(new URL('..', import.meta.url))
 const targets = browserslistToTargets(browserslist(undefined, { path: root }))
 

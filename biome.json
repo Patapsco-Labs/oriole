@@ -8,7 +8,7 @@
       "!docs/design",
       "!packages/icons/svg",
       "!.agents",
-      "!.scratch"
+      "!**/.scratch"
     ]
   },
   "formatter": {
