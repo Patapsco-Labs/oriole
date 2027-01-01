@@ -1,0 +1,12 @@
+body {
+  margin: 0;
+}
+
+.oriole-preview {
+  box-sizing: border-box;
+  min-height: 100vh;
+  padding: 16px;
+  background: var(--ptp-color-bg);
+  color: var(--ptp-color-text);
+  font: 400 14px / 1.5 var(--ptp-font-ui);
+}

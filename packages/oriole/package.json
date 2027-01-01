@@ -1,0 +1,61 @@
+{
+  "name": "@patapsco/oriole",
+  "version": "0.0.0",
+  "description": "SolidJS components for dense, data-heavy desktop apps.",
+  "license": "MIT",
+  "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": [
+    "./dist/*.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/browser/index.d.ts",
+      "solid": "./dist/solid/index.jsx",
+      "worker": "./dist/server/index.js",
+      "browser": "./dist/browser/index.js",
+      "node": "./dist/server/index.js",
+      "default": "./dist/browser/index.js"
+    },
+    "./button": {
+      "types": "./dist/browser/button.d.ts",
+      "solid": "./dist/solid/button.jsx",
+      "worker": "./dist/server/button.js",
+      "browser": "./dist/browser/button.js",
+      "node": "./dist/server/button.js",
+      "default": "./dist/browser/button.js"
+    },
+    "./button.css": "./dist/button.css",
+    "./styles.css": "./dist/styles.css",
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "tag": "next"
+  },
+  "scripts": {
+    "build": "tsdown && node scripts/build-css.mjs",
+    "test": "vitest run && pnpm --workspace-root test:stories",
+    "typecheck": "tsc -p tsconfig.json"
+  },
+  "dependencies": {
+    "@ark-ui/solid": "6.0.0-next.1"
+  },
+  "peerDependencies": {
+    "@patapsco/tokens": "workspace:^",
+    "@solidjs/web": "^2.0.6",
+    "solid-js": "^2.0.6"
+  },
+  "devDependencies": {
+    "@patapsco/tokens": "workspace:*",
+    "@solidjs/web": "^2.0.6",
+    "@types/node": "^22.20.8",
+    "browserslist": "^4.30.0",
+    "lightningcss": "^1.33.0",
+    "solid-js": "^2.0.6",
+    "tsdown": "^0.23.13",
+    "unplugin-solid": "^3.0.0"
+  }
+}

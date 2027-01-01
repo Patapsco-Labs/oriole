@@ -13,7 +13,10 @@
     "check": "biome check . && turbo run typecheck test build",
     "changeset": "changeset",
     "version-packages": "changeset version",
-    "release": "turbo run build && changeset publish"
+    "release": "turbo run build && changeset publish",
+    "storybook": "turbo run build --filter @patapsco/oriole && storybook dev -p 6006",
+    "build-storybook": "turbo run build --filter @patapsco/oriole && storybook build -o dist/storybook",
+    "test:stories": "vitest run --config vitest.storybook.config.ts"
   },
   "engines": {
     "node": ">=22.12"
@@ -22,9 +25,20 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.10",
     "@changesets/cli": "^3.1.0",
+    "@patapsco/tokens": "workspace:*",
+    "@solidjs/testing-library": "next",
+    "@solidjs/vite-plugin": "^3.0.1",
+    "@solidjs/web": "^2.0.6",
+    "@vitest/browser-playwright": "^5.1.2",
+    "axe-core": "^4.14.1",
+    "playwright": "^1.66.1",
+    "solid-js": "^2.0.6",
+    "storybook": "^11.1.2",
+    "storybook-solidjs-vite": "^11.0.3",
     "tsdown": "^0.23.13",
     "turbo": "^2.11.14",
     "typescript": "~7.1.2",
+    "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }
 }

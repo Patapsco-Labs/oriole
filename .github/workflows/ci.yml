@@ -8,6 +8,9 @@ on:
 permissions:
   contents: read
 
+env:
+  STORYBOOK_DISABLE_TELEMETRY: "1"
+
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
@@ -23,6 +26,7 @@ jobs:
           node-version-file: .nvmrc
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm check
 
   changeset:
