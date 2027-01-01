@@ -25,7 +25,8 @@ const mime: Record<string, string> = {
   '.woff2': 'font/woff2',
 }
 
-const mounts = ['/preview/oriole/', '/']
+const spacedMount = '/preview/caf\u00e9 docs/'
+const mounts = [spacedMount, '/preview/oriole/', '/']
 
 /** Resolve a request path to a file under dist/ for one mount, or undefined. No SPA fallback. */
 function resolveFile(pathname: string): string | undefined {
@@ -203,9 +204,7 @@ async function checkSiteAt(base: string) {
     .toBe('props')
   await propsRegion.waitFor()
 
-  // In-page section link, to the heading carrying the anchor's id.
-  await page.getByRole('link', { name: 'props table' }).click()
-  await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#props')
+  // The authored h2 carries the anchor id the section link targets.
   expect(await page.getByRole('heading', { name: 'Props', level: 2 }).getAttribute('id')).toBe(
     'props',
   )
@@ -308,6 +307,55 @@ describe('built site', () => {
 
   it('serves pages and assets under a subpath', async () => {
     await checkSiteAt(`${origin}/preview/oriole/`)
+  })
+
+  it('serves the landing and Button pages under an encoded mount', async () => {
+    const base = new URL(spacedMount, origin)
+    const observed = await observe()
+    try {
+      for (const route of ['', 'components/button/']) {
+        const url = new URL(route, base)
+        const response = await observed.page.goto(url.href)
+        expect(response?.status()).toBe(200)
+        await observed.page
+          .getByRole('heading', { name: 'Button', level: 1 })
+          .waitFor({ timeout: 5000 })
+      }
+      expectCleanPage(observed, base.pathname)
+    } finally {
+      await observed.page.close()
+    }
+  })
+
+  it('revisits the props section and continues tabbing there', async () => {
+    const { page } = await observe()
+    try {
+      await page.setViewportSize({ width: 800, height: 200 })
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      const link = page.getByRole('link', { name: 'props table' })
+      const heading = page.getByRole('heading', { name: 'Props', level: 2 })
+      const inViewport = () =>
+        heading.evaluate((el) => {
+          const { top, bottom } = el.getBoundingClientRect()
+          return top >= 0 && bottom <= window.innerHeight
+        })
+      await link.click()
+      await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#props')
+      await expect.poll(inViewport).toBe(true)
+      await page.evaluate(() => window.scrollTo(0, 0))
+      await expect.poll(inViewport).toBe(false)
+      await link.click()
+      await expect.poll(inViewport).toBe(true)
+      await page.keyboard.press('Tab')
+      const region = page.getByRole('region', { name: 'Props' })
+      await expect
+        .poll(() => region.evaluate((el) => el.contains(document.activeElement)))
+        .toBe(true)
+    } finally {
+      await page.close()
+    }
   })
 
   it('emits TypeDoc JSON for Button props', () => {
