@@ -17,4 +17,11 @@
     min-height: var(--ptp-space-4);
     background: var(--ori-divider-color, var(--ptp-color-border));
   }
+
+  @media (forced-colors: active) {
+    [data-scope="divider"][data-part="root"][data-orientation] {
+      forced-color-adjust: none;
+      background: CanvasText;
+    }
+  }
 }

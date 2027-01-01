@@ -36,9 +36,12 @@
           gap: var(--ptp-space-2);
           min-height: calc(var(--ptp-control-height-md) + var(--ptp-space-3));
           padding: var(--ptp-space-1) var(--ptp-space-2) var(--ptp-space-1) var(--ptp-space-3);
-          border-bottom: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
           font-size: var(--ptp-text-lg);
           font-weight: 600;
+        }
+
+        [data-scope="panel"][data-part="header"]:not(:last-child) {
+          border-bottom: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
         }
 
         [data-scope="panel"][data-part="body"] {

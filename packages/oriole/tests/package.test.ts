@@ -15,8 +15,11 @@ it('renders root and component exports when worker and browser are active', () =
       `
       import { Button } from '@patapsco/oriole'
       import { Button as SubpathButton } from '@patapsco/oriole/button'
+      import { OrioleProvider } from '@patapsco/oriole/provider'
+      import { OrioleProvider as RootProvider } from '@patapsco/oriole'
       import { renderToString } from '@solidjs/web'
       import { createComponent } from 'solid-js'
+      if (OrioleProvider !== RootProvider) throw new Error('Provider entries must reuse the same context')
       console.log(renderToString(() => createComponent(Button, { children: 'Root entry' })))
       console.log(renderToString(() => createComponent(SubpathButton, { children: 'Subpath entry' })))
     `,
@@ -35,6 +38,7 @@ const componentNames = readdirSync(new URL('../src/', import.meta.url), { withFi
 it('builds and exports every component folder', () => {
   const entries = Object.fromEntries([
     ['index', 'src/index.ts'],
+    ['provider', 'src/provider.ts'],
     ...componentNames.map((name) => [name, `src/${name}/index.ts`]),
   ])
   for (const build of builds) expect(build.entry, String(build.outDir)).toEqual(entries)
@@ -43,6 +47,7 @@ it('builds and exports every component folder', () => {
     [
       '.',
       './package.json',
+      './provider',
       './styles.css',
       ...componentNames.flatMap((name) => [`./${name}`, `./${name}.css`]),
     ].sort(),

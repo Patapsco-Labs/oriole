@@ -25,7 +25,8 @@ Theme and density switch with `data-ptp-theme` (`dark`, `light`) and `data-ptp-d
 `Icon` draws an icon from any set: icon data (`[tag, attributes][]` on a 24px grid, the format Lucide and Tabler publish) or a Solid component (such as `@lucide/solid`'s — a single root svg with an intrinsic `viewBox` drawing in `currentColor`). Oriole itself depends on no icon package. An icon with no label is hidden from screen readers; add `aria-label` or `aria-labelledby` to expose it as an image. `filled` draws icon data as solid shapes, for sets such as Tabler's filled icons.
 
 ```tsx
-import { Icon, OrioleProvider } from '@patapsco/oriole'
+import { Icon } from '@patapsco/oriole'
+import { OrioleProvider } from '@patapsco/oriole/provider'
 import { Search } from '@lucide/solid'
 
 <Icon icon={[['path', { d: 'M3 4H21L14 13V20L10 18V13Z' }]]} aria-label="Filter" />
@@ -43,18 +44,19 @@ import { Search } from '@lucide/solid'
 
 ## Exports
 
-| Import                         | What it is           |
-| ------------------------------ | -------------------- |
-| `@patapsco/oriole`             | Every component      |
-| `@patapsco/oriole/button`      | Button only          |
-| `@patapsco/oriole/divider`     | Divider only         |
-| `@patapsco/oriole/icon`        | Icon only            |
-| `@patapsco/oriole/panel`       | Panel only           |
-| `@patapsco/oriole/styles.css`  | All component styles |
-| `@patapsco/oriole/button.css`  | Button styles only   |
-| `@patapsco/oriole/divider.css` | Divider styles only  |
-| `@patapsco/oriole/icon.css`    | Icon styles only     |
-| `@patapsco/oriole/panel.css`   | Panel styles only    |
+| Import                         | What it is                   |
+| ------------------------------ | ---------------------------- |
+| `@patapsco/oriole`             | Every component              |
+| `@patapsco/oriole/button`      | Button only                  |
+| `@patapsco/oriole/divider`     | Divider only                 |
+| `@patapsco/oriole/icon`        | Icon only                    |
+| `@patapsco/oriole/panel`       | Panel only                   |
+| `@patapsco/oriole/provider`    | OrioleProvider and its props |
+| `@patapsco/oriole/styles.css`  | All component styles         |
+| `@patapsco/oriole/button.css`  | Button styles only           |
+| `@patapsco/oriole/divider.css` | Divider styles only          |
+| `@patapsco/oriole/icon.css`    | Icon styles only             |
+| `@patapsco/oriole/panel.css`   | Panel styles only            |
 
 JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (`browser`), and a server build (`worker` and `node`). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
 

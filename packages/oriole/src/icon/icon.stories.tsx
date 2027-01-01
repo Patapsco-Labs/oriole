@@ -1,14 +1,13 @@
 import { Search as LucideSearch } from '@lucide/solid'
-import filledNodes from '@tabler/icons/tabler-nodes-filled.json'
-import outlineNodes from '@tabler/icons/tabler-nodes-outline.json'
 import { Search as lucide } from 'lucide'
 import { createSignal } from 'solid-js'
 import type { Meta, StoryObj } from 'storybook-solidjs-vite'
 import { Button } from '../button/button'
-import { OrioleProvider, useBuiltInIcon } from '../oriole-provider'
-import type { IconData, IconSource } from './icon'
-import { Icon } from './icon'
-import type { BuiltInIcons } from './index'
+import { useBuiltInIcon } from '../oriole-provider'
+import { OrioleProvider } from '../provider'
+import type { BuiltInIcons, IconData, IconSource } from './index'
+import { Icon } from './index'
+import { tablerFilter, tablerStar } from './tabler-fixtures'
 
 const meta = {
   title: 'Components/Icon',
@@ -17,11 +16,6 @@ const meta = {
 
 export default meta
 type Story = StoryObj<typeof meta>
-
-// The published Tabler JSON stores heterogeneous arrays; each entry is the
-// [tag, attributes] pair IconData expects.
-const tablerFilter = outlineNodes.filter as unknown as IconData
-const tablerStar = filledNodes.star as unknown as IconData
 
 // Copied from packages/icons/svg/{layers,filter,plus}.svg until @patapsco/icons
 // is a package. Solid shapes set their own fill and stroke; stroked paths set

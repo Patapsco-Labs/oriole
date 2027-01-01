@@ -55,6 +55,14 @@
       "default": "./dist/browser/panel.js"
     },
     "./panel.css": "./dist/panel.css",
+    "./provider": {
+      "types": "./dist/browser/provider.d.ts",
+      "solid": "./dist/solid/provider.jsx",
+      "worker": "./dist/server/provider.js",
+      "browser": "./dist/browser/provider.js",
+      "node": "./dist/server/provider.js",
+      "default": "./dist/browser/provider.js"
+    },
     "./styles.css": "./dist/styles.css",
     "./package.json": "./package.json"
   },

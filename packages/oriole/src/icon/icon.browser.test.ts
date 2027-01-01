@@ -183,7 +183,7 @@ describe('Icon BuiltInReplacements story', () => {
     return icon as SVGSVGElement
   }
 
-  it('keeps defaults, honors scoped replacements and reacts to provider input', async () => {
+  it('shares provider overrides with Icon across entries and inherits unset names', async () => {
     await BuiltInReplacements.run({ globals: { theme: 'dark', density: 'compact' } })
     const canvas = within(document.body)
 

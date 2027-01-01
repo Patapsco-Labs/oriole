@@ -7,6 +7,7 @@ const entry = {
   divider: 'src/divider/index.ts',
   icon: 'src/icon/index.ts',
   panel: 'src/panel/index.ts',
+  provider: 'src/provider.ts',
 }
 
 export default defineConfig([

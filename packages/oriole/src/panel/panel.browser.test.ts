@@ -88,7 +88,9 @@ describe('Panel HeaderOnly story', () => {
 
     const panel = document.querySelector('[data-scope="panel"][data-part="root"]')
     expect(panel).not.toBeNull()
-    expect(panel?.querySelector('[data-scope="panel"][data-part="header"]')).not.toBeNull()
+    const header = panel?.querySelector('[data-scope="panel"][data-part="header"]')
+    if (!header) throw new Error('Expected a panel header')
+    expect(getComputedStyle(header).borderBottomWidth).toBe('0px')
     expect(panel?.querySelector('[data-scope="panel"][data-part="body"]')).toBeNull()
 
     expect((await axe.run(document.body)).violations).toEqual([])
