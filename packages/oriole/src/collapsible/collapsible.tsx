@@ -1,10 +1,8 @@
 import { Collapsible as ArkCollapsible, useCollapsibleContext } from '@ark-ui/solid/collapsible'
 import { ark } from '@ark-ui/solid/factory'
-import type { JSX } from '@solidjs/web'
+import { dynamic, type JSX } from '@solidjs/web'
 import { omit, Show } from 'solid-js'
-import { Icon } from '../icon'
 import { parts as iconParts } from '../icon/anatomy'
-import { builtInIcons } from '../internal/built-in-icons'
 import { useOrioleProps } from '../internal/use-oriole-props'
 import { useBuiltInIcon } from '../oriole-provider'
 import { parts } from './anatomy'
@@ -71,38 +69,37 @@ function CollapsibleContent(props: ArkCollapsible.ContentProps) {
   )
 }
 
-// During hydration only elements created through the `ark` static-element
-// path can be claimed — `Icon`'s `For`/`dynamic` icon nodes (and any plain
-// JSX element) are forbidden from creating DOM while claiming. The default
-// chevron is therefore drawn as static `ark` markup mirroring Icon's output;
-// `builtInIcons.chevronRight` attributes stay the single source.
-function DefaultCollapsibleChevron() {
-  return (
-    <ark.span {...iconParts.root} data-size="md" aria-hidden="true">
-      <ark.svg
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        stroke-width="2"
-        stroke-linecap="round"
-        stroke-linejoin="round"
-        aria-hidden="true"
-      >
-        <ark.path
-          d={builtInIcons.chevronRight[0][1].d}
-          stroke-linecap={builtInIcons.chevronRight[0][1]['stroke-linecap']}
-        />
-      </ark.svg>
-    </ark.span>
-  )
-}
-
+// The runtime element path claims the server's icon markup even when the dev
+// bundler does not compile ordinary JSX elements for hydration.
 function CollapsibleChevron() {
   const chevron = useBuiltInIcon('chevronRight')
-  return chevron() === builtInIcons.chevronRight ? (
-    <DefaultCollapsibleChevron />
-  ) : (
-    <Icon icon={chevron()} />
+  return (
+    <ark.span {...iconParts.root} data-size="md" aria-hidden="true">
+      <Show keyed when={chevron()}>
+        {(icon) => {
+          if (typeof icon === 'function') {
+            const Chevron = icon
+            return <Chevron />
+          }
+          return (
+            <ark.svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              {icon.map(([tag, attributes]) => {
+                const Shape = dynamic(() => tag, { static: true })
+                return <Shape {...attributes} />
+              })}
+            </ark.svg>
+          )
+        }}
+      </Show>
+    </ark.span>
   )
 }
 
