@@ -1,0 +1,78 @@
+/* The site's own styles: semantic --ptp-* tokens only, so theme and density
+   attributes restyle the page. Mirrors the docs-site design page. */
+@layer oriole {
+  * {
+    box-sizing: border-box;
+  }
+
+  body {
+    margin: 0;
+    background: var(--ptp-color-bg);
+    color: var(--ptp-color-text);
+    font: 400 var(--ptp-text-md) / var(--ptp-line-height) var(--ptp-font-ui);
+  }
+
+  article {
+    min-width: 0;
+    padding: var(--ptp-space-6) var(--ptp-space-8) var(--ptp-space-12);
+  }
+
+  h1 {
+    margin: 0;
+    font-size: var(--ptp-text-lg);
+    font-weight: 600;
+  }
+
+  h2 {
+    margin: var(--ptp-space-8) 0 var(--ptp-space-2);
+    padding-top: var(--ptp-space-2);
+    font-size: var(--ptp-text-lg);
+    font-weight: 600;
+  }
+
+  a {
+    color: var(--ptp-color-primary-text);
+  }
+
+  ul {
+    margin: 0;
+    padding-left: var(--ptp-space-5);
+  }
+
+  pre {
+    overflow-x: auto;
+    margin: var(--ptp-space-2) 0;
+    padding: var(--ptp-space-2) var(--ptp-space-3);
+    border-radius: var(--ptp-radius);
+    background: var(--ptp-color-bg);
+  }
+
+  code {
+    font: var(--ptp-text-sm) / var(--ptp-line-height) var(--ptp-font-mono);
+  }
+
+  /* Long tables scroll inside their wrapper instead of forcing the page
+     sideways; the table keeps its native display and semantics. */
+  [data-docs-table-scroll] {
+    overflow-x: auto;
+  }
+
+  table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: var(--ptp-space-2) var(--ptp-space-3) var(--ptp-space-2) 0;
+    border-bottom: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  th {
+    color: var(--ptp-color-text-muted);
+    font-size: var(--ptp-text-sm);
+    font-weight: 600;
+  }
+}

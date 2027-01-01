@@ -1,0 +1,6 @@
+{
+  "$schema": "https://typedoc.org/schema.json",
+  "entryPoints": ["../../packages/oriole/src/button/index.ts"],
+  "tsconfig": "typedoc.tsconfig.json",
+  "json": "dist/button-props.json"
+}
