@@ -3,6 +3,8 @@
 //   node scripts/file-tickets.mjs 1 2            preview milestones 1 and 2; changes nothing
 //   node scripts/file-tickets.mjs 1 2 --create   create them on GitHub
 //   node scripts/file-tickets.mjs later          tickets without a milestone
+//   node scripts/file-tickets.mjs 1 2 --update   preview issues whose ticket file has changed;
+//                                                add --create to rewrite their title and text
 //
 // Needs the GitHub CLI (gh), signed in. Safe to run again: each issue carries a hidden
 // marker with its ticket ID, and tickets that already have an issue are skipped.
@@ -57,7 +59,8 @@ const gh = (args, input) => run('gh', args, input)
 
 const args = process.argv.slice(2)
 const create = args.includes('--create')
-const wanted = args.filter((a) => a !== '--create')
+const update = args.includes('--update')
+const wanted = args.filter((a) => a !== '--create' && a !== '--update')
 if (!wanted.length || wanted.some((w) => w !== 'later' && !MILESTONES[w])) {
   fail('Say which milestones to file, for example: node scripts/file-tickets.mjs 1 2')
 }
@@ -119,6 +122,7 @@ const repo =
   remote.match(/github\.com[:/]([^/]+\/[^/]+?)(\.git)?$/)?.[1] ??
   fail(`origin isn't a GitHub repository: ${remote}`)
 const issues = new Map()
+const filed = new Map()
 const milestones = new Set()
 const labels = new Set()
 let online = true
@@ -134,11 +138,13 @@ try {
       '--limit',
       '1000',
       '--json',
-      'number,body',
+      'number,title,body,state',
     ]),
   )) {
     const id = issue.body.match(/<!-- ticket: (\S+) -->/)?.[1]
-    if (id) issues.set(id, issue.number)
+    if (!id) continue
+    issues.set(id, issue.number)
+    filed.set(id, issue)
   }
   for (const m of JSON.parse(gh(['api', `repos/${repo}/milestones?state=all&per_page=100`])))
     milestones.add(m.title)
@@ -158,7 +164,7 @@ const blob = (path) => `https://github.com/${repo}/blob/main/${path}`
 const nativeBlocking = online && gh(['issue', 'create', '--help']).includes('--blocked-by')
 const reference = (id) =>
   issues.has(id) ? `#${issues.get(id)}` : `the ticket “${tickets.get(id)?.title ?? id}”`
-const bodyFor = (t) => {
+const bodyFor = (t, writeBlockers = !nativeBlocking) => {
   let body = t.body
     .replace(
       /^Spec: (.*?) \((docs\/specs\/\S+?\.md)\): \{\{spec:[\w-]+\}\}$/gm,
@@ -191,7 +197,7 @@ const bodyFor = (t) => {
     .split(/(`[^`\n]*`)/)
     .map((part, i) => (i % 2 ? part : part.replace(/@[\w-]+(\/[\w-]+)?/g, '`$&`')))
     .join('')
-  if (!nativeBlocking && t.blockers.length)
+  if (writeBlockers && t.blockers.length)
     body = `Blocked by: ${t.blockers.map(reference).join(', ')}\n\n${body}`
   return `${body}\n\n<!-- ticket: ${t.id} -->\n`
 }
@@ -251,7 +257,22 @@ for (const id of selected.sort((a, b) =>
     console.log(milestone ? `${milestone}: ${description}` : 'Later: no milestone')
   last = t.milestone
   if (issues.has(id)) {
-    console.log(`  skip    ${id}  already #${issues.get(id)}`)
+    const issue = filed.get(id)
+    // Keep the blockers written in the text if that is how the issue was first filed.
+    const body = bodyFor(t, issue?.body.startsWith('Blocked by:'))
+    const clean = (text) => text.replaceAll('\r\n', '\n').trim()
+    const same = !issue || (clean(issue.body) === clean(body) && issue.title === t.title)
+    if (!update || same || issue.state !== 'OPEN') {
+      const why =
+        issue?.state === 'OPEN' ? (same ? '' : ', but the ticket file has changed') : ' (closed)'
+      console.log(`  skip    ${id}  already #${issues.get(id)}${why}`)
+      continue
+    }
+    if (create) {
+      const number = String(issue.number)
+      gh(['issue', 'edit', number, '--repo', repo, '--title', t.title, '--body-file', '-'], body)
+    }
+    console.log(`  ${create ? 'updated' : 'update '} ${id}  #${issue.number}  ${t.title}`)
     continue
   }
   const names = [...t.labels, ...(milestone ? [] : ['later'])]
@@ -298,4 +319,4 @@ for (const id of selected.sort((a, b) =>
   issues.set(id, Number(number))
   console.log(`  created ${id}  #${number}  ${t.title}`)
 }
-if (!create) console.log('\nThis was a preview. Add --create to file them.')
+if (!create) console.log('\nThis was a preview. Add --create to make these changes.')

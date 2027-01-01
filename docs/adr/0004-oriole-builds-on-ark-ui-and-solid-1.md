@@ -1,7 +1,7 @@
 # 4. Oriole builds on Ark UI and Solid 1
 
 Date: 2026-12-11
-Status: Accepted
+Status: Superseded by ADR 0010 on 2026-12-31. Its claim that Ark v6 renames only a few attributes was wrong.
 
 ## Context
 

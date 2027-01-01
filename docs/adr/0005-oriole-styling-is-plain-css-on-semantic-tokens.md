@@ -1,7 +1,7 @@
 # 5. Oriole styling is plain CSS on semantic tokens
 
 Date: 2026-12-11
-Status: Accepted
+Status: Accepted (amended 2026-12-31: part names are Oriole's own, ADR 0010)
 
 ## Context
 
@@ -11,7 +11,7 @@ Oriole ships to apps on many stacks and on locked-down networks that often enfor
 
 - Oriole's styles are **plain modern CSS**, one file per component, built and downleveled with **Lightning CSS** using the repo's shared browserslist query.
 - All Oriole rules live in **`@layer oriole`**, so app CSS wins without specificity fights.
-- Selectors target Ark's **`data-scope` and `data-part` attributes**, not class names.
+- Selectors target **`data-scope` and `data-part` attributes that Oriole sets itself**, not class names and not Ark's own part attributes.
 - CSS is **imported explicitly** by the app (all-in-one or per component). Oriole never injects styles at runtime.
 - Oriole reads **semantic tokens only** (`--ptp-*`, defined by `@patapsco/tokens`), never primitive tokens, raw colors or raw sizes.
 - Each component defines documented **component variables** (`--ori-<component>-<property>`) that default to semantic tokens. They are the supported way to tune one component.

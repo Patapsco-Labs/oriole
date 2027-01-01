@@ -13,7 +13,7 @@ The words this project uses, defined once. Agents and humans use these terms exa
 
 ## Components (Oriole)
 
-- **Part**: one named piece of a component (Root, Trigger, Content, Item), exposed in markup as `data-scope="<component>"` and `data-part="<part>"`. Oriole's CSS targets parts. _Avoid:_ slot, subcomponent.
+- **Part**: one named piece of a component (Root, Trigger, Content, Item), exposed in markup as `data-scope="<component>"` and `data-part="<part>"`. Oriole sets both itself (ADR 0010). Oriole's CSS targets parts. _Avoid:_ slot, subcomponent.
 - **Intent**: what an element means, set with the `intent` prop: `none`, `primary`, `success`, `warning` or `danger`. _Avoid:_ color, tone, status.
 - **Variant**: how much visual weight an element has, set with the `variant` prop: `solid`, `outline` or `minimal`. _Avoid:_ appearance, kind.
 - **Size**: an element's scale within the current density, set with the `size` prop: `md` (default) or `lg`, one step larger. There is no `sm`: nothing interactive goes below 24px.
@@ -21,7 +21,7 @@ The words this project uses, defined once. Agents and humans use these terms exa
 - **Density**: how tightly controls are spaced and sized (`compact` or `comfortable`), switched with `data-ptp-density` on any element. Compact is the default. _Avoid:_ spacing mode, scale.
 - **Component variable**: a CSS variable Oriole defines for one component, named `--ori-<component>-<property>`, that defaults to a semantic token and is the documented way to tune that component.
 - **Styling contract**: the hooks app CSS may rely on: part names (`data-scope`/`data-part`), `data-intent`/`data-variant`/`data-size`, component variables and `@layer oriole`. Renaming any of them is a breaking change.
-- **Anatomy list**: the declared part names of one component: Ark's for Ark-based components, `createAnatomy` from `@zag-js/anatomy` for Oriole's composites. CSS, docs and the styling-contract check read it. _Avoid:_ part map, slots.
+- **Anatomy list**: the declared part names of one component, written with Oriole's internal `defineParts` in an `anatomy.ts` beside it. The component's markup, CSS, docs and the styling-contract check read it. _Avoid:_ part map, slots.
 - **Prop layer**: a component's prop-driven API (`<Dialog title="..." />`), built from its parts. Change callbacks receive the value first and Ark's details second.
 - **Parts layer**: a component's styled parts, exported under the component's name (`Dialog.Root`, `Dialog.Content`) as the escape hatch for layouts the prop layer doesn't cover. Callbacks keep Ark's signatures.
 - **Portal target**: the element overlays render into, set for a subtree with `OrioleProvider` (nearest provider wins; AppShell provides itself), `document.body` otherwise. Separate `render()` roots such as map popups need their own provider. Anything fullscreened must contain AppShell's banner; a map maximizes inside AppShell rather than going fullscreen on its own.

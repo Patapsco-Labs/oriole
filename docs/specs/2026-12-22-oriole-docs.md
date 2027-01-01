@@ -2,7 +2,7 @@
 
 # Spec: Oriole docs site
 
-Status: Approved 2026-12-22, amended 2026-12-30 (Oriole has its own repository; ADR 0008). Decisions come from a grilling session. Replaces the docs site section of the Oriole spec (2026-12-11) and v0.1 backlog ticket 15. ADRs: 0002, 0004, 0005. Reference: the OVHcloud Design System docs (https://ovh.github.io/design-system/latest/), a custom Vite app on Ark UI with a similar design.
+Status: Approved 2026-12-22, amended 2026-12-30 (Oriole has its own repository; ADR 0008) and 2026-12-31 (Solid 2 and TypeScript 7.1; ADRs 0001 and 0010). Decisions come from a grilling session. Replaces the docs site section of the Oriole spec (2026-12-11) and v0.1 backlog ticket 15. ADRs: 0001, 0002, 0005, 0010. Reference: the OVHcloud Design System docs (https://ovh.github.io/design-system/latest/), a custom Vite app on Ark UI with a similar design.
 
 ## Problem Statement
 
@@ -61,7 +61,7 @@ Raven gets its own docs site later, in its own repository. This spec keeps the r
 **App**
 
 - A client-side Vite and Solid app. No prerendering or server rendering.
-- Solid 1.9, so **Solid Router 1.x**. Solid Router 2 requires Solid 2.
+- Solid 2 with **Solid Router 2**.
 - v0.1 uses only v0.1 Oriole components. Collapsible makes the sidebar groups. There are no tabs: each component is one scrolling page.
 
 **Deep links**
@@ -76,7 +76,7 @@ Raven gets its own docs site later, in its own repository. This spec keeps the r
 
 - Each component has one MDX file with a description, when to use it, do and don't, examples, and keyboard and accessibility notes. Everything else is generated.
 - Page order: description, first example, usage guidance, more examples, props, parts and data attributes, component variables, keyboard and accessibility.
-- MDX compiles to JSX with `@mdx-js/rollup` and is then compiled by the Solid plugin. Tested on 2026-12-22 with Solid 1.9, Vite 8 and MDX 3: this works, but only when **every HTML tag MDX can produce is mapped to a component**. Overriding just one tag fails with "Comp is not a function", because MDX leaves the others as strings, which Solid can't call. The site kit owns that full map. Don't use the `solid-jsx` package, which was last published in 2023. Tables need `remark-gfm`.
+- MDX compiles to JSX with `@mdx-js/rollup` and is then compiled by the Solid plugin. Tested on 2026-12-31 with Solid 2.0.6, Vite 8 and MDX 3: this works, with a story rendered inside the page, but only when **every HTML tag MDX can produce is mapped to a component**. Overriding just one tag fails with "Comp is not a function", because MDX leaves the others as strings, which Solid can't call. The site kit owns that full map. Don't use the `solid-jsx` package, which was last published in 2023. Tables need `remark-gfm`.
 
 **Examples**
 
@@ -90,7 +90,7 @@ Raven gets its own docs site later, in its own repository. This spec keeps the r
 **Generated reference**
 
 - **Props:** TypeDoc JSON from the component's types and doc comments. Inherited native attributes collapse to one line with the element's name.
-- **TypeScript version:** TypeDoc 0.28 supports TypeScript up to 6.0 and crashes on 7 (tested 2026-12-22). The repo is therefore pinned to TypeScript 6 (ADR 0001), so the docs app needs no compiler of its own.
+- **TypeScript version:** TypeDoc 0.28 supports TypeScript up to 6.0 and crashes on 7 (tested 2026-12-31). The repo uses TypeScript 7.1, so the docs app has its own TypeScript 6 dev dependency that only TypeDoc uses (ADR 0001). Checked on a Solid 2 component that type-checks with 7.1.
 - **Parts and data attributes:** from the component's anatomy list.
 - **Component variables:** `--ori-*` names and defaults from the component's CSS.
 - **Tokens:** from the token package's source, showing both themes.

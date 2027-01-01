@@ -69,11 +69,11 @@ Not in a milestone yet.
 
 ## Done
 
-01 (tokens pipeline) and 18 (TypeScript 6). 15 was replaced by the docs site tickets.
+01 (tokens pipeline) and 18 (TypeScript 6, since replaced by 7.1 in ADR 0001). 15 was replaced by the docs site tickets.
 
 ## Filing issues
 
-`node scripts/file-tickets.mjs 1 2` previews milestones 1 and 2. Add `--create` to file them on GitHub. File a milestone when you are about to start it, then delete its ticket files and its table above: from then on, the issues are the source of truth.
+`node scripts/file-tickets.mjs 1 2` previews milestones 1 and 2. Add `--create` to file them on GitHub. If you change a ticket file after filing it, `--update` previews the changed issues and `--update --create` rewrites them, replacing any edits made on GitHub. Once work on a milestone starts, delete its ticket files and its table above: from then on, the issues are the source of truth.
 
 ## Not ticketed yet
 

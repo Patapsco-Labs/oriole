@@ -21,9 +21,9 @@ The spike doesn't need the layout. Use the page's title, first example and props
 
 ## Acceptance criteria
 
-- [ ] Private app `apps/oriole-docs` on Vite, Solid 1.9 and Solid Router 1.x
+- [ ] Private app `apps/oriole-docs` on Vite, Solid 2 and Solid Router 2
 - [ ] An MDX page renders headings, links, lists, code and a table, using a tag map that covers every HTML tag MDX can produce; a test fails if a tag is missing
 - [ ] A Button story renders on that page through the Storybook Solid adapter's `composeStories`, with no Storybook running, and its click handler works
-- [ ] TypeDoc produces JSON for Button's props using the repo's TypeScript 6
+- [ ] TypeDoc produces JSON for Button's props, using a TypeScript 6 dev dependency that belongs to the docs app and nothing else; the rest of the repo stays on 7.1
 - [ ] After the build, the page opens and refreshes at its direct address on a plain static server, both at the root and under a subpath
 - [ ] If `composeStories` or MDX can't be made to work, stop and record why in the PR, with plain TSX pages as the proposed fallback

@@ -22,14 +22,17 @@ Page: [`docs/design/menu.html`](../../design/menu.html) · Picture: [`menu.png`]
 - **States:** highlighted is `surface-hover`, checked is `surface-selected` with `primary-text`, disabled is 50% opacity.
 - **Destructive items** use `danger-text` and highlight with `danger-subtle`. Put them last, after a separator.
 
-Start from the page's Menu `<style>` block. It uses one part Ark doesn't have, `item-shortcut`: extend Ark's menu anatomy with it (`extendWith`) so the styling-contract check passes.
+Start from the page's Menu `<style>` block. `item-shortcut` is Oriole's own part, so list it in the menu's `defineParts`.
+
+**Ark v6 needs the items inside `Menu.List`,** inside `Menu.Content`. Without it, the mouse works but the arrow keys and Enter do nothing. Submenus need their own `Menu.List` too.
 
 ## Acceptance criteria
 
 - [ ] Menu on Ark's Menu with item, separator, group label and submenu parts; prop layer for the common case
 - [ ] Right-click (context) trigger; keyboard shortcut labels; danger-intent items
 - [ ] Renders through the portal target; works inside a fullscreen container
-- [ ] Stories, interaction tests including keyboard navigation, axe clean
+- [ ] The prop layer adds `Menu.List` itself, and the parts layer exports it
+- [ ] Stories, interaction tests including arrow keys, Enter, Escape and opening a submenu with the right arrow, axe clean
 - [ ] Checkable items, using Ark’s checkbox item
 - [ ] Looks like `docs/design/menu.html` in dark and light, compact and comfortable; any difference is explained in the PR
 - [ ] Menu has its docs page, and a test shows a menu opened in a docs example follows the chosen theme

@@ -13,7 +13,7 @@ Status: early development. Nothing is on npm yet.
 
 ## Development
 
-Needs Node 22 or later and pnpm.
+Needs Node 22.12 or later and pnpm.
 
 ```sh
 pnpm install

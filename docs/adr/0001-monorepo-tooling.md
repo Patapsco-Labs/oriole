@@ -1,7 +1,7 @@
 # 1. Monorepo tooling
 
 Date: 2026-12-11
-Status: Accepted (amended 2026-12-30: TypeScript 6 pin, scope)
+Status: Accepted (amended 2026-12-30: scope; amended 2026-12-31: TypeScript 7.1)
 
 ## Context
 
@@ -15,7 +15,8 @@ Oriole ships as several small packages that depend on each other (tokens, icons,
 - **Biome** for linting and formatting (one tool, fast, no plugin sprawl).
 - **Vitest** for unit tests and Vitest browser mode for component tests.
 - Shared TypeScript settings in `tsconfig.base.json`, strict mode on.
-- **TypeScript is pinned to 6.0** (`~6.0.3`). TypeDoc, which generates the docs site's props tables, crashes on 7 (tested 2026-12-22 with TypeDoc 0.28.20). Revisit when TypeDoc supports 7, and at the latest during the move to Solid 2.
+- **TypeScript 7.1** (`~7.1.2`) for everything except one tool. TypeDoc, which generates the docs site's props tables, crashes on TypeScript 7 (0.28.20, tested 2026-12-31). The docs app therefore has its own TypeScript 6 dev dependency, used only by TypeDoc. Remove it when TypeDoc supports 7.1.
+- Biome has its own parser and doesn't use the TypeScript package, so its version is independent.
 - Packages publish under the `@patapsco` npm scope, MIT licensed.
 
 ## Consequences

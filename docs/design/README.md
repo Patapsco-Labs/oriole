@@ -17,7 +17,7 @@ How Oriole should look. One page per component, linked from its ticket. Open the
 
 ## How to use a page
 
-- **Start from its CSS.** The page's first `<style>` blocks are the component's styles, already written for Oriole: Ark's part names, `@layer oriole`, semantic `--ptp-*` tokens and `--ori-*` variables. Copy them into the component and adjust. Blocks marked `data-from` belong to another component.
+- **Start from its CSS.** The page's first `<style>` blocks are the component's styles, already written for Oriole: Oriole's own part names (ADR 0010), `@layer oriole`, semantic `--ptp-*` tokens and `--ori-*` variables. Copy them into the component and adjust. Blocks marked `data-from` belong to another component.
 - **Copy the parts, not the markup.** The markup inside `<template>` is static. Ark supplies the behavior, hidden inputs, roles and positions. Inline styles stand in for positions Ark sets.
 - **Ignore `data-demo`.** It forces a hover or focus style so the picture can show it.
 - **Match all four panes:** dark and light, compact and comfortable.
