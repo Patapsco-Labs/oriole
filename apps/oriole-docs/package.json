@@ -4,8 +4,9 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "vite build && node scripts/copy-page-shell.mjs && pnpm run build:props",
+    "build": "vite build && pnpm run build:props",
     "build:props": "typedoc --options typedoc.json",
+    "dev": "vite",
     "typecheck": "pnpm --workspace-root exec tsc -p apps/oriole-docs/tsconfig.json",
     "test": "vitest run"
   },
@@ -28,6 +29,7 @@
     "remark-gfm": "^4.0.1",
     "typedoc": "0.28.20",
     "typescript": "~6.0.3",
+    "unpdf": "^3.1.1",
     "vite": "^8.4.6",
     "vitest": "^5.1.2"
   }

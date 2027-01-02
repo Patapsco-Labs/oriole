@@ -26,6 +26,12 @@ Run Storybook (blocking dev server):
 pnpm storybook        # http://localhost:6006
 ```
 
+Run the docs site (builds dependencies first, then a blocking dev server):
+
+```sh
+pnpm docs:dev         # http://localhost:5173
+```
+
 The story browser tests need Playwright browsers once:
 
 ```sh

@@ -12,6 +12,7 @@
     "format": "biome check --write .",
     "check": "biome check . && turbo run typecheck test build",
     "changeset": "changeset",
+    "docs:dev": "turbo run build --filter=oriole-docs^... && pnpm --filter oriole-docs dev",
     "version-packages": "changeset version",
     "release": "turbo run build && changeset publish",
     "storybook": "turbo run build --filter @patapsco/oriole && storybook dev -p 6006",

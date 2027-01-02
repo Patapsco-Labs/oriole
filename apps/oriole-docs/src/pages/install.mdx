@@ -1,0 +1,29 @@
+---
+title: Install
+category: Getting started
+order: 10
+---
+
+# Install
+
+Add Oriole and its design tokens to your app. Oriole publishes under the
+`next` tag while Ark UI v6 is in prerelease:
+
+```sh
+pnpm add @patapsco/oriole@next @patapsco/tokens
+```
+
+Import the token and font stylesheets once, near your app's entry:
+
+```ts
+import '@patapsco/tokens/tokens.css'
+import '@patapsco/tokens/fonts.css'
+```
+
+Each component ships its own stylesheet — import the ones you use:
+
+```ts
+import '@patapsco/oriole/button.css'
+```
+
+Then render the component. The [Button](/components/button/) page shows `<Button>` in use.

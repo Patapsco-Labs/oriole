@@ -28,6 +28,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox webkit
       - run: pnpm check
+      - uses: actions/upload-artifact@v4
+        with:
+          name: oriole-docs
+          path: apps/oriole-docs/dist/
+          if-no-files-found: error
 
   changeset:
     if: github.event_name == 'pull_request'

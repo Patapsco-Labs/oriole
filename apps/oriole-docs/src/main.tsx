@@ -2,21 +2,22 @@ import './site.css'
 import '@patapsco/tokens/tokens.css'
 import '@patapsco/tokens/fonts.css'
 import '@patapsco/oriole/button.css'
-import { createRouter } from '@solidjs/router'
-import { render } from '@solidjs/web'
-import { ButtonPage } from './pages/button-page'
+import '@patapsco/oriole/collapsible.css'
+import '@patapsco/oriole/divider.css'
+import '@patapsco/oriole/icon.css'
+import '@patapsco/oriole/switch.css'
+import { site } from './site'
+import { renderSite } from './site-kit/site-router'
 
 const mount = document.getElementById('app')
 if (mount) {
-  const Router = createRouter({
-    // The shell marker records where this copy sits relative to the site
-    // root, so the same build works at a domain root or any subpath.
-    base: decodeURIComponent(
-      new URL(mount.dataset.siteRoot ?? './', window.location.href).pathname,
-    ),
-    // Links between docs pages need the link attribute; section links stay native.
-    explicitLinks: true,
-    routes: [{ path: ['/', '/components/button/'], component: ButtonPage }],
+  void renderSite(mount, site).catch(() => {
+    // The shell's own status node is still mounted when the first page's
+    // chunk could not load — turn it into the alert.
+    const status = mount.querySelector('[data-docs-loading]')
+    if (status) {
+      status.setAttribute('role', 'alert')
+      status.textContent = 'Could not load this page. Reload to try again.'
+    }
   })
-  render(() => <Router />, mount)
 }
