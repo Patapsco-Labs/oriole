@@ -163,6 +163,16 @@ async function checkSiteAt(base: string) {
   expect(icon.status()).toBe(200)
   expect(icon.headers()['content-type']).toContain('image/svg+xml')
 
+  // The header mark is the same deployed favicon asset, decorative (empty
+  // alt) and mount-depth-aware like every other site URL.
+  const logo = page.getByRole('banner').locator('img')
+  await logo.waitFor({ timeout: 2000 })
+  await expect
+    .poll(() => logo.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0))
+    .toBe(true)
+  expect(await logo.getAttribute('alt')).toBe('')
+  expect(await logo.evaluate((el: HTMLImageElement) => el.src)).toBe(`${base}favicon.svg`)
+
   // Page content: lede, usage list, example code, props table, links.
   const items = await page.getByRole('listitem').allTextContents()
   expect(items.join(' ')).toContain('primary')

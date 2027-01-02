@@ -148,7 +148,10 @@ export function SiteLayout(props: {
             ref={(el) => (menuButton = el)}
           />
         </span>
-        <b>{props.site.title}</b>
+        <b>
+          <img src={new URL(props.site.logoPath, props.root).href} alt="" />
+          {props.site.title}
+        </b>
         <span data-docs-version>v{props.site.version}</span>
         <Divider orientation="vertical" />
         <Switch

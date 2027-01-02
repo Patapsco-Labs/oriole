@@ -75,8 +75,8 @@ Opening files directly from disk (`file://`) is not supported.
 - `dist/button-props.json` — TypeDoc JSON for `ButtonProps`, produced by the
   app's own TypeScript 6 (TypeDoc 0.28 crashes on TypeScript 7; ADR 0001).
   Only TypeDoc uses it; everything else stays on the repo's TypeScript 7.1.
-- `public/favicon.svg` — a simple "O" glyph drawn for this app; the repo has
-  no logo asset to reuse.
+- `public/favicon.svg` — Oriole's brand mark, shared by the header and the
+  browser tab (the header renders the same deployed asset).
 - `tests/site.test.ts` — the built-site seam: a plain `node:http` server over
   `dist/` plus Playwright Chromium, exercised at `/`, `/preview/oriole/` and
   an encoded mount, across widths and both themes.

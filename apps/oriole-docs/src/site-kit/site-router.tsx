@@ -24,6 +24,8 @@ export interface SiteDefinition {
   readonly title: string
   /** Published package version the docs describe. */
   readonly version: string
+  /** Brand mark shown beside the title in the header, relative to the deployed site root. */
+  readonly logoPath: string
   /** Path of the page also served at the site root. */
   readonly homePath: string
   /** Every discovered page, sorted by `order`. */

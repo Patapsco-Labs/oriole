@@ -41,7 +41,16 @@
   }
 
   [data-docs-header] b {
+    display: flex;
+    align-items: center;
+    gap: var(--ptp-space-2);
     font-size: var(--ptp-text-lg);
+  }
+
+  [data-docs-header] b img {
+    flex: none;
+    inline-size: var(--ptp-icon-size);
+    block-size: var(--ptp-icon-size);
   }
 
   [data-docs-version] {
@@ -180,11 +189,13 @@
     }
 
     [data-docs-header] {
-      gap: var(--ptp-space-2);
+      gap: var(--ptp-space-1);
     }
 
     [data-docs-header] b {
       flex: 1;
+      /* Logo-plus-wordmark got tight next to the switches at 320px. */
+      gap: var(--ptp-space-1);
     }
 
     main article {

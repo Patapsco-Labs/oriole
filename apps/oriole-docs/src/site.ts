@@ -12,6 +12,7 @@ const content = import.meta.glob<{ default: PageContent }>('./pages/**/*.mdx', {
 /** Everything the site kit needs to render this site. */
 export const site: SiteDefinition = {
   title: 'Oriole',
+  logoPath: 'favicon.svg',
   version: oriolePackage.version,
   homePath: '/components/button/',
   pages: pages.map((page) => {
