@@ -1,8 +1,39 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
+import { dirname, relative, resolve, sep } from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { parseSync } from 'vite'
 import { expect, it } from 'vitest'
 import manifest from '../package.json'
 import builds from '../tsdown.config'
+
+const dist = new URL('../dist/', import.meta.url)
+const src = new URL('../src/', import.meta.url)
+
+function styleSelectors(css: string, name: string) {
+  const scope = `[data-scope="${name}"]`
+  return css
+    .split('\n')
+    .map((line) => line.trim())
+    .filter((line) => line.startsWith(scope))
+    .sort()
+}
+
+function runtimeImports(file: string, code: string) {
+  const { program, errors } = parseSync(file, code)
+  expect(errors, file).toEqual([])
+  return program.body.flatMap((node) => {
+    if (node.type !== 'ImportDeclaration' || node.importKind === 'type') return []
+    if (
+      node.specifiers.length > 0 &&
+      node.specifiers.every(
+        (specifier) => specifier.type === 'ImportSpecifier' && specifier.importKind === 'type',
+      )
+    )
+      return []
+    return [node.source.value]
+  })
+}
 
 it('renders root and component exports when worker and browser are active', () => {
   const output = execFileSync(
@@ -32,7 +63,7 @@ it('renders root and component exports when worker and browser are active', () =
   expect(markup).toMatch(/<button[^>]*>Subpath entry<\/button>/)
 })
 
-const componentNames = readdirSync(new URL('../src/', import.meta.url), { withFileTypes: true })
+const componentNames = readdirSync(src, { withFileTypes: true })
   .filter((entry) => entry.isDirectory() && entry.name !== 'internal')
   .map(({ name }) => name)
   .sort()
@@ -66,7 +97,6 @@ it('builds and exports every component folder', () => {
 })
 
 it('ships the listed component CSS files and includes them in styles.css', () => {
-  const dist = new URL('../dist/', import.meta.url)
   expect(
     readdirSync(dist)
       .filter((file) => file.endsWith('.css'))
@@ -74,8 +104,67 @@ it('ships the listed component CSS files and includes them in styles.css', () =>
   ).toEqual(['styles.css', ...componentNames.map((name) => `${name}.css`)].sort())
   const styles = readFileSync(new URL('styles.css', dist), 'utf8')
   for (const name of componentNames) {
-    expect(styles, `${name} rules missing from styles.css`).toContain(`[data-scope="${name}"]`)
+    const css = readFileSync(new URL(`${name}.css`, dist), 'utf8')
+    const expected = styleSelectors(css, name)
+    expect(expected, `${name}.css must contain its own rules`).not.toHaveLength(0)
+    expect(styleSelectors(styles, name), `${name} rules in styles.css`).toEqual(expected)
   }
+})
+
+it('ignores type-only imports when checking component style dependencies', () => {
+  expect(
+    runtimeImports(
+      'component.tsx',
+      `
+    import type { ButtonProps } from '../button'
+    import { type PanelProps } from '../panel'
+    import { Icon, type IconSource } from '../icon'
+    import '../divider'
+  `,
+    ),
+  ).toEqual(['../icon', '../divider'])
+})
+
+it.each(componentNames)('ships standalone %s styles with its runtime component imports', (name) => {
+  const srcPath = fileURLToPath(src)
+  const dependencies = new Set<string>()
+  for (const entry of readdirSync(new URL(`${name}/`, src), {
+    recursive: true,
+    withFileTypes: true,
+  })) {
+    if (
+      !entry.isFile() ||
+      !/\.tsx?$/.test(entry.name) ||
+      /\.(?:d|test|stories)\.tsx?$/.test(entry.name)
+    )
+      continue
+    const file = resolve(entry.parentPath, entry.name)
+    for (const specifier of runtimeImports(file, readFileSync(file, 'utf8'))) {
+      if (!specifier.startsWith('.')) continue
+      const [dependency] = relative(srcPath, resolve(dirname(file), specifier)).split(sep)
+      if (dependency && dependency !== name && componentNames.includes(dependency))
+        dependencies.add(dependency)
+    }
+  }
+  const css = readFileSync(new URL(`${name}.css`, dist), 'utf8')
+  for (const dependency of dependencies) {
+    const dependencyCss = readFileSync(new URL(`${dependency}.css`, dist), 'utf8')
+    const expected = styleSelectors(dependencyCss, dependency)
+    expect(expected, `${dependency}.css must contain its own rules`).not.toHaveLength(0)
+    expect(styleSelectors(css, dependency), `${name}.css is missing ${dependency} rules`).toEqual(
+      expected,
+    )
+  }
+})
+
+it('documents all package exports in the README export table', () => {
+  const readme = readFileSync(new URL('../README.md', import.meta.url), 'utf8')
+  const table = readme.split(/^## Exports\s*$/m)[1]?.split(/^## /m)[0] ?? ''
+  const documented = Array.from(table.matchAll(/^\|\s*`([^`]+)`\s*\|/gm), ([, path]) => path).sort()
+  const exported = Object.keys(manifest.exports)
+    .map((subpath) => `${manifest.name}${subpath.slice(1)}`)
+    .sort()
+  expect(documented).toEqual(exported)
 })
 
 it('makes button.css self-contained for the loader icon it draws, without duplicating icon styles in styles.css', () => {

@@ -2,35 +2,29 @@ import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import browserslist from 'browserslist'
-import { browserslistToTargets, transform } from 'lightningcss'
+import { browserslistToTargets, bundle, bundleAsync } from 'lightningcss'
+import { componentNames } from './components.mjs'
 
-const components = ['button', 'collapsible', 'divider', 'icon', 'panel', 'switch']
-// Standalone sheets a component needs inlined before its own CSS, since an app
-// may import only e.g. `button.css`. The combined bundle concatenates each
-// source once, so nothing is duplicated there.
-const styleDependencies = new Map([
-  ['button', ['icon']],
-  ['collapsible', ['icon']],
-])
 const root = fileURLToPath(new URL('..', import.meta.url))
+const src = join(root, 'src')
+const dist = join(root, 'dist')
 const targets = browserslistToTargets(browserslist(undefined, { path: root }))
 
-mkdirSync(join(root, 'dist'), { recursive: true })
+mkdirSync(dist, { recursive: true })
 
-const sources = new Map(
-  components.map((name) => [name, readFileSync(join(root, 'src', name, `${name}.css`))]),
-)
-
-for (const [name, code] of sources) {
-  const dependencies = styleDependencies.get(name) ?? []
-  const input = Buffer.concat([
-    ...dependencies.flatMap((dependency) => [sources.get(dependency), Buffer.from('\n')]),
-    code,
-  ])
-  const { code: out } = transform({ filename: `${name}.css`, code: input, targets })
-  writeFileSync(join(root, 'dist', `${name}.css`), out)
+for (const name of componentNames) {
+  const { code } = bundle({ filename: join(src, name, `${name}.css`), targets })
+  writeFileSync(join(dist, `${name}.css`), code)
 }
 
-const combined = Buffer.concat([...sources.values()].flatMap((code) => [code, Buffer.from('\n')]))
-const { code: bundle } = transform({ filename: 'styles.css', code: combined, targets })
-writeFileSync(join(root, 'dist', 'styles.css'), bundle)
+// One virtual entry lets Lightning CSS inline shared imports only once.
+const filename = join(src, 'styles.css')
+const imports = componentNames.map((name) => `@import "./${name}/${name}.css";`).join('\n')
+const { code } = await bundleAsync({
+  filename,
+  targets,
+  resolver: {
+    read: (file) => (file === filename ? imports : readFileSync(file, 'utf8')),
+  },
+})
+writeFileSync(join(dist, 'styles.css'), code)
