@@ -1,3 +1,5 @@
+@import "../icon/icon.css";
+
 @layer oriole {
   [data-scope="collapsible"][data-part="trigger"] {
     display: flex;

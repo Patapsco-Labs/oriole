@@ -1,15 +1,15 @@
 import { defineConfig } from 'tsdown'
 import solid from 'unplugin-solid/rolldown'
+import { componentNames } from './scripts/components.mjs'
 
 const entry = {
   index: 'src/index.ts',
-  button: 'src/button/index.ts',
-  collapsible: 'src/collapsible/index.ts',
-  divider: 'src/divider/index.ts',
-  icon: 'src/icon/index.ts',
-  panel: 'src/panel/index.ts',
-  provider: 'src/provider.ts',
-  switch: 'src/switch/index.ts',
+  ...Object.fromEntries(
+    Object.entries({
+      ...Object.fromEntries(componentNames.map((name) => [name, `src/${name}/index.ts`])),
+      provider: 'src/provider.ts',
+    }).sort(),
+  ),
 }
 
 export default defineConfig([

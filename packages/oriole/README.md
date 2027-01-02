@@ -120,6 +120,7 @@ The parts layer exposes `Collapsible.Root`, `RootProvider`, `Trigger`, `Indicato
 | `@patapsco/oriole/icon.css`        | Icon styles only                                  |
 | `@patapsco/oriole/panel.css`       | Panel styles only                                 |
 | `@patapsco/oriole/switch.css`      | Switch styles only                                |
+| `@patapsco/oriole/package.json`    | Package metadata                                  |
 
 JavaScript entries offer uncompiled JSX (`solid`), a precompiled browser build (`browser`), and a server build (`worker` and `node`). CSS is plain CSS in `@layer oriole`, targeted at `data-scope`/`data-part` — it is imported explicitly and never injected at runtime.
 
@@ -162,7 +163,11 @@ pnpm storybook                         # Storybook on http://localhost:6006 (blo
 
 The preview ships the built CSS, so after editing component styles run `pnpm turbo run build --filter @patapsco/oriole` again to refresh it.
 
-New components get a folder under `src/` and must be registered for the JavaScript builds, the CSS build and the package exports — the packaging tests enforce it.
+New components get a folder under `src/`, with an `index.ts` and a stylesheet named after the folder. The JavaScript and CSS builds discover the folder automatically.
+
+1. Add a CSS `@import` for each component whose styles it uses (for example, `@import "../icon/icon.css";`).
+2. Re-export the component from `src/index.ts` and add its JavaScript and CSS subpaths to `package.json`.
+3. List the new subpaths in the export table.
 
 ### Component internals
 
