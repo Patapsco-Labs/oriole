@@ -25,8 +25,26 @@ export type CollapsibleOpenChangeDetails = ArkCollapsible.OpenChangeDetails
 export interface CollapsibleProps
   extends Omit<JSX.HTMLAttributes<HTMLDivElement>, 'id'>,
     Pick<ArkCollapsible.RootProps, 'id' | 'open' | 'defaultOpen' | 'disabled'> {
+  /** The machine id; Ark derives the trigger and content ids from it. */
+  id?: ArkCollapsible.RootProps['id']
+  /** The controlled open state; an explicit `open` wins over `defaultOpen`. */
+  open?: ArkCollapsible.RootProps['open']
+  /**
+   * Open on mount, uncontrolled.
+   * @default false
+   */
+  defaultOpen?: ArkCollapsible.RootProps['defaultOpen']
+  /**
+   * Disabled groups cannot be opened; the trigger renders a disabled button.
+   * @default false
+   */
+  disabled?: ArkCollapsible.RootProps['disabled']
+  /** Text direction, forwarded to every part and overriding Ark's locale direction. */
+  dir?: JSX.HTMLAttributes<HTMLDivElement>['dir']
   /** The trigger row's label: text or non-interactive markup. Required. */
   trigger: JSX.Element
+  /** The content revealed while open. */
+  children?: JSX.Element
   /** Receives the next open value followed by Ark's details. */
   onOpenChange?: ((open: boolean, details: CollapsibleOpenChangeDetails) => void) | undefined
 }

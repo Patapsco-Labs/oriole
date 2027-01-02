@@ -9,20 +9,61 @@ import { parts } from './anatomy'
 export interface ButtonBaseProps
   extends JSX.ButtonHTMLAttributes<HTMLButtonElement>,
     OrioleVisualProps {
+  /**
+   * Semantic intent.
+   * @default "none"
+   */
+  intent?: OrioleVisualProps['intent']
+  /**
+   * Visual weight.
+   * @default "solid"
+   */
+  variant?: OrioleVisualProps['variant']
+  /**
+   * Control size relative to density.
+   * @default "md"
+   */
+  size?: OrioleVisualProps['size']
   /** Decorative icon before the label; replaced by the loader while loading. */
   startIcon?: IconSource
   /** Decorative icon after the label. */
   endIcon?: IconSource
-  /** Block activation and show the loader without taking the button out of the tab order. */
+  /**
+   * Block activation and show the loader without taking the button out of the
+   * tab order: `loading` sets `aria-busy` and `aria-disabled` while the
+   * button stays focusable.
+   * @default false
+   */
   loading?: boolean
+  /**
+   * Native `type`; Oriole keeps the safe `button` so it never submits a form
+   * by accident.
+   * @default "button"
+   */
+  type?: JSX.ButtonHTMLAttributes<HTMLButtonElement>['type']
 }
 
 /**
  * Native button attributes and Oriole styling. An icon-only button
  * (`iconOnly`) is square and must name itself with `aria-label`.
+ * @remarks `iconOnly` requires `aria-label`.
  */
 export type ButtonProps = ButtonBaseProps &
-  ({ iconOnly?: false } | { iconOnly: true; 'aria-label': string })
+  (
+    | {
+        /**
+         * Labeled button: the content is its accessible name.
+         * @default false
+         */
+        iconOnly?: false
+      }
+    | {
+        /** Square icon-only button; must name itself with `aria-label`. */
+        iconOnly: true
+        /** Accessible name, required on an icon-only button. */
+        'aria-label': string
+      }
+  )
 
 /** Run an action with a native button. Defaults to `type="button"`. */
 export function Button(props: ButtonProps) {

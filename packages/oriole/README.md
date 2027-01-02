@@ -130,12 +130,8 @@ The precompiled browser build supports hydration with the precompiled server bui
 
 Each component exposes the documented `--ori-*` tuning hooks, each defaulting to a semantic token:
 
-- `--ori-button-gap` — gap between children (default `calc(var(--ptp-space) * 1.5)`)
-- `--ori-button-height` — control height (default `--ptp-control-height-md`, `--ptp-control-height-lg` at `size="lg"`)
-- `--ori-button-padding-x` — horizontal padding (default `calc(var(--ptp-space) * 2.5)`, `--ptp-space-4` at `size="lg"`)
-- `--ori-button-radius` — corner radius (default `--ptp-radius`)
-- `--ori-collapsible-trigger-height` — minimum trigger height (default `--ptp-control-height-md`)
-- `--ori-collapsible-indent` — content inline-start padding (default `--ptp-space-8`, 32px)
+- Button — see the [docs site](https://patapsco-labs.github.io/oriole/components/button/#variables)
+- Collapsible — see the [docs site](https://patapsco-labs.github.io/oriole/components/collapsible/#variables)
 - `--ori-icon-size` — icon width and height (default `--ptp-icon-size`, or `--ptp-icon-size-lg` at `size="lg"`)
 - `--ori-panel-background` — panel fill (default `--ptp-color-surface`)
 - `--ori-panel-radius` — panel corner radius (default `--ptp-radius`)

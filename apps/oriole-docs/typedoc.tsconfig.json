@@ -5,5 +5,9 @@
     "jsxImportSource": "@solidjs/web",
     "noEmit": true
   },
-  "include": ["../../packages/oriole/src/button/button.tsx"]
+  "include": ["../../packages/oriole/src/**/*.ts", "../../packages/oriole/src/**/*.tsx"],
+  "exclude": [
+    "../../packages/oriole/src/**/*.test.ts",
+    "../../packages/oriole/src/**/*.stories.tsx"
+  ]
 }

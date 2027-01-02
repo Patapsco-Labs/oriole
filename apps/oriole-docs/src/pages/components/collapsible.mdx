@@ -1,0 +1,47 @@
+---
+title: Collapsible
+category: Components
+order: 30
+---
+
+import Reference from 'virtual:docs-reference/Collapsible'
+
+# Collapsible
+
+Shows or hides content under a full-width trigger row: chevron indicator,
+label text and collapsible content.
+
+## Usage
+
+- Use Collapsible for secondary content tucked behind a labeled row — nav
+  groups, filter sections, settings blocks.
+- Don't use it for actions or information that must always be visible.
+- Give `trigger` a short text label; `children` is the revealed content.
+
+Controlled and uncontrolled:
+
+```tsx
+const [open, setOpen] = createSignal(false)
+
+<Collapsible open={open()} onOpenChange={setOpen} trigger="Layers">
+  <a href="#roads">Roads</a>
+</Collapsible>
+
+<Collapsible defaultOpen trigger="Actions">
+  <a href="#button">Button</a>
+</Collapsible>
+```
+
+An explicit `open` always wins over `defaultOpen`. `onOpenChange` receives
+the next open value first and Ark's details second.
+
+<Reference />
+
+## Keyboard and accessibility
+
+- The trigger is a native button: `Enter` or `Space` toggles the group, and
+  `aria-expanded` announces its state.
+- A native `dir` on the root is forwarded to the trigger, indicator and
+  content parts, overriding the direction Ark takes from its `LocaleProvider`
+  (LTR by default) — so RTL works by setting `dir` or by wrapping the subtree
+  in `LocaleProvider`.

@@ -6,6 +6,7 @@
     align-items: center;
     gap: var(--ptp-space-2);
     inline-size: 100%;
+    /* @description Minimum trigger height. */
     min-block-size: var(--ori-collapsible-trigger-height, var(--ptp-control-height-md));
     padding-block: 0;
     padding-inline: var(--ptp-space-2);
@@ -46,6 +47,7 @@
   /* The content keeps Ark's hidden mechanics: no display, no persistent
      overflow and no fixed height, so it always takes its natural size. */
   [data-scope="collapsible"][data-part="content"] {
+    /* @description Content inline-start padding. */
     padding-inline-start: var(--ori-collapsible-indent, var(--ptp-space-8));
   }
 

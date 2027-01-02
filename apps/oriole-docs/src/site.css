@@ -60,6 +60,11 @@
     overflow-x: auto;
   }
 
+  /* Only the generated reference's Default column reads right-aligned. */
+  [data-docs-reference-default] {
+    text-align: right;
+  }
+
   /* Focusable scroll regions need a visible focus ring. */
   pre:focus-visible,
   [data-docs-table-scroll]:focus-visible {

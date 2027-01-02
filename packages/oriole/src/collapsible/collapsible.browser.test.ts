@@ -138,6 +138,14 @@ describe('Collapsible Design story', () => {
 
       // Disabled: half opacity, not-allowed cursor, real disabled button.
       expect(disabledRoot).toHaveAttribute('data-disabled')
+      // The generated reference lists data-state and data-disabled for every
+      // part — the Disabled row shows both together on all four. (The open
+      // content's data-state is transient by Zag's design and not claimed.)
+      for (const name of ['root', 'trigger', 'indicator', 'content']) {
+        const el = part(disabledRoot, name)
+        expect(el, name).toHaveAttribute('data-state', 'closed')
+        expect(el, name).toHaveAttribute('data-disabled')
+      }
       expect(disabled).toHaveProperty('disabled', true)
       expect(getComputedStyle(disabled).opacity).toBe('0.5')
       expect(getComputedStyle(disabled).cursor).toBe('not-allowed')

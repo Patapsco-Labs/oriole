@@ -5,6 +5,7 @@ order: 20
 ---
 
 import { ButtonExamplePreview } from '../button-example-preview'
+import Reference from 'virtual:docs-reference/Button'
 
 # Button
 
@@ -26,24 +27,9 @@ Jump to the [props table](#props).
 <Button iconOnly aria-label="Refresh" startIcon={RefreshCw} />
 ```
 
-<h2 id="props">Props</h2>
+<Reference />
 
-<div data-docs-table-scroll role="region" aria-labelledby="props" tabindex={0}>
-
-| Name        | Type                                                        | Default   | Description                                                                    |
-| ----------- | ----------------------------------------------------------- | --------: | ------------------------------------------------------------------------------ |
-| `intent`    | `"none" \| "primary" \| "success" \| "warning" \| "danger"` | `"none"`  | Semantic intent.                                                               |
-| `variant`   | `"solid" \| "outline" \| "minimal"`                         | `"solid"` | Visual weight.                                                                 |
-| `size`      | `"md" \| "lg"`                                              | `"md"`    | Control size relative to density.                                              |
-| `startIcon` | `IconSource`                                                |           | Decorative icon before the label; replaced by the loader while loading.        |
-| `endIcon`   | `IconSource`                                                |           | Decorative icon after the label.                                               |
-| `iconOnly`  | `boolean`                                                   | `false`   | Square icon-only button; requires `aria-label`.                                |
-| `loading`   | `boolean`                                                   | `false`   | Shows the loader and blocks activation without removing focus.                 |
-
-</div>
+## Keyboard and accessibility
 
 While pending, `loading` sets `aria-disabled` and `aria-busy` but keeps the button
 focusable; native `disabled` still removes it from the tab order entirely.
-
-Also accepts every attribute of the
-[native button element](https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/button).
