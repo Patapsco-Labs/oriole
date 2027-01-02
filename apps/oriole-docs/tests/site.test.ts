@@ -402,6 +402,23 @@ describe('built site', () => {
     }
   })
 
+  it('extends the desktop sidebar to the bottom of a short page', async () => {
+    const { page } = await observe()
+    try {
+      await page.setViewportSize({ width: 1280, height: 900 })
+      await page.goto(`${origin}/install/`)
+      const sidebar = page.getByRole('navigation', { name: 'Pages' })
+      await sidebar.getByRole('link', { name: 'Install' }).waitFor()
+      const gap = await sidebar.evaluate(
+        (el) => window.innerHeight - el.getBoundingClientRect().bottom,
+      )
+      expect(Math.abs(gap)).toBeLessThanOrEqual(1)
+      expect(await page.evaluate(() => document.documentElement.scrollHeight)).toBe(900)
+    } finally {
+      await page.close()
+    }
+  })
+
   it('revisits the props section and continues tabbing there', async () => {
     const { page } = await observe()
     try {
