@@ -13,10 +13,11 @@
     );
   }
 
-  /* First in tab order; visible only while focused. */
+  /* First in tab order; visible only while focused — painted above the
+     sticky header it overlaps. */
   [data-docs-skip] {
     position: absolute;
-    z-index: var(--ptp-z-sticky);
+    z-index: var(--ptp-z-overlay);
     inset-block-start: var(--ptp-space-2);
     inset-inline-start: var(--ptp-space-2);
     padding: var(--ptp-space-1) var(--ptp-space-3);

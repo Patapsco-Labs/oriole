@@ -145,6 +145,13 @@ export function SiteLayout(props: {
     document.addEventListener('keydown', onKeyDown)
     const unbind = bindEncodedLinks(props.root, navigate)
     setHeaderHeight()
+    // Router 2 only records positions on scroll events. Seed a fresh arrival
+    // so Back can restore it even if the reader never scrolls. On reload
+    // or a document traversal, let the router restore its saved position.
+    const [arrival] = performance.getEntriesByType('navigation')
+    if (arrival instanceof PerformanceNavigationTiming && arrival.type === 'navigate') {
+      window.dispatchEvent(new Event('scroll'))
+    }
     const observer = header ? new ResizeObserver(setHeaderHeight) : undefined
     if (observer && header) observer.observe(header)
     return () => {

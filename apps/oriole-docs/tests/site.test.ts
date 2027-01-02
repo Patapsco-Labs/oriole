@@ -369,6 +369,30 @@ describe('built site', () => {
     }
   })
 
+  it.each(['/', spacedMount])(
+    'keeps the Button to Install to Button round trip in one document at %s',
+    async (mount) => {
+      const base = new URL(mount, origin)
+      const { page } = await observe()
+      try {
+        await page.goto(new URL('components/button/', base).href)
+        await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor({ timeout: 5000 })
+        await page.locator('html').evaluate((el) => el.setAttribute('data-test-document', 'same'))
+        const sidebar = page.getByRole('navigation', { name: 'Pages' })
+        await sidebar.getByRole('button', { name: 'Getting started' }).click()
+        await sidebar.getByRole('link', { name: 'Install' }).click()
+        await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor({ timeout: 5000 })
+        expect(await page.locator('html').getAttribute('data-test-document')).toBe('same')
+        await page.getByRole('article').getByRole('link', { name: 'Button', exact: true }).click()
+        await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor({ timeout: 5000 })
+        expect(await page.locator('html').getAttribute('data-test-document')).toBe('same')
+        expect(new URL(page.url()).pathname).toBe(new URL('components/button/', base).pathname)
+      } finally {
+        await page.close()
+      }
+    },
+  )
+
   it('opens and closes the mobile menu', async () => {
     const { page } = await observe()
     try {
@@ -377,6 +401,15 @@ describe('built site', () => {
       await page.keyboard.press('Tab')
       const skip = page.getByRole('link', { name: 'Skip to content' })
       expect(await skip.evaluate((el) => el === document.activeElement)).toBe(true)
+      // Focused is not enough — the header must not paint over the link at
+      // its own position.
+      expect(
+        await skip.evaluate((el) => {
+          const { left, top, width, height } = el.getBoundingClientRect()
+          const hit = document.elementFromPoint(left + width / 2, top + height / 2)
+          return el.contains(hit)
+        }),
+      ).toBe(true)
       // The skip link navigates natively: main takes focus, lands below the
       // sticky header, and the disclosure stays shut.
       await page.keyboard.press('Enter')
@@ -767,6 +800,41 @@ describe('built site', () => {
       await expect
         .poll(() => page.evaluate(() => window.scrollY))
         .toSatisfy((y) => Math.abs((y as number) - 240) <= 1)
+    } finally {
+      await page.close()
+    }
+  })
+
+  it('returns to the top of an initial unscrolled page on Back', async () => {
+    const { page } = await observe()
+    try {
+      await page.setViewportSize({ width: 900, height: 230 })
+      await page.goto(`${origin}/install/`)
+      await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor({ timeout: 5000 })
+      // The Install entry never scrolled: its saved offset is the top itself.
+      expect(await page.evaluate(() => window.scrollY)).toBe(0)
+      const range = await page.evaluate(
+        () => document.documentElement.scrollHeight - window.innerHeight,
+      )
+      expect(range).toBeGreaterThan(0)
+      // A DOM click: a locator click scrolls the link into view first and
+      // would manufacture the outgoing offset this test must avoid.
+      await page
+        .getByRole('article')
+        .getByRole('link', { name: 'Button', exact: true })
+        .evaluate((el) => (el as HTMLAnchorElement).click())
+      await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor({ timeout: 5000 })
+      await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      await page.evaluate(() => window.scrollTo(0, 240))
+      // The router hands the offset to the session history on the scroll
+      // event, which dispatches after the script returns.
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      )
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThan(200)
+      await page.goBack()
+      await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor({ timeout: 5000 })
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1)
     } finally {
       await page.close()
     }

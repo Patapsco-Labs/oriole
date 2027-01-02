@@ -10,8 +10,8 @@
 //   per page so plain static servers find a file at each page's direct
 //   address, and emits a standalone 404.html for GitHub Pages.
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { join, resolve, sep } from 'node:path'
-import type { Plugin } from 'vite'
+import { join, resolve } from 'node:path'
+import { normalizePath, type Plugin } from 'vite'
 import { pageSource, readPages } from './page-files'
 import { preferencesBootstrap } from './preferences'
 
@@ -28,11 +28,17 @@ export interface DocsPagesOptions {
   readonly pagesBase: string
 }
 
+// Watcher paths can use backslashes. Vite only converts them on Windows,
+// so normalize the separators explicitly before comparing paths.
+const modulePath = (path: string): string => normalizePath(path.replaceAll('\\', '/'))
+
 const insidePages = (directory: string, id: string): string | undefined => {
   const file = id.split('?', 1)[0]
   if (!file?.endsWith('.mdx')) return undefined
-  const root = directory.endsWith(sep) ? directory : directory + sep
-  return file.startsWith(root) ? file : undefined
+  const root = modulePath(directory)
+  const prefix = root.endsWith('/') ? root : `${root}/`
+  const normalized = modulePath(file)
+  return normalized.startsWith(prefix) ? normalized : undefined
 }
 
 /**

@@ -1,3 +1,4 @@
+import { useLocation } from '@solidjs/router'
 import { dynamic, type JSX } from '@solidjs/web'
 import { createComponent, createMemo, merge } from 'solid-js'
 
@@ -89,22 +90,30 @@ export function createMdxTags(root: URL): typeof mdxTags {
     )
   }
   function SiteLink(props: JSX.IntrinsicElements['a']) {
+    // `window.location` reads inside the memo would freeze whatever page the
+    // transition had reached at first render — a lazy article mounts while
+    // the held frame still shows the outgoing one. The router's location is
+    // reactive, so the flag lands with the committed page.
+    const location = useLocation()
     const target = createMemo(() => {
       const raw = props.href
       if (typeof raw !== 'string') return { href: raw, link: false }
       const rooted = raw.startsWith('/') && !raw.startsWith('//')
+      const pathname = location.pathname
       let resolved: URL
       try {
-        resolved = rooted ? new URL(raw.slice(1), root) : new URL(raw, document.baseURI)
+        resolved = rooted
+          ? new URL(raw.slice(1), root)
+          : new URL(raw, `${root.origin}${pathname}${location.search}`)
       } catch {
         return { href: raw, link: false }
       }
       const rel = typeof props.rel === 'string' ? props.rel : ''
       const external = rel.split(/\s+/).includes('external')
       const link =
-        resolved.origin === window.location.origin &&
+        resolved.origin === root.origin &&
         resolved.pathname.startsWith(root.pathname) &&
-        resolved.pathname !== window.location.pathname &&
+        resolved.pathname !== pathname &&
         props.download === undefined &&
         !external
       return {
