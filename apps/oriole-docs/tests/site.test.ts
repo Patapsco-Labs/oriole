@@ -429,6 +429,52 @@ describe('built site', () => {
     }
   })
 
+  it.each([1440, 390])(
+    'keeps the header fixed and scrolls the article and sidebar independently at %ipx',
+    async (width) => {
+      const { page } = await observe()
+      try {
+        await page.setViewportSize({ width, height: 400 })
+        await page.goto(`${origin}/components/button/`)
+        await page.getByRole('heading', { name: 'Button', level: 1 }).waitFor()
+        // The lazy example settles before wheel events measure scrolling.
+        await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+        const main = page.getByRole('main')
+        const sidebar = page.getByRole('navigation', { name: 'Pages' })
+        const header = page.getByRole('banner')
+        if (width === 390) await header.getByRole('button', { name: 'Menu', exact: true }).click()
+        await sidebar.evaluate((nav) => {
+          const list = document.createElement('div')
+          for (let i = 0; i < 25; i++) {
+            const p = document.createElement('p')
+            p.textContent = 'Additional sidebar item'
+            list.append(p)
+          }
+          nav.append(list)
+        })
+        const headerTop = () => header.evaluate((el) => el.getBoundingClientRect().top)
+        await main.hover()
+        await page.mouse.wheel(0, 160)
+        await expect.poll(() => main.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+        expect(await sidebar.evaluate((el) => el.scrollTop)).toBe(0)
+        const articleScroll = await main.evaluate((el) => el.scrollTop)
+        await sidebar.hover()
+        await page.mouse.wheel(0, 160)
+        await expect.poll(() => sidebar.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+        expect(await main.evaluate((el) => el.scrollTop)).toBe(articleScroll)
+        expect(await headerTop()).toBe(0)
+        expect(
+          await page.evaluate(() => ({
+            y: window.scrollY,
+            overflow: document.documentElement.scrollHeight - window.innerHeight,
+          })),
+        ).toEqual({ y: 0, overflow: 0 })
+      } finally {
+        await page.close()
+      }
+    },
+  )
+
   it('revisits the props section and continues tabbing there', async () => {
     const { page } = await observe()
     try {
@@ -446,7 +492,7 @@ describe('built site', () => {
       await link.click()
       await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#props')
       await expect.poll(inViewport).toBe(true)
-      await page.evaluate(() => window.scrollTo(0, 0))
+      await page.getByRole('main').evaluate((el) => el.scrollTo(0, 0))
       await expect.poll(inViewport).toBe(false)
       await link.click()
       await expect.poll(inViewport).toBe(true)
@@ -610,13 +656,14 @@ describe('built site', () => {
       await page.goto(new URL('components/button/', base).href)
       await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor({ timeout: 5000 })
       await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
-      await page.evaluate(() => window.scrollTo(0, 250))
-      // The router captures positions from the scroll event, which dispatches
-      // after the script returns — let it land before navigating away.
+      const main = page.getByRole('main')
+      await main.evaluate((el) => el.scrollTo(0, 250))
+      // The history adapter captures positions from the scroll event, which
+      // dispatches after the script returns — let it land before navigating.
       await page.evaluate(
         () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
       )
-      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(249)
+      expect(await main.evaluate((el) => el.scrollTop)).toBeGreaterThanOrEqual(249)
       await page.locator('html').evaluate((el) => el.setAttribute('data-test-document', 'same'))
 
       // DOM clicks keep the router's and the collapsible's bookkeeping while
@@ -632,7 +679,7 @@ describe('built site', () => {
       await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor()
       // The marker proves the encoded-mount link navigated without a reload.
       expect(await page.locator('html').getAttribute('data-test-document')).toBe('same')
-      expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1)
+      expect(await main.evaluate((el) => el.scrollTop)).toBeLessThanOrEqual(1)
       await expect
         .poll(() =>
           page
@@ -644,7 +691,7 @@ describe('built site', () => {
       await page.goBack()
       await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor()
       await expect
-        .poll(() => page.evaluate(() => window.scrollY))
+        .poll(() => main.evaluate((el) => el.scrollTop))
         .toSatisfy((y) => Math.abs((y as number) - 250) <= 1)
       const current = page.locator('[data-docs-sidebar] a[aria-current="page"]')
       await expect.poll(() => current.textContent()).toBe('Button')
@@ -655,6 +702,19 @@ describe('built site', () => {
           .getByRole('link', { name: 'Button' })
           .isVisible(),
       ).toBe(true)
+
+      // Forward lands on the Install entry at its own top; back again
+      // restores the Button offset a second time.
+      await page.goForward()
+      await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor()
+      await expect
+        .poll(() => main.evaluate((el) => el.scrollTop))
+        .toSatisfy((y) => Math.abs(y as number) <= 1)
+      await page.goBack()
+      await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor()
+      await expect
+        .poll(() => main.evaluate((el) => el.scrollTop))
+        .toSatisfy((y) => Math.abs((y as number) - 250) <= 1)
 
       // A section link still behaves natively: hash navigation, native scroll.
       await page.getByRole('link', { name: 'props table' }).click()

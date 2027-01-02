@@ -1,7 +1,7 @@
 # oriole-docs
 
 The Oriole docs site: a private, client-side Vite + Solid 2 app built with
-Oriole. Discovered MDX pages render inside a shell with a sticky header,
+Oriole. Discovered MDX pages render inside a shell with a fixed header,
 collapsible page sidebar, "On this page" column, and theme/density switches.
 
 ## Develop
@@ -59,7 +59,10 @@ Opening files directly from disk (`file://`) is not supported.
   disclosure, section nav, title and heading focus), `encoded-links.ts`
   claims `link` anchors under encoded mounts the router's own click claim
   can't match, `headings.ts` gives article headings stable ids,
-  `preferences.ts` persists theme/density with
+  `content-history.ts` is the RouterHistory adapter that restores scroll on
+  the article pane — the shell is fixed to the viewport so the document
+  never scrolls and header, sidebar, article and section column are
+  independent panes — `preferences.ts` persists theme/density with
   a pre-paint bootstrap injected by the plugin, and `pages-plugin.ts` is the
   build half (frontmatter strip, `virtual:docs-pages`, shell copies,
   `404.html`, dev-server wiring). `src/site.ts` is the one app file that

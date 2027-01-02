@@ -1,4 +1,4 @@
-// The site frame around the routed article: skip link, sticky header with
+// The site frame around the routed article: skip link, fixed header with
 // the preference switches, the Pages sidebar (Collapsible per category, one
 // page list per group) and the "On this page" column. The Router's render
 // prop mounts it once, so it owns the persistent pieces — document title,
@@ -98,12 +98,9 @@ export function SiteLayout(props: {
       setHeadings(list)
       if (previous === undefined) {
         // Generated ids did not exist when the browser tried the fragment,
-        // so a deep link needs a second pass — but only a real scroll miss.
+        // so a deep link needs a second pass once they are assigned.
         const id = fragmentId(location.hash)
-        const target = id ? document.getElementById(id) : undefined
-        if (target && Math.abs(target.getBoundingClientRect().top) > 1) {
-          target.scrollIntoView()
-        }
+        if (id) document.getElementById(id)?.scrollIntoView()
         return
       }
       const heading = article?.querySelector('h1')

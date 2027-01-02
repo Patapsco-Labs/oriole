@@ -1,11 +1,15 @@
-/* The site frame around the routed article: sticky header, 232px page
+/* The site frame around the routed article: fixed header, 232px page
    sidebar, 168px "On this page" column, 800px article. Mirrors
    docs/design/docs-site.html. Uses data attributes only, and semantic
    --ptp-* tokens only. Joins the app's `docs` layer declared in site.css. */
 @layer docs {
-  html {
-    /* Keep anchored headings clear of the sticky header. */
-    scroll-padding-top: calc(var(--ptp-navbar-height) + var(--ptp-space-2));
+  /* The shell is a fixed-height column: the header never scrolls and the
+     document itself never scrolls — the grid panes below do. */
+  [data-site-root] {
+    display: flex;
+    flex-direction: column;
+    block-size: 100dvh;
+    overflow: clip;
   }
 
   /* First in tab order; visible only while focused. */
@@ -28,9 +32,9 @@
   }
 
   [data-docs-header] {
-    position: sticky;
-    top: 0;
+    position: relative;
     z-index: var(--ptp-z-sticky);
+    flex: none;
     display: flex;
     align-items: center;
     gap: var(--ptp-space-4);
@@ -67,6 +71,24 @@
   [data-docs-layout] {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr) 168px;
+    grid-template-rows: minmax(0, 1fr);
+    flex: 1;
+    min-block-size: 0;
+  }
+
+  /* Each column is its own scroll pane: the document itself never scrolls. */
+  [data-docs-sidebar],
+  [data-docs-layout] > main,
+  [data-docs-toc] {
+    min-block-size: 0;
+    min-inline-size: 0;
+    overflow-y: auto;
+    overscroll-behavior-y: contain;
+  }
+
+  /* Keep anchored headings just below the pane's own top edge. */
+  [data-docs-layout] > main {
+    scroll-padding-block-start: var(--ptp-space-2);
   }
 
   [data-docs-sidebar] {
@@ -114,9 +136,6 @@
   }
 
   [data-docs-toc] {
-    position: sticky;
-    top: var(--ptp-navbar-height);
-    align-self: start;
     padding: var(--ptp-space-6) var(--ptp-space-2);
     font-size: var(--ptp-text-sm);
   }
@@ -156,24 +175,19 @@
     }
   }
 
-  /* On desktop the shell fills the viewport so the sidebar's background and
-     border reach the bottom even when a page's content is short — the sticky
-     header keeps its own height, the grid takes the rest. */
-  @media (width > 680px) {
-    [data-site-root] {
-      display: flex;
-      flex-direction: column;
-      min-block-size: 100dvh;
-    }
-
-    [data-docs-layout] {
-      flex: 1;
-    }
-  }
-
   @media (max-width: 680px) {
     [data-docs-layout] {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    /* An open disclosure takes its own row (capped so the article keeps
+       room) instead of pushing the article down. */
+    [data-docs-layout]:has(> [data-docs-sidebar][data-open]) {
+      grid-template-rows: auto minmax(0, 1fr);
+    }
+
+    [data-docs-sidebar] {
+      max-block-size: 40dvh;
     }
 
     [data-docs-sidebar]:not([data-open]) {

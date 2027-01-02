@@ -6,6 +6,7 @@ import { createRouter } from '@solidjs/router'
 import { type JSX, render } from '@solidjs/web'
 import type { Component } from 'solid-js'
 import { createComponent } from 'solid-js'
+import { contentHistory } from './content-history'
 import { createMdxTags } from './mdx-tags'
 import type { Page } from './pages'
 import { SiteLayout } from './site-layout'
@@ -76,7 +77,10 @@ export function renderSite(mount: HTMLElement, site: SiteDefinition): void {
       ),
     },
   ]
-  const Router = createRouter({ base, explicitLinks: true, routes })
+  // `contentHistory` keeps article scroll positions per history entry — the
+  // window never scrolls, so the router's own (window-based) restoration has
+  // nothing to do and stays off by default once a history is supplied.
+  const Router = createRouter({ base, explicitLinks: true, routes, history: contentHistory(mount) })
   render(
     () => (
       <Router>
