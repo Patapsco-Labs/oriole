@@ -164,9 +164,6 @@ describe('Oriole hydration under a style attribute CSP', () => {
         },
       )
 
-      expect(app.dataset.hydrationError).toBeUndefined()
-      expect(app.dataset.warnings).toBe('')
-
       // Hydration claimed the very same nodes — no re-render.
       expect(canvas.getByRole('button', { name: 'Apply' })).toBe(button)
       expect(button.querySelector('span')).toBe(buttonLabel)

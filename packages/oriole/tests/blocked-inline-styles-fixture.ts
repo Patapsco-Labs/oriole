@@ -81,6 +81,41 @@ function getSsrRoot(doc: Document, name: string) {
   return app
 }
 
+function captureClientDiagnostics(win: Window & typeof globalThis) {
+  const messages: string[] = []
+  const { console } = win
+  const { warn, error } = console
+  const onError = (event: ErrorEvent) => {
+    const thrown: unknown = event.error
+    const stack = thrown instanceof win.Error ? thrown.stack : undefined
+    messages.push(`uncaught error: ${event.message}${stack ? `\n${stack}` : ''}`)
+    // The fixture reports the error with the rest of the hydration diagnostics.
+    event.preventDefault()
+  }
+  const onRejection = (event: PromiseRejectionEvent) => {
+    messages.push(`unhandled rejection: ${String(event.reason)}`)
+    event.preventDefault()
+  }
+  win.addEventListener('error', onError)
+  win.addEventListener('unhandledrejection', onRejection)
+  for (const level of ['warn', 'error'] as const) {
+    const log = console[level]
+    console[level] = (...args: unknown[]) => {
+      messages.push(`console.${level}: ${args.map(String).join(' ')}`)
+      log.apply(console, args)
+    }
+  }
+  return {
+    messages,
+    restore() {
+      console.warn = warn
+      console.error = error
+      win.removeEventListener('error', onError)
+      win.removeEventListener('unhandledrejection', onRejection)
+    },
+  }
+}
+
 /** Load an SSR frame, verify its policy, and hydrate it after optional SSR assertions. */
 export function hydrateBlockedInlineStyles(options: FrameOptions): Promise<FixtureFrame>
 /** Return the hydrated frame and the snapshot captured before loading its client module. */
@@ -99,7 +134,7 @@ export async function hydrateBlockedInlineStyles<T>(
   const path = `/__${options.name}`
   await load(frame, `${path}${suffix}`, document.body)
   const doc = frame.contentDocument
-  const win = frame.contentWindow
+  const win = doc?.defaultView
   if (!doc || !win) throw new Error(`${options.name}: fixture frame unavailable`)
 
   // The style-attribute policy is actually enforced: the probe's inline
@@ -113,9 +148,20 @@ export async function hydrateBlockedInlineStyles<T>(
 
   const script = doc.createElement('script')
   script.type = 'module'
-  await load(script, `${path}-client${suffix}`, doc.body)
-  if (app.dataset.hydrated !== 'true') {
-    throw new Error(`${options.name}: client module did not mark the frame hydrated`)
+  const { messages, restore } = captureClientDiagnostics(win)
+  try {
+    await load(script, `${path}-client${suffix}`, doc.body)
+    if (app.dataset.hydrated !== 'true') {
+      throw new Error('client module did not mark the frame hydrated')
+    }
+  } catch (error) {
+    const reason = error instanceof Error ? error.message : String(error)
+    throw new Error([`${options.name}: ${reason}`, ...messages].join('\n'), { cause: error })
+  } finally {
+    restore()
+  }
+  if (messages.length > 0) {
+    throw new Error(`${options.name}: hydrated with diagnostics:\n${messages.join('\n')}`)
   }
   return { doc, win, app, beforeHydration }
 }
