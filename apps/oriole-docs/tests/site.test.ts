@@ -10,6 +10,7 @@ import { extname, resolve, sep } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import type { AxeResults } from 'axe-core'
 import { type Browser, chromium, type Page } from 'playwright'
+import { extractText } from 'unpdf'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 import { readPages } from '../src/site-kit/page-files'
 
@@ -404,7 +405,8 @@ describe('built site', () => {
       await menu.click()
       await sidebar.getByRole('button', { name: 'Getting started' }).click()
       await sidebar.getByRole('link', { name: 'Install' }).click()
-      expect(await menu.getAttribute('aria-expanded')).toBe('false')
+      // The disclosure closes when the lazy page's frame commits.
+      await expect.poll(() => menu.getAttribute('aria-expanded')).toBe('false')
       const h1 = page.getByRole('heading', { level: 1, name: 'Install' })
       await expect.poll(() => h1.evaluate((el) => el === document.activeElement)).toBe(true)
     } finally {
@@ -429,51 +431,74 @@ describe('built site', () => {
     }
   })
 
-  it.each([1440, 390])(
-    'keeps the header fixed and scrolls the article and sidebar independently at %ipx',
-    async (width) => {
+  it.each(['PageDown', 'Space', 'End'])(
+    'scrolls the document on a fresh load with %s',
+    async (key) => {
       const { page } = await observe()
       try {
-        await page.setViewportSize({ width, height: 400 })
+        await page.setViewportSize({ width: 1280, height: 400 })
         await page.goto(`${origin}/components/button/`)
-        await page.getByRole('heading', { name: 'Button', level: 1 }).waitFor()
-        // The lazy example settles before wheel events measure scrolling.
         await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
-        const main = page.getByRole('main')
-        const sidebar = page.getByRole('navigation', { name: 'Pages' })
-        const header = page.getByRole('banner')
-        if (width === 390) await header.getByRole('button', { name: 'Menu', exact: true }).click()
-        await sidebar.evaluate((nav) => {
-          const list = document.createElement('div')
-          for (let i = 0; i < 25; i++) {
-            const p = document.createElement('p')
-            p.textContent = 'Additional sidebar item'
-            list.append(p)
-          }
-          nav.append(list)
-        })
-        const headerTop = () => header.evaluate((el) => el.getBoundingClientRect().top)
-        await main.hover()
-        await page.mouse.wheel(0, 160)
-        await expect.poll(() => main.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
-        expect(await sidebar.evaluate((el) => el.scrollTop)).toBe(0)
-        const articleScroll = await main.evaluate((el) => el.scrollTop)
-        await sidebar.hover()
-        await page.mouse.wheel(0, 160)
-        await expect.poll(() => sidebar.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
-        expect(await main.evaluate((el) => el.scrollTop)).toBe(articleScroll)
-        expect(await headerTop()).toBe(0)
-        expect(
-          await page.evaluate(() => ({
-            y: window.scrollY,
-            overflow: document.documentElement.scrollHeight - window.innerHeight,
-          })),
-        ).toEqual({ y: 0, overflow: 0 })
+        expect(await page.evaluate(() => window.scrollY)).toBe(0)
+        await page.keyboard.press(key)
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0)
+        if (key === 'End') {
+          // End's scroll is animated — poll until it lands on the bottom.
+          await expect
+            .poll(() =>
+              page.evaluate(() =>
+                Math.abs(
+                  document.documentElement.scrollHeight - window.innerHeight - window.scrollY,
+                ),
+              ),
+            )
+            .toBeLessThanOrEqual(1)
+        }
       } finally {
         await page.close()
       }
     },
   )
+
+  it('keeps the header pinned while the document and each nav scroll', async () => {
+    const { page } = await observe()
+    try {
+      await page.setViewportSize({ width: 1440, height: 400 })
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      const sidebar = page.getByRole('navigation', { name: 'Pages' })
+      const toc = page.getByRole('navigation', { name: 'On this page' })
+      const header = page.getByRole('banner')
+      // Force both nav columns taller than the viewport.
+      for (const nav of [sidebar, toc]) {
+        await nav.evaluate((el) => {
+          const filler = document.createElement('div')
+          for (let i = 0; i < 25; i++) {
+            const p = document.createElement('p')
+            p.textContent = 'Additional sidebar item'
+            filler.append(p)
+          }
+          el.append(filler)
+        })
+      }
+      await page.evaluate(() => window.scrollTo(0, 160))
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(159)
+      expect(await header.evaluate((el) => el.getBoundingClientRect().top)).toBe(0)
+      const headerBottom = await header.evaluate((el) => el.getBoundingClientRect().bottom)
+      for (const nav of [sidebar, toc]) {
+        expect(await nav.evaluate((el) => el.getBoundingClientRect().top)).toBe(headerBottom)
+      }
+      // A wheel over each column scrolls that column, never the document.
+      for (const nav of [sidebar, toc]) {
+        await nav.hover()
+        await page.mouse.wheel(0, 160)
+        await expect.poll(() => nav.evaluate((el) => el.scrollTop)).toBeGreaterThan(0)
+        expect(await page.evaluate(() => window.scrollY)).toBe(160)
+      }
+    } finally {
+      await page.close()
+    }
+  })
 
   it('revisits the props section and continues tabbing there', async () => {
     const { page } = await observe()
@@ -492,7 +517,7 @@ describe('built site', () => {
       await link.click()
       await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#props')
       await expect.poll(inViewport).toBe(true)
-      await page.getByRole('main').evaluate((el) => el.scrollTo(0, 0))
+      await page.evaluate(() => window.scrollTo(0, 0))
       await expect.poll(inViewport).toBe(false)
       await link.click()
       await expect.poll(inViewport).toBe(true)
@@ -656,14 +681,13 @@ describe('built site', () => {
       await page.goto(new URL('components/button/', base).href)
       await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor({ timeout: 5000 })
       await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
-      const main = page.getByRole('main')
-      await main.evaluate((el) => el.scrollTo(0, 250))
-      // The history adapter captures positions from the scroll event, which
-      // dispatches after the script returns — let it land before navigating.
+      await page.evaluate(() => window.scrollTo(0, 250))
+      // The router captures positions from the scroll event, which dispatches
+      // after the script returns — let it land before navigating.
       await page.evaluate(
         () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
       )
-      expect(await main.evaluate((el) => el.scrollTop)).toBeGreaterThanOrEqual(249)
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(249)
       await page.locator('html').evaluate((el) => el.setAttribute('data-test-document', 'same'))
 
       // DOM clicks keep the router's and the collapsible's bookkeeping while
@@ -679,7 +703,7 @@ describe('built site', () => {
       await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor()
       // The marker proves the encoded-mount link navigated without a reload.
       expect(await page.locator('html').getAttribute('data-test-document')).toBe('same')
-      expect(await main.evaluate((el) => el.scrollTop)).toBeLessThanOrEqual(1)
+      expect(await page.evaluate(() => window.scrollY)).toBeLessThanOrEqual(1)
       await expect
         .poll(() =>
           page
@@ -691,7 +715,7 @@ describe('built site', () => {
       await page.goBack()
       await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor()
       await expect
-        .poll(() => main.evaluate((el) => el.scrollTop))
+        .poll(() => page.evaluate(() => window.scrollY))
         .toSatisfy((y) => Math.abs((y as number) - 250) <= 1)
       const current = page.locator('[data-docs-sidebar] a[aria-current="page"]')
       await expect.poll(() => current.textContent()).toBe('Button')
@@ -708,17 +732,97 @@ describe('built site', () => {
       await page.goForward()
       await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor()
       await expect
-        .poll(() => main.evaluate((el) => el.scrollTop))
+        .poll(() => page.evaluate(() => window.scrollY))
         .toSatisfy((y) => Math.abs(y as number) <= 1)
       await page.goBack()
       await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor()
       await expect
-        .poll(() => main.evaluate((el) => el.scrollTop))
+        .poll(() => page.evaluate(() => window.scrollY))
         .toSatisfy((y) => Math.abs((y as number) - 250) <= 1)
 
       // A section link still behaves natively: hash navigation, native scroll.
       await page.getByRole('link', { name: 'props table' }).click()
       await expect.poll(() => page.evaluate(() => window.location.hash)).toBe('#props')
+    } finally {
+      await page.close()
+    }
+  })
+
+  it('restores the scroll position after a reload', async () => {
+    const { page } = await observe()
+    try {
+      await page.setViewportSize({ width: 900, height: 300 })
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      await page.evaluate(() => document.fonts.ready)
+      await page.evaluate(() => window.scrollTo(0, 240))
+      // The router hands the offset to the session history on the scroll
+      // event, which dispatches after the script returns.
+      await page.evaluate(
+        () => new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(done))),
+      )
+      expect(await page.evaluate(() => window.scrollY)).toBeGreaterThanOrEqual(239)
+      await page.reload()
+      await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      await expect
+        .poll(() => page.evaluate(() => window.scrollY))
+        .toSatisfy((y) => Math.abs((y as number) - 240) <= 1)
+    } finally {
+      await page.close()
+    }
+  })
+
+  it('keeps other sidebar groups open across navigation', async () => {
+    const { page } = await observe()
+    try {
+      await page.setViewportSize({ width: 1280, height: 700 })
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor()
+      const sidebar = page.getByRole('navigation', { name: 'Pages' })
+      // The current page's group starts open; the reader opens a second one.
+      await sidebar.getByRole('button', { name: 'Getting started' }).click()
+      await sidebar.getByRole('link', { name: 'Install' }).click()
+      await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor()
+      for (const category of ['Components', 'Getting started']) {
+        expect(
+          await sidebar.getByRole('button', { name: category }).getAttribute('aria-expanded'),
+        ).toBe('true')
+      }
+      expect(await page.locator('[data-docs-sidebar] a[aria-current="page"]').textContent()).toBe(
+        'Install',
+      )
+    } finally {
+      await page.close()
+    }
+  })
+
+  it('prints the article without the site chrome', async () => {
+    const { page } = await observe()
+    try {
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      // Force multiple printed pages and plant a unique last line.
+      await page.locator('article').evaluate((el) => {
+        for (let i = 0; i < 100; i++) {
+          const p = document.createElement('p')
+          p.textContent = 'A printable paragraph of documentation.'
+          el.append(p)
+        }
+        const sentinel = document.createElement('p')
+        sentinel.textContent = 'Final printable line'
+        el.append(sentinel)
+      })
+      const { totalPages, text } = await extractText(
+        new Uint8Array(await page.pdf({ format: 'A4' })),
+        { mergePages: true },
+      )
+      expect(totalPages).toBeGreaterThan(1)
+      expect(text).toContain('Final printable line')
+      expect(text).not.toContain('Comfortable')
+      expect(text).not.toContain('On this page')
+      await page.emulateMedia({ media: 'print' })
+      expect(await page.getByRole('banner').isVisible()).toBe(false)
+      expect(await page.getByRole('navigation', { name: 'Pages' }).isVisible()).toBe(false)
     } finally {
       await page.close()
     }
@@ -768,6 +872,122 @@ describe('built site', () => {
       }, `${origin}/components/button/#usage`)
       await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor({ timeout: 5000 })
       await expect.poll(() => belowHeader(page)).toBe(true)
+    } finally {
+      await page.close()
+    }
+  })
+
+  // Vite hashes can contain hyphens; exclude the story by name instead.
+  const buttonPageChunk = /\/button-(?!example-)[^/]+\.js$/
+  const buttonExampleChunk = /\/button-example-[^/]+\.js$/
+  const installPageChunk = /\/install-[^/]+\.js$/
+
+  it('keeps the static status until a held direct-load chunk lands, without moving the fragment', async () => {
+    const { page } = await observe()
+    let releasePage = () => {}
+    const pageHeld = new Promise<void>((resolve) => {
+      releasePage = resolve
+    })
+    let releaseExample = () => {}
+    const exampleHeld = new Promise<void>((resolve) => {
+      releaseExample = resolve
+    })
+    try {
+      await page.route(buttonPageChunk, async (route) => {
+        await pageHeld
+        await route.continue()
+      })
+      await page.route(buttonExampleChunk, async (route) => {
+        await exampleHeld
+        await route.continue()
+      })
+      await page.setViewportSize({ width: 900, height: 300 })
+      const requested = page.waitForRequest(buttonPageChunk)
+      await page.goto(`${origin}/components/button/#props`, { waitUntil: 'commit' })
+      await requested
+      // While the page chunk is in flight the shell's own status is all the
+      // visitor sees — no chrome, no partial article.
+      const status = page.locator('[data-docs-loading]')
+      expect(await status.isVisible()).toBe(true)
+      expect(await status.getAttribute('role')).toBe('status')
+      releasePage()
+      const props = page.getByRole('heading', { level: 2, name: 'Props' })
+      await props.waitFor({ timeout: 5000 })
+      // The fragment lands just below the sticky header — the scroll
+      // padding — with the heading inside the viewport once the article exists.
+      await expect
+        .poll(() =>
+          props.evaluate((el) => {
+            const { top, bottom } = el.getBoundingClientRect()
+            const headerBottom =
+              document.querySelector('[data-docs-header]')?.getBoundingClientRect().bottom ?? 0
+            return top >= headerBottom - 1 && bottom <= window.innerHeight
+          }),
+        )
+        .toBe(true)
+      const settledTop = await props.evaluate((el) => el.getBoundingClientRect().top)
+      // The story chunk is still held: the example keeps its loading status
+      // and no live button exists yet.
+      expect(await page.getByRole('button', { name: 'Default', exact: true }).count()).toBe(0)
+      // Releasing it later still can't shift the anchored heading — the
+      // example's reserved space absorbed it.
+      releaseExample()
+      await page.getByRole('button', { name: 'Default', exact: true }).waitFor()
+      const finalTop = await props.evaluate((el) => el.getBoundingClientRect().top)
+      expect(Math.abs(finalTop - settledTop)).toBeLessThanOrEqual(1)
+    } finally {
+      releasePage()
+      releaseExample()
+      await page.unrouteAll({ behavior: 'ignoreErrors' })
+      await page.close()
+    }
+  })
+
+  it('keeps the current page shown while a lazy route loads during client navigation', async () => {
+    const { page, requests } = await observe()
+    let release = () => {}
+    const held = new Promise<void>((resolve) => {
+      release = resolve
+    })
+    try {
+      await page.route(buttonPageChunk, async (route) => {
+        await held
+        await route.continue()
+      })
+      await page.goto(`${origin}/install/`)
+      await page.getByRole('heading', { level: 1, name: 'Install' }).waitFor({ timeout: 5000 })
+      // Nothing of the destination page downloads before it is asked for.
+      expect(requests.some((url) => buttonPageChunk.test(url))).toBe(false)
+      await page.locator('html').evaluate((el) => el.setAttribute('data-test-document', 'same'))
+      const requested = page.waitForRequest(buttonPageChunk)
+      await page.getByRole('article').getByRole('link', { name: 'Button' }).click()
+      await requested
+      // The previous article stays on screen — no blank, no loading flash —
+      // while the next page's chunk is still in flight.
+      expect(await page.getByRole('heading', { level: 1, name: 'Install' }).isVisible()).toBe(true)
+      release()
+      const button = page.getByRole('heading', { level: 1, name: 'Button' })
+      await button.waitFor({ timeout: 5000 })
+      await expect.poll(() => button.evaluate((el) => el === document.activeElement)).toBe(true)
+      await expect.poll(() => page.title()).toBe('Button | Oriole')
+      const toc = page.getByRole('navigation', { name: 'On this page' })
+      expect(await toc.getByRole('link', { name: 'Props' }).isVisible()).toBe(true)
+      expect(await page.locator('html').getAttribute('data-test-document')).toBe('same')
+      expect(new URL(page.url()).pathname).toBe('/components/button/')
+    } finally {
+      release()
+      await page.unroute(buttonPageChunk)
+      await page.close()
+    }
+  })
+
+  it('downloads only the visited page chunk on a direct load', async () => {
+    const { page, requests } = await observe()
+    try {
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor({ timeout: 5000 })
+      expect(requests.some((url) => buttonPageChunk.test(url))).toBe(true)
+      expect(requests.some((url) => installPageChunk.test(url))).toBe(false)
     } finally {
       await page.close()
     }

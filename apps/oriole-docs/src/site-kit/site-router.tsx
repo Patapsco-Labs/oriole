@@ -2,11 +2,10 @@
 // from the discovered page list. The shell marker `data-site-root` records
 // where this copy sits relative to the site root, so the same build works at
 // a domain root or any subpath; the router reads its base from it at runtime.
-import { createRouter } from '@solidjs/router'
+import { createRouter, type RouteDefinition } from '@solidjs/router'
 import { type JSX, render } from '@solidjs/web'
 import type { Component } from 'solid-js'
-import { createComponent } from 'solid-js'
-import { contentHistory } from './content-history'
+import { createComponent, lazy } from 'solid-js'
 import { createMdxTags } from './mdx-tags'
 import type { Page } from './pages'
 import { SiteLayout } from './site-layout'
@@ -14,9 +13,10 @@ import { SiteLayout } from './site-layout'
 /** A compiled MDX page: what `import ... from './pages/x.mdx'` returns. */
 export type PageContent = Component<{ components?: Record<string, Component<never>> }>
 
-/** A discovered page paired with its compiled MDX content. */
+/** A discovered page paired with the thunk that loads its compiled MDX chunk. */
 export interface SitePage extends Page {
-  readonly content: PageContent
+  /** Resolves the page's compiled MDX module; the router calls it on first navigation. */
+  readonly load: () => Promise<{ default: PageContent }>
 }
 
 /** The app's inputs to the site kit: everything page-specific lives here. */
@@ -44,8 +44,18 @@ function Article(props: { children: JSX.Element }) {
  * router decoded — it re-encodes route patterns itself — while `root` stays
  * encoded for building link targets. The one place the router compares the
  * base literally, its click claim, is covered by SiteLayout's own listener.
+ *
+ * Every page but the document's own mounts through `lazy()`, so its chunk
+ * loads inside the navigation frame — which the router holds, keeping the
+ * previous article on screen until the next one is ready. (Router lazy route
+ * children would do this too, but Router 2 double-encodes a non-ASCII base
+ * when it re-branches on the resolved children, and the encoded mounts 404.)
+ * The document's own page resolves before the router mounts, so its article
+ * — generated ids included — already exists when the browser applies the
+ * URL fragment or restores a scroll position. Resolves when mounted; the
+ * caller turns a rejection into a visible alert.
  */
-export function renderSite(mount: HTMLElement, site: SiteDefinition): void {
+export async function renderSite(mount: HTMLElement, site: SiteDefinition): Promise<void> {
   const root = new URL(mount.dataset.siteRoot ?? './', window.location.href)
   let base = root.pathname
   try {
@@ -53,15 +63,31 @@ export function renderSite(mount: HTMLElement, site: SiteDefinition): void {
   } catch {
     // A malformed escape can't be a mount point the browser produced.
   }
-  const routes = [
-    ...site.pages.map((page) => ({
-      path: page.path === site.homePath ? ['/', page.path] : page.path,
-      // A fresh tag map per route mount keeps per-page counters — the code
-      // region numbering — page-local.
-      component: () => (
-        <Article>{createComponent(page.content, { components: createMdxTags(root) })}</Article>
-      ),
-    })),
+  // A fresh tag map per route mount keeps per-page counters — the code
+  // region numbering — page-local.
+  const articleComponent =
+    (Content: PageContent): Component =>
+    () => <Article>{createComponent(Content, { components: createMdxTags(root) })}</Article>
+  const initialPath = window.location.pathname.replace(/\/$/, '')
+  const initialPage = site.pages.find(
+    (page) =>
+      new URL(page.path.slice(1), root).pathname.replace(/\/$/, '') === initialPath ||
+      (page.path === site.homePath && root.pathname.replace(/\/$/, '') === initialPath),
+  )
+  const initialContent = (await initialPage?.load())?.default
+  const routes: RouteDefinition[] = [
+    ...site.pages.map((page): RouteDefinition => {
+      const path = page.path === site.homePath ? ['/', page.path] : page.path
+      if (page === initialPage && initialContent) {
+        return { path, component: articleComponent(initialContent) }
+      }
+      return {
+        path,
+        component: lazy(() =>
+          page.load().then(({ default: Content }) => ({ default: articleComponent(Content) })),
+        ),
+      }
+    }),
     {
       path: '*rest',
       component: () => (
@@ -77,10 +103,10 @@ export function renderSite(mount: HTMLElement, site: SiteDefinition): void {
       ),
     },
   ]
-  // `contentHistory` keeps article scroll positions per history entry — the
-  // window never scrolls, so the router's own (window-based) restoration has
-  // nothing to do and stays off by default once a history is supplied.
-  const Router = createRouter({ base, explicitLinks: true, routes, history: contentHistory(mount) })
+  const Router = createRouter({ base, explicitLinks: true, routes })
+  // The static loading status in the shell served its turn once the app's
+  // first route is ready to mount.
+  mount.replaceChildren()
   render(
     () => (
       <Router>

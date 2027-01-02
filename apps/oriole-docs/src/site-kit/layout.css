@@ -3,13 +3,14 @@
    docs/design/docs-site.html. Uses data attributes only, and semantic
    --ptp-* tokens only. Joins the app's `docs` layer declared in site.css. */
 @layer docs {
-  /* The shell is a fixed-height column: the header never scrolls and the
-     document itself never scrolls — the grid panes below do. */
-  [data-site-root] {
-    display: flex;
-    flex-direction: column;
-    block-size: 100dvh;
-    overflow: clip;
+  html {
+    /* Keep anchored headings clear of the sticky header. The site sets
+       --docs-header-height to the real header height; the token falls back
+       to the navbar size before the first measure. */
+    scroll-padding-block-start: calc(
+      var(--docs-header-height, var(--ptp-navbar-height)) +
+      var(--ptp-space-2)
+    );
   }
 
   /* First in tab order; visible only while focused. */
@@ -32,9 +33,9 @@
   }
 
   [data-docs-header] {
-    position: relative;
+    position: sticky;
+    inset-block-start: 0;
     z-index: var(--ptp-z-sticky);
-    flex: none;
     display: flex;
     align-items: center;
     gap: var(--ptp-space-4);
@@ -71,24 +72,25 @@
   [data-docs-layout] {
     display: grid;
     grid-template-columns: 232px minmax(0, 1fr) 168px;
-    grid-template-rows: minmax(0, 1fr);
-    flex: 1;
-    min-block-size: 0;
   }
 
-  /* Each column is its own scroll pane: the document itself never scrolls. */
+  /* The nav columns are their own sticky panes: they pin below the header
+     and scroll internally once their content outgrows the viewport, without
+     holding the document scroll. */
   [data-docs-sidebar],
-  [data-docs-layout] > main,
   [data-docs-toc] {
-    min-block-size: 0;
-    min-inline-size: 0;
+    position: sticky;
+    inset-block-start: var(--docs-header-height, var(--ptp-navbar-height));
+    align-self: start;
+    max-block-size: calc(100dvh - var(--docs-header-height, var(--ptp-navbar-height)));
     overflow-y: auto;
     overscroll-behavior-y: contain;
+    min-inline-size: 0;
   }
 
-  /* Keep anchored headings just below the pane's own top edge. */
+  /* Wide code and tables overflow inside the article, not the grid. */
   [data-docs-layout] > main {
-    scroll-padding-block-start: var(--ptp-space-2);
+    min-inline-size: 0;
   }
 
   [data-docs-sidebar] {
@@ -159,6 +161,13 @@
     max-width: 800px;
   }
 
+  /* The status line the static shell shows until the first page mounts, and
+     the lazy-route fallback inside main. */
+  [data-docs-loading] {
+    padding: var(--ptp-space-4);
+    color: var(--ptp-color-text-muted);
+  }
+
   /* Programmatic focus (skip link, route change) still shows a ring. */
   :is([data-docs-layout] main, [data-docs-layout] h1):focus-visible {
     outline: var(--ptp-border-width) solid var(--ptp-color-focus-ring);
@@ -175,18 +184,27 @@
     }
   }
 
+  /* On desktop the layout and sidebar span the viewport below the header so
+     the sidebar's background and border reach the bottom of short pages. */
+  @media (width > 680px) {
+    [data-docs-layout] {
+      min-block-size: calc(100dvh - var(--docs-header-height, var(--ptp-navbar-height)));
+    }
+
+    [data-docs-sidebar] {
+      block-size: calc(100dvh - var(--docs-header-height, var(--ptp-navbar-height)));
+    }
+  }
+
   @media (max-width: 680px) {
     [data-docs-layout] {
       grid-template-columns: minmax(0, 1fr);
     }
 
-    /* An open disclosure takes its own row (capped so the article keeps
-       room) instead of pushing the article down. */
-    [data-docs-layout]:has(> [data-docs-sidebar][data-open]) {
-      grid-template-rows: auto minmax(0, 1fr);
-    }
-
+    /* An open disclosure is a plain block above the article, capped so the
+       article keeps room — it scrolls internally, not as an overlay. */
     [data-docs-sidebar] {
+      position: static;
       max-block-size: 40dvh;
     }
 
@@ -214,6 +232,45 @@
 
     main article {
       padding: var(--ptp-space-4);
+    }
+  }
+
+  /* Print is the article alone: no site chrome, no color scheme, no fixed
+     sizes — the paginator owns the medium. */
+  @media print {
+    [data-docs-header],
+    [data-docs-sidebar],
+    [data-docs-toc],
+    [data-docs-skip] {
+      display: none;
+    }
+
+    [data-docs-layout] {
+      display: block;
+      min-block-size: 0;
+    }
+
+    [data-docs-layout] article {
+      max-width: none;
+      padding: 0;
+    }
+
+    html {
+      color-scheme: light;
+    }
+
+    body {
+      background: Canvas;
+      color: CanvasText;
+    }
+
+    article a {
+      color: LinkText;
+    }
+
+    article :is(pre, th) {
+      background: transparent;
+      color: CanvasText;
     }
   }
 }

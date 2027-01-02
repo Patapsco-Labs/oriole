@@ -59,21 +59,25 @@ Opening files directly from disk (`file://`) is not supported.
   disclosure, section nav, title and heading focus), `encoded-links.ts`
   claims `link` anchors under encoded mounts the router's own click claim
   can't match, `headings.ts` gives article headings stable ids,
-  `content-history.ts` is the RouterHistory adapter that restores scroll on
-  the article pane — the shell is fixed to the viewport so the document
-  never scrolls and header, sidebar, article and section column are
-  independent panes — `preferences.ts` persists theme/density with
+  `preferences.ts` persists theme/density with
   a pre-paint bootstrap injected by the plugin, and `pages-plugin.ts` is the
   build half (frontmatter strip, `virtual:docs-pages`, shell copies,
   `404.html`, dev-server wiring). `src/site.ts` is the one app file that
-  glues pages into a `SiteDefinition`.
+  glues pages into a `SiteDefinition`. The document scrolls normally under
+  the sticky header while the sidebar and section column are sticky panes
+  that scroll themselves only when taller than the viewport, so the
+  router's window scroll restoration, native anchors, printing and keyboard
+  paging all behave like a document.
 - `src/pages/button-example.tsx` — the real `Solid` story rendered through
   `composeStories`, no Storybook server. Only its Default button is wired to
   `args.onClick`, so the click counter lives in the example, not the story.
   The portable-story runtime and `storybook/test` make its chunk heavy
-  (~600 kB before compression), so it is lazy: `vite.config.ts` fails the
-  build when first-load JavaScript (entry plus static imports) exceeds
-  80 kB gzipped, while the story chunk loads after the page renders behind a
+  (~600 kB before compression), so it is lazy — as is every page: each MDX
+  file is its own chunk behind a Solid `lazy()` route, so only the visited
+  page downloads while the shell holds the previous article during the
+  transition. `vite.config.ts` fails the build when any page's first-load
+  JavaScript — the entries plus that page chunk's static imports — exceeds
+  80 kB gzipped; the story chunk still loads after the page renders behind a
   reserved slot. No published Oriole package changes.
 - `dist/button-props.json` — TypeDoc JSON for `ButtonProps`, produced by the
   app's own TypeScript 6 (TypeDoc 0.28 crashes on TypeScript 7; ADR 0001).

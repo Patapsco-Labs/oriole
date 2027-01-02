@@ -10,7 +10,16 @@ import type { IconData } from '@patapsco/oriole/icon'
 import { Switch } from '@patapsco/oriole/switch'
 import { useLocation, useNavigate } from '@solidjs/router'
 import type { JSX } from '@solidjs/web'
-import { createEffect, createMemo, createSignal, For, onSettled, Show } from 'solid-js'
+import {
+  createEffect,
+  createMemo,
+  createSignal,
+  Errored,
+  For,
+  Loading,
+  onSettled,
+  Show,
+} from 'solid-js'
 import { bindEncodedLinks, isPlainClick } from './encoded-links'
 import { articleHeadings, type Heading } from './headings'
 import './layout.css'
@@ -50,7 +59,18 @@ export function SiteLayout(props: {
   const [theme, setTheme] = createSignal(getPreference('theme') ?? 'dark')
   const [density, setDensity] = createSignal(getPreference('density') ?? 'compact')
   let main: HTMLElement | undefined
+  let header: HTMLElement | undefined
   let menuButton: HTMLButtonElement | undefined
+
+  // Anchor offsets and sticky tops read the real header height — density
+  // changes and font metrics can move it off the navbar token.
+  const setHeaderHeight = () => {
+    if (header)
+      document.documentElement.style.setProperty(
+        '--docs-header-height',
+        `${header.getBoundingClientRect().height}px`,
+      )
+  }
 
   // Encoded, mount-aware pathname for a page's site-root-relative path.
   const pagePathname = (path: string) => new URL(path.slice(1), props.root).pathname
@@ -90,13 +110,17 @@ export function SiteLayout(props: {
       const page = currentPage()
       document.title = `${page?.title ?? 'Page not found'} | ${props.site.title}`
       closeMenu()
-      // Reseed the disclosure to the current page's category: a group the
-      // reader opened stays theirs until the next page change.
-      if (page) setOpenGroups(new Set([page.category]))
+      // Navigation adds the current page's category without dropping the
+      // groups the reader opened — closing stays a manual act.
+      if (page)
+        setOpenGroups((previous) =>
+          previous.has(page.category) ? previous : new Set([...previous, page.category]),
+        )
       const article = main?.querySelector('article')
       const list = article instanceof HTMLElement ? articleHeadings(article) : []
       setHeadings(list)
       if (previous === undefined) {
+        setHeaderHeight()
         // Generated ids did not exist when the browser tried the fragment,
         // so a deep link needs a second pass once they are assigned.
         const id = fragmentId(location.hash)
@@ -120,9 +144,14 @@ export function SiteLayout(props: {
     }
     document.addEventListener('keydown', onKeyDown)
     const unbind = bindEncodedLinks(props.root, navigate)
+    setHeaderHeight()
+    const observer = header ? new ResizeObserver(setHeaderHeight) : undefined
+    if (observer && header) observer.observe(header)
     return () => {
       document.removeEventListener('keydown', onKeyDown)
       unbind?.()
+      observer?.disconnect()
+      document.documentElement.style.removeProperty('--docs-header-height')
     }
   })
 
@@ -131,7 +160,7 @@ export function SiteLayout(props: {
       <a href="#main-content" data-docs-skip>
         Skip to content
       </a>
-      <header data-docs-header>
+      <header data-docs-header ref={(el) => (header = el)}>
         <span data-docs-menu>
           <Button
             type="button"
@@ -221,7 +250,17 @@ export function SiteLayout(props: {
           </For>
         </nav>
         <main id="main-content" tabindex={-1} ref={(el) => (main = el)}>
-          {props.children}
+          <Errored fallback={<p role="alert">Could not load this page. Reload to try again.</p>}>
+            <Loading
+              fallback={
+                <p role="status" data-docs-loading>
+                  Loading documentation...
+                </p>
+              }
+            >
+              {props.children}
+            </Loading>
+          </Errored>
         </main>
         <Show when={sections().length > 0}>
           <nav aria-label="On this page" data-docs-toc>
