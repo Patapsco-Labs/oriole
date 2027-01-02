@@ -1,9 +1,16 @@
 # oriole-docs
 
 The Oriole docs site: a private, client-side Vite + Solid 2 app built with
-Oriole. This is the spike from issue #4 — one MDX page for Button that proves
-the risky pieces work together; the full shell, sidebar and generated
-reference land in later tickets.
+Oriole. Discovered MDX pages render inside a shell with a sticky header,
+collapsible page sidebar, "On this page" column, and theme/density switches.
+
+## Develop
+
+From the repo root, `pnpm docs:dev` builds the workspace dependencies and
+starts Vite at `http://localhost:5173` — nested routes like
+`/components/button/` work directly, and editing a page's frontmatter or
+body reloads the site. (`pnpm --filter oriole-docs dev` runs Vite alone, for
+when the dependencies are already built.)
 
 ## Build and serve
 
@@ -17,28 +24,53 @@ Then open `http://localhost:8000/components/button/`.
 The site also works under a subpath — point the server at a parent directory
 and open the site under any prefix (e.g. `http://localhost:8000/oriole-docs/dist/`).
 The build writes a plain static `dist/`: no redirects or server fallback are
-needed. `base: './'` keeps asset URLs relative, `scripts/copy-page-shell.mjs`
-copies the HTML shell to each page's address with depth-corrected paths, and
-the router reads its mount point from the `data-site-root` marker on `#app`
+needed for normal pages. `base: './'` keeps asset URLs relative, the
+`docsPages` Vite plugin (`src/site-kit/pages-plugin.ts`) copies the HTML
+shell to each discovered page's address with depth-corrected paths and
+writes a standalone `404.html`, and the router reads its mount point from
+the `data-site-root` marker on `#app`
 ([Vite's relative base](https://vite.dev/guide/build#relative-base),
 [@mdx-js/rollup](https://mdxjs.com/packages/rollup/)).
+
+The `404.html` is GitHub Pages' error document: GitHub serves it for any
+unknown path, and it fixes its own links up for the configured host. A
+generic static server only shows that HTML for arbitrary unknown routes if
+it is explicitly configured to use it as its custom error document — without
+that the in-app catch-all still covers any path the shell itself is served
+at.
 
 Opening files directly from disk (`file://`) is not supported.
 
 ## What's here
 
-- `src/pages/button.mdx` — the authored page. MDX compiles with `jsx: true`
+- `src/pages/**/*.mdx` — the authored pages, each with `title`, `category`
+  and `order` frontmatter. `readPages` (`src/site-kit/page-files.ts`)
+  discovers them into the page list that drives routes, shell copies and the
+  sidebar; adding a page is adding one file. MDX compiles with `jsx: true`
   plus `remark-gfm`; Solid then compiles the JSX, so every Markdown-generated
   tag must be a component (authored JSX compiles directly). `src/site-kit/
   mdx-tags.ts` owns that map and `tests/mdx-tags.test.ts` fails if a tag is
-  missing.
+  missing. Cross-page links are authored root-relative (`/components/button/`)
+  — the tag map rewrites them under the deploy mount — while links to a
+  section on the same page stay fragment-only (`#props`).
+- `src/site-kit/` — the page-agnostic site machinery (linted to keep it that
+  way): `site-router.tsx` mounts the router from a `SiteDefinition`,
+  `site-layout.tsx` is the persistent frame (header, sidebar, menu
+  disclosure, section nav, title and heading focus), `encoded-links.ts`
+  claims `link` anchors under encoded mounts the router's own click claim
+  can't match, `headings.ts` gives article headings stable ids,
+  `preferences.ts` persists theme/density with
+  a pre-paint bootstrap injected by the plugin, and `pages-plugin.ts` is the
+  build half (frontmatter strip, `virtual:docs-pages`, shell copies,
+  `404.html`, dev-server wiring). `src/site.ts` is the one app file that
+  glues pages into a `SiteDefinition`.
 - `src/pages/button-example.tsx` — the real `Solid` story rendered through
   `composeStories`, no Storybook server. Only its Default button is wired to
   `args.onClick`, so the click counter lives in the example, not the story.
   The portable-story runtime and `storybook/test` make its chunk heavy
   (~600 kB before compression), so it is lazy: `vite.config.ts` fails the
   build when first-load JavaScript (entry plus static imports) exceeds
-  60 kB gzipped, while the story chunk loads after the page renders behind a
+  80 kB gzipped, while the story chunk loads after the page renders behind a
   reserved slot. No published Oriole package changes.
 - `dist/button-props.json` — TypeDoc JSON for `ButtonProps`, produced by the
   app's own TypeScript 6 (TypeDoc 0.28 crashes on TypeScript 7; ADR 0001).
@@ -46,14 +78,14 @@ Opening files directly from disk (`file://`) is not supported.
 - `public/favicon.svg` — a simple "O" glyph drawn for this app; the repo has
   no logo asset to reuse.
 - `tests/site.test.ts` — the built-site seam: a plain `node:http` server over
-  `dist/` plus Playwright Chromium, exercised at `/` and under `/preview/oriole/`.
+  `dist/` plus Playwright Chromium, exercised at `/`, `/preview/oriole/` and
+  an encoded mount, across widths and both themes.
 
 ## Differences from the design page
 
-The spike takes the design's title, first example and props table but not its
-layout (header, sidebar, "On this page" nav). The example renders the existing
-`Solid` story — four buttons (Default, Primary, and both disabled) rather than
-the design's Save changes/Cancel pair — and has a click-status line instead of
-a copy button. The props table now covers Button's full prop layer (`intent`,
-`variant`, `size`, the icon props, `iconOnly` and `loading`); the parts,
-variables and keyboard tables come with the generated-reference tickets.
+The example renders the existing `Solid` story — four buttons (Default,
+Primary, and both disabled) rather than the design's Save changes/Cancel
+pair — and has a click-status line instead of a copy button. The props table
+now covers Button's full prop layer (`intent`, `variant`, `size`, the icon
+props, `iconOnly` and `loading`); the parts, variables and keyboard tables
+come with the generated-reference tickets.

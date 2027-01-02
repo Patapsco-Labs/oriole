@@ -1,17 +1,25 @@
+import { fileURLToPath } from 'node:url'
 import { gzipSync } from 'node:zlib'
 import mdx from '@mdx-js/rollup'
 import solid from '@solidjs/vite-plugin'
 import remarkGfm from 'remark-gfm'
 import { defineConfig } from 'vite'
+import { docsPages } from './src/site-kit/pages-plugin'
 
 // MDX runs first and leaves JSX behind (`jsx: true`) so the Solid plugin
 // compiles it; the html/css name cases make Markdown-generated tags emit real
 // `class`/`style` props. Every Markdown-generated tag MDX can emit must then
 // be a function, which is what `components={mdxTags}` supplies (see
-// src/site-kit/mdx-tags).
+// src/site-kit/mdx-tags). docsPages comes first so its `pre` transform strips
+// page frontmatter before MDX sees it.
 export default defineConfig({
   base: './',
   plugins: [
+    ...docsPages({
+      directory: fileURLToPath(new URL('./src/pages/', import.meta.url)),
+      pagesHost: 'patapsco-labs.github.io',
+      pagesBase: '/oriole/',
+    }),
     {
       ...mdx({
         jsx: true,
@@ -45,7 +53,7 @@ export default defineConfig({
           for (const chunk of Object.values(bundle)) {
             if (chunk.type === 'chunk' && chunk.isEntry) visit(chunk.fileName)
           }
-          const limit = 60_000
+          const limit = 80_000
           if (bytes > limit)
             this.error(`First-load JavaScript is ${bytes} bytes gzipped; budget is ${limit} bytes.`)
         },

@@ -34,5 +34,34 @@
       "preset": "recommended",
       "suspicious": { "noExplicitAny": "error" }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["apps/oriole-docs/src/site-kit/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": [
+                      "../pages/**",
+                      "**/oriole-docs/src/pages/**",
+                      "*.mdx",
+                      "virtual:docs-pages",
+                      "../site",
+                      "../site.ts"
+                    ],
+                    "message": "site-kit stays page-agnostic: page metadata and content arrive through the SiteDefinition the app's site.ts builds"
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
 }

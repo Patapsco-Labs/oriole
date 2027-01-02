@@ -1,0 +1,179 @@
+/* The site frame around the routed article: sticky header, 232px page
+   sidebar, 168px "On this page" column, 800px article. Mirrors
+   docs/design/docs-site.html. Uses data attributes only, and semantic
+   --ptp-* tokens only. Joins the app's `docs` layer declared in site.css. */
+@layer docs {
+  html {
+    /* Keep anchored headings clear of the sticky header. */
+    scroll-padding-top: calc(var(--ptp-navbar-height) + var(--ptp-space-2));
+  }
+
+  /* First in tab order; visible only while focused. */
+  [data-docs-skip] {
+    position: absolute;
+    z-index: var(--ptp-z-sticky);
+    inset-block-start: var(--ptp-space-2);
+    inset-inline-start: var(--ptp-space-2);
+    padding: var(--ptp-space-1) var(--ptp-space-3);
+    border-radius: var(--ptp-radius);
+    background: var(--ptp-color-surface);
+    color: var(--ptp-color-primary-text);
+    clip-path: inset(50%);
+    overflow: hidden;
+  }
+
+  [data-docs-skip]:focus-visible {
+    clip-path: none;
+    overflow: visible;
+  }
+
+  [data-docs-header] {
+    position: sticky;
+    top: 0;
+    z-index: var(--ptp-z-sticky);
+    display: flex;
+    align-items: center;
+    gap: var(--ptp-space-4);
+    min-height: var(--ptp-navbar-height);
+    padding: var(--ptp-space-1) var(--ptp-space-4);
+    border-bottom: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+    background: var(--ptp-color-surface);
+  }
+
+  [data-docs-header] b {
+    font-size: var(--ptp-text-lg);
+  }
+
+  [data-docs-version] {
+    flex: 1;
+  }
+
+  /* The wrapper hides the Oriole button on desktop: `docs` is the earlier
+     layer, so it can't override the button's own display. `contents` lets
+     the button render itself once the wrapper reappears. */
+  [data-docs-menu] {
+    display: none;
+  }
+
+  [data-docs-layout] {
+    display: grid;
+    grid-template-columns: 232px minmax(0, 1fr) 168px;
+  }
+
+  [data-docs-sidebar] {
+    padding: var(--ptp-space-3) var(--ptp-space-2);
+    border-right: var(--ptp-border-width) solid var(--ptp-color-border-subtle);
+    background: var(--ptp-color-surface);
+  }
+
+  [data-docs-sidebar] a,
+  [data-docs-toc] a {
+    display: flex;
+    align-items: center;
+    min-block-size: var(--ptp-space-6);
+    padding: 0 var(--ptp-space-2);
+    border: var(--ptp-border-width) solid transparent;
+    border-inline-start-width: calc(var(--ptp-border-width) * 2);
+    border-radius: var(--ptp-radius);
+    color: var(--ptp-color-text-muted);
+    text-decoration: none;
+  }
+
+  [data-docs-toc] a:hover {
+    background: var(--ptp-color-surface-hover);
+    color: var(--ptp-color-text);
+  }
+
+  /* `:not` keeps the current link's selected background on hover. */
+  [data-docs-sidebar] a:hover:not([aria-current]) {
+    background: var(--ptp-color-surface-hover);
+    color: var(--ptp-color-text);
+  }
+
+  [data-docs-sidebar] a[aria-current] {
+    background: var(--ptp-color-surface-selected);
+    color: var(--ptp-color-primary-text);
+    font-weight: 500;
+  }
+
+  /* Forced colors drops the selected background, so the marker is a border
+     that becomes real under forced-colors: active. */
+  @media (forced-colors: active) {
+    [data-docs-sidebar] a[aria-current] {
+      border-inline-start-color: CanvasText;
+    }
+  }
+
+  [data-docs-toc] {
+    position: sticky;
+    top: var(--ptp-navbar-height);
+    align-self: start;
+    padding: var(--ptp-space-6) var(--ptp-space-2);
+    font-size: var(--ptp-text-sm);
+  }
+
+  [data-docs-toc] > b {
+    display: block;
+    padding-inline: var(--ptp-space-2);
+  }
+
+  [data-docs-toc] a[data-level="3"] {
+    padding-inline-start: var(--ptp-space-4);
+  }
+
+  [data-docs-toc] a[data-level="4"],
+  [data-docs-toc] a[data-level="5"],
+  [data-docs-toc] a[data-level="6"] {
+    padding-inline-start: var(--ptp-space-6);
+  }
+
+  main article {
+    max-width: 800px;
+  }
+
+  /* Programmatic focus (skip link, route change) still shows a ring. */
+  :is([data-docs-layout] main, [data-docs-layout] h1):focus-visible {
+    outline: var(--ptp-border-width) solid var(--ptp-color-focus-ring);
+    outline-offset: calc(-1 * var(--ptp-border-width));
+  }
+
+  @media (max-width: 1000px) {
+    [data-docs-layout] {
+      grid-template-columns: 232px minmax(0, 1fr);
+    }
+
+    [data-docs-toc] {
+      display: none;
+    }
+  }
+
+  @media (max-width: 680px) {
+    [data-docs-layout] {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    [data-docs-sidebar]:not([data-open]) {
+      display: none;
+    }
+
+    [data-docs-menu] {
+      display: contents;
+    }
+
+    [data-docs-version] {
+      display: none;
+    }
+
+    [data-docs-header] {
+      gap: var(--ptp-space-2);
+    }
+
+    [data-docs-header] b {
+      flex: 1;
+    }
+
+    main article {
+      padding: var(--ptp-space-4);
+    }
+  }
+}
