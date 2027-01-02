@@ -179,9 +179,12 @@ async function checkSiteAt(base: string) {
   expect(items.join(' ')).toContain('primary')
   const code = await page.getByRole('code').allTextContents()
   expect(code.join(' ')).toContain('<Button intent="primary">Save changes</Button>')
-  const headers = await page.getByRole('columnheader').allTextContents()
+  const propsRegion = page.getByRole('region', { name: 'Props' })
+  // The props table cells are scoped to their region: Parts and Component
+  // variables render tables with the same column roles further down.
+  const headers = await propsRegion.getByRole('columnheader').allTextContents()
   expect(headers).toEqual(['Name', 'Type', 'Default', 'Description'])
-  const cells = await page.getByRole('cell').allTextContents()
+  const cells = await propsRegion.getByRole('cell').allTextContents()
   expect(cells).toContain('intent')
   expect(cells).toContain('"none" | "primary" | "success" | "warning" | "danger"')
   expect(cells).toContain('"none"')
@@ -201,16 +204,15 @@ async function checkSiteAt(base: string) {
   // language class remark emits.
   const codeRegion = page.getByRole('region', { name: 'Code example' })
   expect(await codeRegion.locator('code').getAttribute('class')).toBe('language-tsx')
-  const propsRegion = page.getByRole('region', { name: 'Props' })
 
-  // The Default column is right-aligned by the GFM delimiter.
+  // The generated Default column is right-aligned by its scoped data attribute.
   expect(
-    await page
+    await propsRegion
       .getByRole('columnheader', { name: 'Default', exact: true })
       .evaluate((el) => getComputedStyle(el).textAlign),
   ).toBe('right')
   expect(
-    await page
+    await propsRegion
       .getByRole('cell', { name: '"none"', exact: true })
       .evaluate((el) => getComputedStyle(el).textAlign),
   ).toBe('right')
@@ -1228,55 +1230,163 @@ describe('built site', () => {
     }
   })
 
-  it('emits TypeDoc JSON for Button props', () => {
-    interface TypeDocType {
-      type?: string
-      value?: unknown
-      types?: TypeDocType[]
-      declaration?: TypeDocNode
-    }
-    interface TypeDocNode {
-      name?: string
-      children?: TypeDocNode[]
-      comment?: { summary?: { text?: string }[] }
-      type?: TypeDocType
-    }
-    const json = JSON.parse(readFileSync(resolve(dist, 'button-props.json'), 'utf8')) as TypeDocNode
-    const find = (node: TypeDocNode, name: string): TypeDocNode | undefined =>
-      node.name === name ? node : node.children?.flatMap((child) => find(child, name) ?? [])[0]
+  it('renders the generated component reference for Button and Collapsible', async () => {
+    const observed = await observe()
+    const { page } = observed
+    try {
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor()
 
-    // ButtonProps is an intersection: ButtonBaseProps (where TypeDoc inlines
-    // the inherited visual props) and the iconOnly/aria-label discriminant.
-    const base = find(json, 'ButtonBaseProps')
-    expect(base).toBeDefined()
-    const intent = base && find(base, 'intent')
-    expect(intent?.comment?.summary?.map((part) => part.text).join('')).toContain('danger')
-    // Order isn't contractual.
-    expect(intent?.type?.types?.map((type) => type.value)?.sort()).toEqual([
-      'danger',
-      'none',
-      'primary',
-      'success',
-      'warning',
-    ])
-    const variant = base && find(base, 'variant')
-    expect(variant?.type?.types?.map((type) => type.value)?.sort()).toEqual([
-      'minimal',
-      'outline',
-      'solid',
-    ])
-    const size = base && find(base, 'size')
-    expect(size?.type?.types?.map((type) => type.value)?.sort()).toEqual(['lg', 'md'])
-    for (const name of ['startIcon', 'endIcon', 'loading']) {
-      expect(base && find(base, name), name).toBeDefined()
+      // The generated sections carry the stable ids the TOC and links target.
+      for (const [id, name] of [
+        ['props', 'Props'],
+        ['parts', 'Parts and data attributes'],
+        ['variables', 'Component variables'],
+      ] as const) {
+        expect(await page.getByRole('heading', { level: 2, name }).getAttribute('id')).toBe(id)
+      }
+
+      // The iconOnly/aria-label rule is written out beside the props table.
+      const rule = page.locator('p', { hasText: 'requires' })
+      expect(await rule.textContent()).toContain('iconOnly requires aria-label')
+
+      // Parts: one row per anatomy part, listing the attributes it renders.
+      const partsRegion = page.getByRole('region', { name: 'Parts and data attributes' })
+      const partCells = await partsRegion.getByRole('cell').allTextContents()
+      expect(partCells).toContain('root')
+      for (const attribute of ['data-intent', 'data-variant', 'data-size', 'data-icon-only']) {
+        expect(partCells.join(' ')).toContain(attribute)
+      }
+
+      // Variables: name, default, override condition and description.
+      const varsRegion = page.getByRole('region', { name: 'Component variables' })
+      expect(await varsRegion.getByRole('columnheader').allTextContents()).toEqual([
+        'Name',
+        'Default',
+        'Description',
+      ])
+      const varCells = await varsRegion.getByRole('cell').allTextContents()
+      expect(varCells).toContain('--ori-button-height')
+      expect(varCells.join(' ')).toContain('var(--ptp-control-height-md)')
+      expect(varCells.join(' ')).toContain('var(--ptp-control-height-lg)')
+      expect(varCells.join(' ')).toContain('size="lg"')
+      expect(varCells.join(' ')).toContain('Control height.')
+
+      // The generated Default cells agree with what a default button really
+      // renders — string defaults with the rendered attributes, boolean
+      // defaults with the attributes' presence.
+      const defaultButton = page.getByRole('button', { name: 'Default', exact: true })
+      await defaultButton.waitFor()
+      const propsRegion = page.getByRole('region', { name: 'Props' })
+      const defaultCell = (name: string) =>
+        propsRegion
+          .getByRole('row')
+          .filter({ has: page.getByRole('cell', { name, exact: true }) })
+          .getByRole('cell')
+          .nth(2)
+      for (const [prop, attribute] of [
+        ['intent', 'data-intent'],
+        ['variant', 'data-variant'],
+        ['size', 'data-size'],
+        ['type', 'type'],
+      ] as const) {
+        expect(JSON.parse((await defaultCell(prop).textContent()) ?? 'null'), prop).toBe(
+          await defaultButton.getAttribute(attribute),
+        )
+      }
+      for (const [prop, attribute] of [
+        ['iconOnly', 'data-icon-only'],
+        ['loading', 'aria-busy'],
+      ] as const) {
+        expect(JSON.parse((await defaultCell(prop).textContent()) ?? 'null'), prop).toBe(
+          (await defaultButton.getAttribute(attribute)) !== null,
+        )
+      }
+
+      expectCleanPage(observed, '/')
+    } finally {
+      if (!page.isClosed()) await page.close()
     }
 
-    const props = find(json, 'ButtonProps')
-    expect(props).toBeDefined()
-    const union = props?.type?.types?.find((member) => member?.type === 'union')
-    const members = union?.types
-      ?.map((member) => member?.declaration?.children?.map((child) => child.name).sort())
-      .sort()
-    expect(members).toEqual([['aria-label', 'iconOnly'], ['iconOnly']])
+    const collapsible = await observe()
+    const cpage = collapsible.page
+    try {
+      await cpage.goto(`${origin}/components/collapsible/`)
+      await cpage.getByRole('heading', { level: 1, name: 'Collapsible' }).waitFor()
+
+      // Props: the machine props plus Oriole's own — native div attributes
+      // collapse into the one-line note and never appear as rows.
+      const propsRegion = cpage.getByRole('region', { name: 'Props' })
+      const propNames = await propsRegion.locator('tbody td:first-child').allTextContents()
+      expect(propNames).toEqual([
+        'children',
+        'defaultOpen',
+        'dir',
+        'disabled',
+        'id',
+        'onOpenChange',
+        'open',
+        'trigger',
+      ])
+      expect(
+        await cpage.getByRole('link', { name: /div element/i }).getAttribute('href'),
+      ).toContain('developer.mozilla.org')
+
+      // Parts: all four anatomy parts, each listing the Zag state attributes.
+      const partsRegion = cpage.getByRole('region', { name: 'Parts and data attributes' })
+      const partNames = await partsRegion.locator('tbody td:first-child').allTextContents()
+      expect(partNames).toEqual(['root', 'trigger', 'indicator', 'content'])
+      const partCells = await partsRegion.getByRole('cell').allTextContents()
+      expect(partCells.join(' ')).toContain('data-state')
+      expect(partCells.join(' ')).toContain('data-disabled')
+
+      // The generated list matches the real DOM: the page sidebar's
+      // Collapsible renders these parts with data-state on each.
+      const sidebarRoot = cpage.locator('[data-scope="collapsible"][data-part="root"]').first()
+      for (const name of ['root', 'trigger', 'indicator', 'content']) {
+        const element =
+          name === 'root' ? sidebarRoot : sidebarRoot.locator(`[data-part="${name}"]`).first()
+        await element.waitFor({ state: 'attached' })
+        expect(await element.getAttribute('data-state')).not.toBeNull()
+      }
+
+      // Variables: both component variables with their token fallbacks.
+      const varsRegion = cpage.getByRole('region', { name: 'Component variables' })
+      const varCells = await varsRegion.getByRole('cell').allTextContents()
+      expect(varCells).toContain('--ori-collapsible-trigger-height')
+      expect(varCells).toContain('--ori-collapsible-indent')
+      expect(varCells.join(' ')).toContain('var(--ptp-control-height-md)')
+      expect(varCells.join(' ')).toContain('var(--ptp-space-8)')
+
+      // dir is a props row, and its part-forwarding is spelled out in the
+      // keyboard guidance too.
+      expect(await cpage.locator('article').textContent()).toContain('dir')
+
+      expectCleanPage(collapsible, '/')
+    } finally {
+      await cpage.close()
+    }
+  })
+
+  it('keeps the generated tables inside their own scroll regions at 320px', async () => {
+    const { page } = await observe()
+    try {
+      await page.setViewportSize({ width: 320, height: 800 })
+      await page.goto(`${origin}/components/button/`)
+      await page.getByRole('heading', { level: 1, name: 'Button' }).waitFor()
+      const pageOverflow = await page.evaluate(
+        () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      )
+      expect(pageOverflow).toBeLessThanOrEqual(0)
+      // Long type signatures don't wrap — the region scrolls sideways instead.
+      const propsRegion = page.getByRole('region', { name: 'Props' })
+      expect(await propsRegion.evaluate((el) => getComputedStyle(el).overflowX)).toBe('auto')
+      expect(
+        await propsRegion.evaluate((el) => el.scrollWidth > el.clientWidth),
+        'props table scrolls inside its region at 320px',
+      ).toBe(true)
+    } finally {
+      await page.close()
+    }
   })
 })

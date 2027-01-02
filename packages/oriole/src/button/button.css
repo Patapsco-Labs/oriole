@@ -9,16 +9,20 @@
     --_tint: var(--ptp-color-surface-hover);
     --_line: var(--ptp-color-border-strong);
     --_ink: var(--ptp-color-text);
+    /* @description Control height. */
     --_height: var(--ori-button-height, var(--ptp-control-height-md));
     box-sizing: border-box;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    /* @description Gap between children. */
     gap: var(--ori-button-gap, calc(var(--ptp-space) * 1.5));
     height: var(--_height);
     min-width: var(--_height);
+    /* @description Horizontal padding. */
     padding: 0 var(--ori-button-padding-x, calc(var(--ptp-space) * 2.5));
     border: var(--ptp-border-width) solid var(--_edge);
+    /* @description Corner radius. */
     border-radius: var(--ori-button-radius, var(--ptp-radius));
     background: var(--_solid);
     color: var(--_on-solid);

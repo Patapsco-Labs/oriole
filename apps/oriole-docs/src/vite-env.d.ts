@@ -7,3 +7,11 @@ declare module 'virtual:docs-pages' {
   const pages: readonly Page[]
   export default pages
 }
+
+declare module 'virtual:docs-reference/*' {
+  import type { JSX } from 'solid-js'
+
+  /** One component's generated reference, rendered as a no-props component. */
+  const Reference: () => JSX.Element
+  export default Reference
+}

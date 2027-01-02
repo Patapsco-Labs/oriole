@@ -4,8 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "build": "vite build && pnpm run build:props",
-    "build:props": "typedoc --options typedoc.json",
+    "build": "vite build",
     "dev": "vite",
     "typecheck": "pnpm --workspace-root exec tsc -p apps/oriole-docs/tsconfig.json",
     "test": "vitest run"
@@ -26,6 +25,7 @@
     "@types/node": "^22.20.8",
     "axe-core": "^4.14.1",
     "playwright": "^1.66.1",
+    "postcss": "8.5.35",
     "remark-gfm": "^4.0.1",
     "typedoc": "0.28.20",
     "typescript": "~6.0.3",

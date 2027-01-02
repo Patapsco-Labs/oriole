@@ -7,5 +7,5 @@
     "declarationMap": false,
     "noEmit": true
   },
-  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts"]
+  "include": ["src", "tests", "vite.config.ts", "vitest.config.ts", "reference-sources.ts"]
 }

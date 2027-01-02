@@ -5,8 +5,10 @@ import mdx from '@mdx-js/rollup'
 import solid from '@solidjs/vite-plugin'
 import remarkGfm from 'remark-gfm'
 import { defineConfig, normalizePath } from 'vite'
+import { referenceSources } from './reference-sources'
 import { readPages } from './src/site-kit/page-files'
 import { docsPages } from './src/site-kit/pages-plugin'
+import { docsReference } from './src/site-kit/reference-plugin'
 
 // MDX runs first and leaves JSX behind (`jsx: true`) so the Solid plugin
 // compiles it; the html/css name cases make Markdown-generated tags emit real
@@ -24,6 +26,7 @@ export default defineConfig({
       pagesHost: 'patapsco-labs.github.io',
       pagesBase: '/oriole/',
     }),
+    docsReference(referenceSources),
     {
       ...mdx({
         jsx: true,

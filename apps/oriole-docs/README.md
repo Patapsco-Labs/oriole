@@ -78,10 +78,22 @@ Opening files directly from disk (`file://`) is not supported.
   transition. `vite.config.ts` fails the build when any page's first-load
   JavaScript — the entries plus that page chunk's static imports — exceeds
   80 kB gzipped; the story chunk still loads after the page renders behind a
-  reserved slot. No published Oriole package changes.
-- `dist/button-props.json` — TypeDoc JSON for `ButtonProps`, produced by the
-  app's own TypeScript 6 (TypeDoc 0.28 crashes on TypeScript 7; ADR 0001).
-  Only TypeDoc uses it; everything else stays on the repo's TypeScript 7.1.
+  reserved slot.
+- `virtual:docs-reference/<Component>` — the generated component reference.
+  A component page imports `Reference` from e.g. `virtual:docs-reference/Button`
+  and renders `<Reference />`; the plugin (`src/site-kit/reference-plugin.ts`)
+  embeds the data at build time: props and usage rules from a TypeDoc
+  serialization of `<Component>Props` (`src/site-kit/reference-props.ts`,
+  configured by `typedoc.json`/`typedoc.tsconfig.json` — the app's own
+  TypeScript 6, since TypeDoc 0.28 crashes on TypeScript 7; ADR 0001), parts
+  and data attributes from the anatomy's `parts` and `partDataAttributes`,
+  and component variables from the `var(--ori-*)` fallbacks in the component
+  CSS annotated `/* @description */` (`src/site-kit/reference-styles.ts`).
+  `reference-sources.ts` is the one Oriole-specific file — it names the
+  components, native tags and source paths while `src/site-kit/` stays
+  page-agnostic. The build fails, naming the component and member, when a
+  props interface is absent, a prop or variable lacks a description, or a
+  conditional-prop union has no `@remarks` rule.
 - `public/favicon.svg` — Oriole's brand mark, shared by the header and the
   browser tab (the header renders the same deployed asset).
 - `tests/site.test.ts` — the built-site seam: a plain `node:http` server over
@@ -92,7 +104,7 @@ Opening files directly from disk (`file://`) is not supported.
 
 The example renders the existing `Solid` story — four buttons (Default,
 Primary, and both disabled) rather than the design's Save changes/Cancel
-pair — and has a click-status line instead of a copy button. The props table
-now covers Button's full prop layer (`intent`, `variant`, `size`, the icon
-props, `iconOnly` and `loading`); the parts, variables and keyboard tables
-come with the generated-reference tickets.
+pair — and has a click-status line instead of a copy button. The reference
+tables are generated rather than handwritten, so Button and Collapsible get
+their props, parts/data-attribute and component-variable sections from the
+source itself instead of the design's static markup.
