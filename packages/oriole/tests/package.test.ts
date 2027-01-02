@@ -96,6 +96,31 @@ it('builds and exports every component folder', () => {
   }
 })
 
+it('re-exports every component runtime export from the root entry unchanged', () => {
+  execFileSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '--eval',
+      `
+      import assert from 'node:assert/strict'
+      const [packageName, ...components] = process.argv.slice(1)
+      const root = await import(packageName)
+      for (const component of components) {
+        const subpath = await import(packageName + '/' + component)
+        for (const [name, value] of Object.entries(subpath)) {
+          assert.ok(Object.hasOwn(root, name), component + ': missing root export ' + name)
+          assert.strictEqual(root[name], value, component + ': root export ' + name + ' must match the component export')
+        }
+      }
+    `,
+      manifest.name,
+      ...componentNames,
+    ],
+    { cwd: new URL('../', import.meta.url), encoding: 'utf8' },
+  )
+})
+
 it('ships the listed component CSS files and includes them in styles.css', () => {
   expect(
     readdirSync(dist)

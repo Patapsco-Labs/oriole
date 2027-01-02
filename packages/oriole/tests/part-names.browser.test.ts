@@ -10,8 +10,7 @@ import * as panelStories from '../src/panel/panel.stories'
 import * as switchStories from '../src/switch/switch.stories'
 import { elementsMissingOriolePart } from './ark-part-attributes'
 
-// One (or more) portable story per component. A new component folder without
-// an entry here fails the story-module equality check below.
+// List at least one portable story per component for the part-name checks.
 const coverage = {
   button: { module: buttonStories, stories: ['Solid'] },
   collapsible: { module: collapsibleStories, stories: ['Design', 'Composed', 'ContentMounting'] },
@@ -22,17 +21,28 @@ const coverage = {
 } as const
 
 const storyModules = import.meta.glob('../src/*/*.stories.tsx')
+const componentEntries = import.meta.glob(['../src/*/index.ts', '!../src/internal/index.ts'])
 
 afterEach(() => {
   document.body.innerHTML = ''
 })
 
 describe('Oriole part names', () => {
-  it('covers at least one story for every component stories file', () => {
+  it('lists every component stories file', () => {
     expect(Object.keys(storyModules).sort()).toEqual(
       Object.keys(coverage)
         .map((name) => `../src/${name}/${name}.stories.tsx`)
         .sort(),
+    )
+  })
+
+  it('lists at least one story for every component folder', () => {
+    const coveredEntries = Object.entries(coverage)
+      .filter(([, { stories }]) => stories.length > 0)
+      .map(([name]) => `../src/${name}/index.ts`)
+      .sort()
+    expect(coveredEntries, 'Every component folder must list at least one story').toEqual(
+      Object.keys(componentEntries).sort(),
     )
   })
 
