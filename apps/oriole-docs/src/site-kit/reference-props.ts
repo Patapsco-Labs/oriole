@@ -4,14 +4,17 @@
 // supported type shapes render — anything else throws naming the component
 // and prop rather than producing a misleading blank cell.
 
+import { resolve } from 'node:path'
 import {
   Application,
+  Converter,
   type JSONOutput,
   normalizePath,
+  type OptionsReader,
   ReflectionKind,
-  TSConfigReader,
   TypeDocReader,
 } from 'typedoc'
+import * as ts from 'typescript'
 import type { ComponentReference, ReferenceProp } from './reference-data'
 
 /**
@@ -19,15 +22,66 @@ import type { ComponentReference, ReferenceProp } from './reference-data'
  * `optionsFile` is the app's `typedoc.json`, which points at the dedicated
  * TypeScript 6 `typedoc.tsconfig.json` — TypeDoc 0.28 cannot read the repo's
  * TypeScript 7 configuration (see the spec's TypeScript version note).
+ * `watchFile`, when given, receives every local file the conversion depends
+ * on: the config and its `extends` chain plus the program's non-library
+ * sources — so a dev server can invalidate the conversion on any change.
  */
 export async function convertProject(
   entryPoints: readonly string[],
   optionsFile: string,
+  watchFile?: (file: string) => void,
 ): Promise<JSONOutput.ProjectReflection> {
+  // The stock TSConfigReader caches parsed configs in a process-wide
+  // tsConfigCache, so a second conversion after a config edit would reuse the
+  // stale file. This reader parses the dedicated reference config each run —
+  // and its host reports every file read, `extends` links included.
+  const configReader: OptionsReader = {
+    name: 'reference-tsconfig',
+    order: 200,
+    supportsPackages: false,
+    read(options, _logger, cwd) {
+      const file = options.getValue('tsconfig')
+      const host: ts.ParseConfigFileHost = {
+        ...ts.sys,
+        readFile(path: string) {
+          watchFile?.(path)
+          return ts.sys.readFile(path)
+        },
+        onUnRecoverableConfigFileDiagnostic(diagnostic: ts.Diagnostic) {
+          throw new Error(ts.flattenDiagnosticMessageText(diagnostic.messageText, '\n'))
+        },
+      }
+      const parsed = ts.getParsedCommandLineOfConfigFile(resolve(cwd, file), {}, host)
+      if (!parsed || parsed.errors.length) {
+        throw new Error(
+          parsed
+            ? ts.formatDiagnostics(parsed.errors, {
+                getCanonicalFileName: (name) => name,
+                getCurrentDirectory: () => cwd,
+                getNewLine: () => '\n',
+              })
+            : `Could not read TypeDoc config ${file}`,
+        )
+      }
+      options.setCompilerOptions(parsed.fileNames, parsed.options, parsed.projectReferences)
+    },
+  }
   const app = await Application.bootstrap(
     { entryPoints: [...entryPoints], options: optionsFile, disableSources: false },
-    [new TypeDocReader(), new TSConfigReader()],
+    [new TypeDocReader(), configReader],
   )
+  app.converter.on(Converter.EVENT_BEGIN, ({ programs }) => {
+    for (const program of programs) {
+      for (const file of program.getSourceFiles()) {
+        if (
+          !program.isSourceFileFromExternalLibrary(file) &&
+          !program.isSourceFileDefaultLibrary(file)
+        ) {
+          watchFile?.(file.fileName)
+        }
+      }
+    }
+  })
   const project = await app.convert()
   if (!project) {
     throw new Error(`TypeDoc produced no project for ${entryPoints.join(', ')}`)

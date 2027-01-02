@@ -13,7 +13,7 @@
 import { readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import type { JSONOutput } from 'typedoc'
-import { normalizePath, type Plugin } from 'vite'
+import { normalizePath, type Plugin, type ViteDevServer } from 'vite'
 import type { ComponentReference } from './reference-data'
 import { convertProject, referenceProps } from './reference-props'
 import { referenceParts, referenceVariables } from './reference-styles'
@@ -56,11 +56,9 @@ export function docsReference(options: DocsReferenceOptions): Plugin {
   const entryPoints = Object.values(components).flatMap((source) => source.entryPoints)
   const knownNames = () => Object.keys(components).join(', ')
 
-  // One conversion for all enabled components; invalidated on source change
-  // in dev so editing a component regenerates its tables on the next load.
-  let project: Promise<JSONOutput.ProjectReflection> | undefined
-  const converted = () => (project ??= convertProject(entryPoints, options.optionsFile))
-
+  // The consolidated dependency set: the static sources plus every local
+  // file the conversion reports — shared imports and the tsconfig extends
+  // chain included. A hit on any of them clears the cached conversion.
   const watched = new Set(
     [
       options.optionsFile,
@@ -68,10 +66,35 @@ export function docsReference(options: DocsReferenceOptions): Plugin {
       ...Object.values(components).flatMap((source) => [
         source.css,
         // The anatomy file sits beside the component source.
-        ...source.entryPoints.map((entry) => entry.replace(/[^/]+$/, 'anatomy.ts')),
+        ...source.entryPoints.map((entry) => normalizePath(entry).replace(/[^/]+$/, 'anatomy.ts')),
       ]),
     ].map((path) => normalizePath(path)),
   )
+
+  let devServer: ViteDevServer | undefined
+  const watchPath = (path: string, context: { addWatchFile(file: string): void }) => {
+    // Package dependencies are not local reference inputs.
+    const normalized = normalizePath(path)
+    if (normalized.split('/').includes('node_modules')) return
+    context.addWatchFile(path)
+    if (watched.has(normalized)) return
+    watched.add(normalized)
+    devServer?.watcher.add(path)
+  }
+
+  // One conversion for all enabled components; invalidated on source change
+  // in dev so editing a component regenerates its tables on the next load.
+  let project: Promise<JSONOutput.ProjectReflection> | undefined
+  const converted = (watchFile: (file: string) => void) => {
+    if (project) return project
+    const current = convertProject(entryPoints, options.optionsFile, watchFile)
+    project = current
+    // A rejected conversion must not poison the cache — the next load retries.
+    void current.catch(() => {
+      if (project === current) project = undefined
+    })
+    return current
+  }
 
   return {
     name: 'docs-reference',
@@ -98,7 +121,7 @@ export function docsReference(options: DocsReferenceOptions): Plugin {
         )
       }
       const reference: ComponentReference = {
-        ...referenceProps(await converted(), component),
+        ...referenceProps(await converted((path) => watchPath(path, this)), component),
         parts: referenceParts(source.anatomy, source.attributes),
         variables: referenceVariables(component, source.scope, readFileSync(source.css, 'utf8')),
         ...(source.nativeElement === undefined ? {} : { nativeElement: source.nativeElement }),
@@ -106,8 +129,10 @@ export function docsReference(options: DocsReferenceOptions): Plugin {
       return `import { createComponent } from 'solid-js';\nimport { ReferenceTables } from ${JSON.stringify(renderer)};\nexport default () => createComponent(ReferenceTables, { reference: ${JSON.stringify(reference)} });\n`
     },
     configureServer(server) {
+      devServer = server
       server.watcher.add([...watched])
-      server.watcher.on('change', (file) => {
+      server.watcher.on('all', (event, file) => {
+        if (event !== 'change' && event !== 'add' && event !== 'unlink') return
         if (!watched.has(normalizePath(file))) return
         project = undefined
         for (const name of Object.keys(components)) {

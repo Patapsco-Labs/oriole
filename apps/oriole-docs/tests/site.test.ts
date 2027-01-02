@@ -1290,7 +1290,7 @@ describe('built site', () => {
         ['size', 'data-size'],
         ['type', 'type'],
       ] as const) {
-        expect(JSON.parse(await defaultCell(prop).textContent()), prop).toBe(
+        expect(JSON.parse((await defaultCell(prop).textContent()) ?? 'null'), prop).toBe(
           await defaultButton.getAttribute(attribute),
         )
       }
@@ -1298,7 +1298,7 @@ describe('built site', () => {
         ['iconOnly', 'data-icon-only'],
         ['loading', 'aria-busy'],
       ] as const) {
-        expect(JSON.parse(await defaultCell(prop).textContent()), prop).toBe(
+        expect(JSON.parse((await defaultCell(prop).textContent()) ?? 'null'), prop).toBe(
           (await defaultButton.getAttribute(attribute)) !== null,
         )
       }
