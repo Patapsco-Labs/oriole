@@ -1,7 +1,7 @@
 ---
 title: OrioleProvider portal target and Tooltip
 labels: size:m,area:oriole,ready-for-agent
-blocked_by: 10 docs-site/03
+blocked_by: 10 docs-site/07
 milestone: 4
 ---
 

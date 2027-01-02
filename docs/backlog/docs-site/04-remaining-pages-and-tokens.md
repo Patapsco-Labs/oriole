@@ -1,7 +1,7 @@
 ---
 title: Docs pages for the first components and the token reference
 labels: size:m,area:oriole,ready-for-agent
-blocked_by: 03 v0.1/11 v0.1/13 v0.1/14
+blocked_by: 07 v0.1/11 v0.1/13 v0.1/14
 milestone: 5
 ---
 
